@@ -5,10 +5,10 @@
  *
  * @author Ruda Gabriel
  *
- * @version 2.22.2
+ * @version 2.22.3
  * @changelog
- *   2.22.2 - 2026-11-30 - Leitor por foto: dois testes de regressão. Sem a lista
- *     do banco, a leitura segura não sai como "ok". 167 testes.
+ *   2.22.3 - 2026-11-30 - Modo Automático: testes do cabeçalho de vendedor com
+ *     número (ex.: "6 - Ruda:") e do separador antes do próximo vendedor. 170 testes.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * EXECUÇÃO:
@@ -438,6 +438,23 @@ describe("Modo Automático — conferência de linhas já preenchidas", () => {
         ]), ["Vendedor A:", "1,00 PIX", S, "2,00 PIX", S, "3,00 PIX", "Vendedor B:", "4,00 PIX", S, "5,00 PIX"]);
         assert.deepEqual(eng._comSeparadoresDePedidos(["1,00 PIX", "", "2,00 PIX", ""]), ["1,00 PIX", S, "", "2,00 PIX", ""]);
         assert.deepEqual(eng._comSeparadoresDePedidos(["Vendedor A:", "1,00 PIX"]), ["Vendedor A:", "1,00 PIX"]);
+    });
+    test("_ehCabecalhoSecao: termina com ':', mesmo começando com número", () => {
+        ["Pedido 1:", "CLIENTE A:", "6 - Ruda:", "  7 - Ana:  "].forEach(l => assert.equal(eng._ehCabecalhoSecao(l), true, l));
+        ["", "   ", "250,00 CREDITO", "6 - Ruda", "Entregar amanhã", null].forEach(l => assert.equal(eng._ehCabecalhoSecao(l), false, String(l)));
+    });
+    test("_ehLinhaPedido: começa com valor e não é cabeçalho", () => {
+        ["250,00\tCREDITO", "  139,00  CREDITO  ", "23,00 PIX"].forEach(l => assert.equal(eng._ehLinhaPedido(l), true, l));
+        ["6 - Ruda:", "Pedido 1:", "10,00 PIX:", "CLIENTE A:", "", null].forEach(l => assert.equal(eng._ehLinhaPedido(l), false, String(l)));
+    });
+    test("cabeçalho de vendedor com número não vira pedido nem põe separador antes do próximo", () => {
+        const S = eng.SEPARADOR_PEDIDOS;
+        assert.deepEqual(eng._comSeparadoresDePedidos([
+            "6 - Ruda:", "250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)", "7 - Ana:", "10,00 PIX\t1234(R$10,00)", "5,00 PIX\t5678(R$5,00)"
+        ]), [
+            "6 - Ruda:", "250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)", "7 - Ana:", "10,00 PIX\t1234(R$10,00)", S, "5,00 PIX\t5678(R$5,00)"
+        ]);
+        assert.deepEqual(eng._comSeparadoresDePedidos(["6 - Ruda:", "250,00 CREDITO"]), ["6 - Ruda:", "250,00 CREDITO"]);
     });
     test("_ehLinhaSeparadora reconhece só linhas de traços", () => {
         ["-----", "=====", "- - - -", "______", "\u2014\u2014\u2014", "  \u2500\u2500\u2500  ", "***", "..."].forEach(l => assert.equal(eng._ehLinhaSeparadora(l), true, l));
