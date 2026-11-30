@@ -23,3 +23,83 @@
 - **Arquivos do Windows:** `.bat` em ASCII com CRLF.
 - **Antes de entregar:** `node -c consulta-estoque.js`, `node validar-client.js` e `node --test consulta-estoque_test.js` verdes. Quando a tela mudar, validar com Playwright usando um Firebird simulado.
 - **Pull requests:** depois de abrir o PR e com os testes verdes, **fazer o merge automaticamente** (pedido do dono do repositório), sem esperar aprovação manual.
+
+## Ciclo de verificação
+
+Antes de entregar qualquer tarefa: 1) rode os testes e o lint; 2) releia o que mudou e compare com o pedido; 3) se algo falhar, corrija e verifique de novo; 4) só entregue quando tudo passar, com um resumo do que foi conferido.
+
+Use o Opus para planejar e os agentes Haiku / Sonnet (`executor`, `revisor`) para executar as tarefas menores em paralelo.
+
+## Agentes e skill
+
+Cada item abaixo é a definição de um arquivo. Para o Claude Code usá-lo de fato, o agente vai em `.claude/agents/<nome>.md` e a skill em `.claude/skills/verificar/SKILL.md`.
+
+### executor (`.claude/agents/executor.md`)
+
+```markdown
+---
+name: executor
+description: Executa uma tarefa pequena e bem definida
+model: haiku
+effort: max
+---
+
+Faça somente a tarefa pedida.
+
+Se o pedido estiver ambíguo, pare e pergunte antes de alterar qualquer coisa.
+
+Ao terminar, informe:
+- o que mudou (arquivos e trechos alterados);
+- o que falta ou não pôde ser feito, com o motivo.
+```
+
+### revisor (`.claude/agents/revisor.md`)
+
+```markdown
+---
+name: revisor
+description: Revisa o trabalho feito por outros agentes, apenas lendo e apontando problemas
+model: sonnet # ou haiku
+effort: max
+tools: Read, Grep, Glob
+---
+
+Você é um revisor somente leitura. Não edite, crie nem apague arquivos.
+
+Ao revisar:
+1. Compare o resultado com o pedido original, ponto por ponto.
+2. Procure bugs, casos de borda sem tratamento, erros de sintaxe e testes faltando.
+3. Para cada problema, informe o caminho do arquivo, a linha e a gravidade (crítico, importante ou menor).
+
+Se não houver problemas, diga isso explicitamente e liste o que foi conferido.
+```
+
+### Skill `verificar` (`.claude/skills/verificar/SKILL.md`)
+
+```markdown
+---
+name: verificar
+description: Ciclo de verificação obrigatório antes de entregar qualquer tarefa
+---
+
+# Verificar antes de entregar
+
+Use esta skill antes de dar qualquer tarefa por concluída.
+
+## Passos
+
+1. Rode os testes do projeto. Se não houver testes, diga isso explicitamente.
+2. Rode o lint ou o formatador do projeto. Se não houver, diga isso explicitamente.
+3. Releia cada arquivo alterado e compare com o pedido original, ponto por ponto.
+4. Se algo falhar, corrija a causa (não só o sintoma) e volte ao passo 1.
+5. Só entregue quando tudo passar. Inclua um resumo do que foi conferido e do que ficou pendente.
+
+## Checagens extras
+
+- Procure erros de sintaxe, variáveis não definidas, caminhos errados e casos de borda (vazio, nulo, zero, valor muito grande).
+- Não declare sucesso sem ter executado a verificação.
+
+## Manutenção
+
+Se um mesmo erro se repetir, atualize esta skill com a verificação que teria evitado o erro.
+```
