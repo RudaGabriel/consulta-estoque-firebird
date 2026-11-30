@@ -12,8 +12,8 @@ Versões anteriores às listadas não estão no histórico deste repositório.
 - [`consulta-estoque.js`](#consulta-estoquejs): Servidor e interface web. Versão atual **5.72.1**.
 - [`estoque-engine.js`](#estoque-enginejs): Motor de cálculo (Agrupar, Combinar, Modo Automático). Versão atual **1.12.1**.
 - [`consulta-estoque.bat`](#consulta-estoquebat): Inicializador para Windows. Versão atual **5.33.0**.
-- [`consulta-estoque_test.js`](#consulta-estoque_testjs): Suíte de testes. Versão atual **2.22.1**.
-- [`ocr-digitos.js`](#ocr-digitosjs): Leitor de códigos escritos à mão numa foto. Versão atual **1.3.0**.
+- [`consulta-estoque_test.js`](#consulta-estoque_testjs): Suíte de testes. Versão atual **2.22.2**.
+- [`ocr-digitos.js`](#ocr-digitosjs): Leitor de códigos escritos à mão numa foto. Versão atual **1.3.1**.
 - [`ocr-digitos-modelos.js`](#ocr-digitos-modelosjs): Redes neurais treinadas do leitor. Versão atual **1.2.0**.
 - [`ferramentas/ocr/`](#ferramentasocr): Scripts de treino do leitor. Versão atual **1.2.0**.
 - [`validar-client.js`](#validar-clientjs): Validador do JavaScript da interface. Versão atual **1.0.0**.
@@ -1062,6 +1062,14 @@ Passa a rodar as verificacoes de integridade
 
 _Suíte de testes_
 
+### 2.22.2 (2026-11-30)
+
+```text
+Leitor por foto: dois testes de regressão. Sem a lista do banco, a leitura
+segura não sai como "ok", nem na decisão de um código nem entre divisões
+plausíveis. 167 testes.
+```
+
 ### 2.22.1 (2026-11-25)
 
 ```text
@@ -1248,6 +1256,16 @@ Testes de regressão para o bug "Agrupar não
 ## ocr-digitos.js
 
 _Leitor de códigos escritos à mão numa foto_
+
+### 1.3.1 (2026-11-30)
+
+```text
+Sem a lista de códigos do banco, nenhuma leitura sai como "lido com
+segurança" (ok): no máximo "confira". Antes, a leitura confiante saía verde
+sem conferência com o estoque, por exemplo enquanto o banco ainda carregava
+(lista vazia). Com a lista do banco, a leitura não muda: saída idêntica em
+916 leituras comparadas (4 fotos de amostra, 3 listas de códigos).
+```
 
 ### 1.3.0 (2026-11-19)
 

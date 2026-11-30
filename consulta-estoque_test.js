@@ -5,11 +5,10 @@
  *
  * @author Ruda Gabriel
  *
- * @version 2.22.1
+ * @version 2.22.2
  * @changelog
- *   2.22.1 - 2026-11-25 - Modo Automático: testes do separador só entre os
- *     pedidos do mesmo vendedor (não antes do próximo vendedor nem no fim).
- *     165 testes.
+ *   2.22.2 - 2026-11-30 - Leitor por foto: dois testes de regressão. Sem a lista
+ *     do banco, a leitura segura não sai como "ok". 167 testes.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * EXECUÇÃO:
@@ -794,6 +793,19 @@ describe("leitura de códigos por foto (ocr-digitos.js)", () => {
         const r = OCR._decidirCodigo([certo(2), certo(9), certo(9), certo(0)], t => t === "2990");
         assert.equal(r.status, "ok");
         assert.equal(r.texto, "2990");
+    });
+    test("_decidirCodigo: sem lista do banco, leitura segura nunca sai como ok", () => {
+        const r = OCR._decidirCodigo([certo(2), certo(9), certo(9), certo(0)], null);
+        assert.equal(r.texto, "2990");
+        assert.equal(r.status, "duvida");
+    });
+    test("_decidirHipoteses: sem lista do banco, duas divisões plausíveis também não saem como ok", () => {
+        const r = OCR._decidirHipoteses([
+            { probs: [certo(1), certo(0), certo(3), certo(2)], pen: 0 },
+            { probs: [certo(1), certo(0), certo(1), certo(3), certo(2)], pen: 0.2 }
+        ], null);
+        assert.equal(r.texto, "1032");
+        assert.equal(r.status, "duvida");
     });
     test("_decidirCodigo: dígito em dúvida é resolvido pelo banco", () => {
         // 2?90 com o 2º dígito 9 (55%) ou 4 (44%): só 2490 existe → corrigido/dúvida, nunca ok
