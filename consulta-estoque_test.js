@@ -5,10 +5,12 @@
  *
  * @author Ruda Gabriel
  *
- * @version 2.22.3
+ * @version 2.22.4
  * @changelog
- *   2.22.3 - 2026-11-30 - Modo Automático: testes do cabeçalho de vendedor com
- *     número (ex.: "6 - Ruda:") e do separador antes do próximo vendedor. 170 testes.
+ *   2.22.4 - 2026-11-30 - Modo Automático: testes da linha em branco antes do
+ *     próximo cabeçalho (estabilidade ao colar a saída de volta, sem duplicar,
+ *     sem início nem fim, cabeçalho após cabeçalho, texto e "Pedido 2:").
+ *     Expectativas do separador atualizadas. 174 testes.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * EXECUÇÃO:
@@ -435,7 +437,7 @@ describe("Modo Automático — conferência de linhas já preenchidas", () => {
         const S = eng.SEPARADOR_PEDIDOS;
         assert.deepEqual(eng._comSeparadoresDePedidos([
             "Vendedor A:", "1,00 PIX", "2,00 PIX", "3,00 PIX", "Vendedor B:", "4,00 PIX", "5,00 PIX"
-        ]), ["Vendedor A:", "1,00 PIX", S, "2,00 PIX", S, "3,00 PIX", "Vendedor B:", "4,00 PIX", S, "5,00 PIX"]);
+        ]), ["Vendedor A:", "1,00 PIX", S, "2,00 PIX", S, "3,00 PIX", "", "Vendedor B:", "4,00 PIX", S, "5,00 PIX"]);
         assert.deepEqual(eng._comSeparadoresDePedidos(["1,00 PIX", "", "2,00 PIX", ""]), ["1,00 PIX", S, "", "2,00 PIX", ""]);
         assert.deepEqual(eng._comSeparadoresDePedidos(["Vendedor A:", "1,00 PIX"]), ["Vendedor A:", "1,00 PIX"]);
     });
@@ -452,9 +454,29 @@ describe("Modo Automático — conferência de linhas já preenchidas", () => {
         assert.deepEqual(eng._comSeparadoresDePedidos([
             "6 - Ruda:", "250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)", "7 - Ana:", "10,00 PIX\t1234(R$10,00)", "5,00 PIX\t5678(R$5,00)"
         ]), [
-            "6 - Ruda:", "250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)", "7 - Ana:", "10,00 PIX\t1234(R$10,00)", S, "5,00 PIX\t5678(R$5,00)"
+            "6 - Ruda:", "250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)", "", "7 - Ana:", "10,00 PIX\t1234(R$10,00)", S, "5,00 PIX\t5678(R$5,00)"
         ]);
         assert.deepEqual(eng._comSeparadoresDePedidos(["6 - Ruda:", "250,00 CREDITO"]), ["6 - Ruda:", "250,00 CREDITO"]);
+    });
+    test("saída do Modo Automático é estável: aplicar a formatação duas vezes dá o mesmo resultado", () => {
+        const lista = ["6 - Ruda:", "250,00 CREDITO", "7 - Ana:", "10,00 PIX", "5,00 PIX", "", "Pedido 2:", "1,00 PIX"];
+        const uma = eng._comSeparadoresDePedidos(lista);
+        assert.deepEqual(eng._comSeparadoresDePedidos(uma), uma);
+    });
+    test("linha em branco que já existe não é duplicada; nada entra no início nem no fim da lista", () => {
+        assert.deepEqual(eng._comSeparadoresDePedidos(["6 - Ruda:", "250,00 CREDITO", "", "7 - Ana:", "10,00 PIX"]),
+            ["6 - Ruda:", "250,00 CREDITO", "", "7 - Ana:", "10,00 PIX"]);
+        assert.deepEqual(eng._comSeparadoresDePedidos(["10,00 PIX"]), ["10,00 PIX"]);
+        assert.deepEqual(eng._comSeparadoresDePedidos(["6 - Ruda:", "250,00 CREDITO"]), ["6 - Ruda:", "250,00 CREDITO"]);
+    });
+    test("cabeçalho seguido de cabeçalho (vendedor sem pedidos) não ganha linha em branco", () => {
+        assert.deepEqual(eng._comSeparadoresDePedidos(["6 - Ruda:", "7 - Ana:", "10,00 PIX"]), ["6 - Ruda:", "7 - Ana:", "10,00 PIX"]);
+    });
+    test("texto livre e 'Pedido 2:' também recebem a linha em branco antes do cabeçalho", () => {
+        assert.deepEqual(eng._comSeparadoresDePedidos(["6 - Ruda:", "250,00 CREDITO", "Entregar amanhã", "7 - Ana:", "10,00 PIX"]),
+            ["6 - Ruda:", "250,00 CREDITO", "Entregar amanhã", "", "7 - Ana:", "10,00 PIX"]);
+        assert.deepEqual(eng._comSeparadoresDePedidos(["Pedido 1:", "139,00 CREDITO", "Pedido 2:", "177,00 CREDITO | 23,00 PIX"]),
+            ["Pedido 1:", "139,00 CREDITO", "", "Pedido 2:", "177,00 CREDITO | 23,00 PIX"]);
     });
     test("_ehLinhaSeparadora reconhece só linhas de traços", () => {
         ["-----", "=====", "- - - -", "______", "\u2014\u2014\u2014", "  \u2500\u2500\u2500  ", "***", "..."].forEach(l => assert.equal(eng._ehLinhaSeparadora(l), true, l));

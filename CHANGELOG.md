@@ -9,10 +9,10 @@ Versões anteriores às listadas não estão no histórico deste repositório.
 
 ## Arquivos
 
-- [`consulta-estoque.js`](#consulta-estoquejs): Servidor e interface web. Versão atual **5.72.2**.
-- [`estoque-engine.js`](#estoque-enginejs): Motor de cálculo (Agrupar, Combinar, Modo Automático). Versão atual **1.12.2**.
+- [`consulta-estoque.js`](#consulta-estoquejs): Servidor e interface web. Versão atual **5.72.3**.
+- [`estoque-engine.js`](#estoque-enginejs): Motor de cálculo (Agrupar, Combinar, Modo Automático). Versão atual **1.12.3**.
 - [`consulta-estoque.bat`](#consulta-estoquebat): Inicializador para Windows. Versão atual **5.33.0**.
-- [`consulta-estoque_test.js`](#consulta-estoque_testjs): Suíte de testes. Versão atual **2.22.3**.
+- [`consulta-estoque_test.js`](#consulta-estoque_testjs): Suíte de testes. Versão atual **2.22.4**.
 - [`ocr-digitos.js`](#ocr-digitosjs): Leitor de códigos escritos à mão numa foto. Versão atual **1.3.1**.
 - [`ocr-digitos-modelos.js`](#ocr-digitos-modelosjs): Redes neurais treinadas do leitor. Versão atual **1.2.0**.
 - [`ferramentas/ocr/`](#ferramentasocr): Scripts de treino do leitor. Versão atual **1.2.0**.
@@ -30,6 +30,14 @@ Versões anteriores às listadas não estão no histórico deste repositório.
 ## consulta-estoque.js
 
 _Servidor e interface web_
+
+### 5.72.3 (2026-11-30)
+
+```text
+Modo Automático: antes de cada cabeçalho (vendedor ou "Pedido 2:") que vem depois
+de um pedido ou de um texto, sai uma linha em branco, se ainda não houver uma.
+Antes, a troca de vendedor saía colada ao último pedido. Motor 1.12.3 embutido.
+```
 
 ### 5.72.2 (2026-11-30)
 
@@ -820,6 +828,14 @@ BUG REAL corrigido: alerta "código não existe
 
 _Motor de cálculo (Agrupar, Combinar, Modo Automático)_
 
+### 1.12.3 (2026-11-30)
+
+```text
+Modo Automático: _comSeparadoresDePedidos também põe a linha em branco antes de cada
+cabeçalho que vem depois de um pedido ou de um texto. Cabeçalho seguido de cabeçalho
+não ganha linha em branco, e uma linha em branco já existente não é duplicada.
+```
+
 ### 1.12.2 (2026-11-30)
 
 ```text
@@ -1078,6 +1094,14 @@ Passa a rodar as verificacoes de integridade
 ## consulta-estoque_test.js
 
 _Suíte de testes_
+
+### 2.22.4 (2026-11-30)
+
+```text
+Modo Automático: testes da linha em branco antes do próximo cabeçalho (estabilidade ao
+colar a saída de volta, sem duplicar, sem início nem fim, cabeçalho após cabeçalho,
+texto e "Pedido 2:"). Expectativas do separador atualizadas. 174 testes.
+```
 
 ### 2.22.3 (2026-11-30)
 

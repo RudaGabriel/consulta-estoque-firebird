@@ -3,11 +3,11 @@
  *
  * @author Ruda Gabriel
  *
- * @version 1.12.2
+ * @version 1.12.3
  * @changelog
- *   1.12.2 - 2026-11-30 - Modo Automático: cabeçalho de vendedor que começa com
- *     número (ex.: "6 - Ruda:") não é mais lido como pedido: não ganha valor
- *     nem código e não põe separador antes do próximo vendedor.
+ *   1.12.3 - 2026-11-30 - Modo Automático: linha em branco antes de cada
+ *     cabeçalho (vendedor ou "Pedido N:") que vem depois de um pedido ou de um
+ *     texto, se ainda não houver uma (_comSeparadoresDePedidos).
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * ARQUITETURA:
@@ -676,11 +676,14 @@
         var c = t.charCodeAt(0);
         return c >= 48 && c <= 57;
     }
-    // Põe o separador entre os pedidos do mesmo vendedor: depois de um pedido
-    // só quando a próxima linha não vazia também é pedido. Assim não entra
-    // depois do último pedido de cada vendedor (antes do cabeçalho do próximo)
-    // nem no fim da lista. Cabeçalhos, linhas em branco e textos livres ficam
-    // como estão; separadores antigos que tenham sobrado são descartados.
+    // Formata a saída do Modo Automático. Entre os pedidos do mesmo vendedor
+    // (depois de um pedido, quando a próxima linha não vazia também é pedido)
+    // põe o separador. Antes de cada cabeçalho (vendedor ou "Pedido 2:") que vem
+    // depois de um pedido ou de um texto, põe uma linha em branco, se ainda não
+    // houver uma. Assim não entra separador depois do último pedido de cada
+    // vendedor nem no fim da lista. Linhas em branco que já existem são mantidas
+    // (não são duplicadas); textos livres ficam como estão; separadores antigos
+    // que tenham sobrado são descartados (saída colada de volta).
     function _comSeparadoresDePedidos(linhas) {
         var out = [];
         (linhas || []).forEach(function(l) {
@@ -690,6 +693,10 @@
         });
         var res = [];
         out.forEach(function(txt, i) {
+            if (_ehCabecalhoSecao(txt) && res.length) {
+                var anterior = res[res.length - 1];
+                if (anterior.trim() && !_ehCabecalhoSecao(anterior)) res.push("");
+            }
             res.push(txt);
             if (!_ehLinhaPedido(txt)) return;
             var j = i + 1;
