@@ -9,10 +9,10 @@ Versões anteriores às listadas não estão no histórico deste repositório.
 
 ## Arquivos
 
-- [`consulta-estoque.js`](#consulta-estoquejs): Servidor e interface web. Versão atual **5.72.1**.
-- [`estoque-engine.js`](#estoque-enginejs): Motor de cálculo (Agrupar, Combinar, Modo Automático). Versão atual **1.12.1**.
+- [`consulta-estoque.js`](#consulta-estoquejs): Servidor e interface web. Versão atual **5.72.2**.
+- [`estoque-engine.js`](#estoque-enginejs): Motor de cálculo (Agrupar, Combinar, Modo Automático). Versão atual **1.12.2**.
 - [`consulta-estoque.bat`](#consulta-estoquebat): Inicializador para Windows. Versão atual **5.33.0**.
-- [`consulta-estoque_test.js`](#consulta-estoque_testjs): Suíte de testes. Versão atual **2.22.2**.
+- [`consulta-estoque_test.js`](#consulta-estoque_testjs): Suíte de testes. Versão atual **2.22.3**.
 - [`ocr-digitos.js`](#ocr-digitosjs): Leitor de códigos escritos à mão numa foto. Versão atual **1.3.1**.
 - [`ocr-digitos-modelos.js`](#ocr-digitos-modelosjs): Redes neurais treinadas do leitor. Versão atual **1.2.0**.
 - [`ferramentas/ocr/`](#ferramentasocr): Scripts de treino do leitor. Versão atual **1.2.0**.
@@ -30,6 +30,15 @@ Versões anteriores às listadas não estão no histórico deste repositório.
 ## consulta-estoque.js
 
 _Servidor e interface web_
+
+### 5.72.2 (2026-11-30)
+
+```text
+Modo Automático: um cabeçalho de vendedor que começa com número (ex.: "6 - Ruda:")
+deixou de ser lido como pedido. Antes, recebia códigos de R$ 6,00 e um separador
+antes do próximo vendedor. Agora é só título, e o separador fica só entre os
+pedidos do mesmo vendedor. Motor 1.12.2 embutido.
+```
 
 ### 5.72.1 (2026-11-25)
 
@@ -811,6 +820,14 @@ BUG REAL corrigido: alerta "código não existe
 
 _Motor de cálculo (Agrupar, Combinar, Modo Automático)_
 
+### 1.12.2 (2026-11-30)
+
+```text
+Modo Automático: uma linha que termina com ":" não é mais pedido, mesmo quando
+começa com número ("6 - Ruda:"). Novo _ehCabecalhoSecao; _ehLinhaPedido usa essa
+regra. O separador entre os pedidos também passa a usar a mesma regra.
+```
+
 ### 1.12.1 (2026-11-25)
 
 ```text
@@ -1061,6 +1078,13 @@ Passa a rodar as verificacoes de integridade
 ## consulta-estoque_test.js
 
 _Suíte de testes_
+
+### 2.22.3 (2026-11-30)
+
+```text
+Modo Automático: testes do cabeçalho de vendedor com número e do separador antes do
+próximo vendedor. 170 testes.
+```
 
 ### 2.22.2 (2026-11-30)
 

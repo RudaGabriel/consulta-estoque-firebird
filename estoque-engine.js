@@ -3,11 +3,11 @@
  *
  * @author Ruda Gabriel
  *
- * @version 1.12.1
+ * @version 1.12.2
  * @changelog
- *   1.12.1 - 2026-11-25 - Modo Automático: o separador fica só entre os
- *     pedidos do mesmo vendedor; não entra depois do último pedido de cada
- *     vendedor nem no fim da lista (_comSeparadoresDePedidos).
+ *   1.12.2 - 2026-11-30 - Modo Automático: cabeçalho de vendedor que começa com
+ *     número (ex.: "6 - Ruda:") não é mais lido como pedido: não ganha valor
+ *     nem código e não põe separador antes do próximo vendedor.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * ARQUITETURA:
@@ -662,9 +662,18 @@
         }
         return visiveis >= 3;
     }
-    // Linha de pedido: começa com o valor (um dígito).
+    // Cabeçalho de seção: termina com ":" ("Pedido 1:", "CLIENTE A:" ou
+    // "6 - Ruda:"). Vale mesmo quando começa com número: o número do cabeçalho
+    // não é o valor de um pedido.
+    function _ehCabecalhoSecao(linha) {
+        var t = String(linha == null ? "" : linha).trim();
+        return t.length > 0 && t.charAt(t.length - 1) === ":";
+    }
+    // Linha de pedido: começa com o valor (um dígito) e não é cabeçalho de seção.
     function _ehLinhaPedido(linha) {
-        var c = String(linha == null ? "" : linha).trim().charCodeAt(0);
+        var t = String(linha == null ? "" : linha).trim();
+        if (!t.length || _ehCabecalhoSecao(t)) return false;
+        var c = t.charCodeAt(0);
         return c >= 48 && c <= 57;
     }
     // Põe o separador entre os pedidos do mesmo vendedor: depois de um pedido
@@ -1110,6 +1119,8 @@
         _separarResultadoDaLinha           : _separarResultadoDaLinha,
         _ehLinhaSeparadora                 : _ehLinhaSeparadora,
         _comSeparadoresDePedidos           : _comSeparadoresDePedidos,
+        _ehLinhaPedido                     : _ehLinhaPedido,
+        _ehCabecalhoSecao                  : _ehCabecalhoSecao,
         _conferirGrupoNoEstoque            : _conferirGrupoNoEstoque,
         // Funções assíncronas de busca
         encontrarGruposAsync                        : encontrarGruposAsync,
