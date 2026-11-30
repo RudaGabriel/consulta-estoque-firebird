@@ -277,6 +277,9 @@ Arquivos com BOM ou com números escritos com zero à esquerda (ex.: `03050`) s�
 | `ocr-digitos-modelos.js` | As redes neurais treinadas usadas pelo leitor (gerado pelos scripts de `ferramentas/ocr/`). |
 | `ferramentas/ocr/` | Scripts para treinar de novo as redes do leitor (Python + PyTorch). Não são usados no dia a dia. |
 | `CLAUDE.md` | Regras do projeto para manutenção com o Claude (idioma, créditos, neutralidade, conferência de informações desatualizadas). |
+| `.claude/agents/executor.md` | Agente do Claude para tarefas pequenas e bem definidas. Não faz parte do sistema da loja. |
+| `.claude/agents/revisor.md` | Agente do Claude que só lê e revisa o trabalho feito. Não faz parte do sistema da loja. |
+| `.claude/skills/verificar/SKILL.md` | Roteiro de verificação (testes, lint e releitura do pedido) que o Claude segue antes de entregar uma tarefa. Não faz parte do sistema da loja. |
 
 ### Gerados em uso
 

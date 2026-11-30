@@ -59,7 +59,7 @@ Ao terminar, informe:
 ---
 name: revisor
 description: Revisa o trabalho feito por outros agentes, apenas lendo e apontando problemas
-model: sonnet # ou haiku
+model: sonnet
 effort: max
 tools: Read, Grep, Glob
 ---
