@@ -18,6 +18,9 @@ Versões anteriores às listadas não estão no histórico deste repositório.
 - [`ferramentas/ocr/`](#ferramentasocr): Scripts de treino do leitor. Versão atual **1.2.0**.
 - [`validar-client.js`](#validar-clientjs): Validador do JavaScript da interface. Versão atual **1.0.0**.
 - [`node-firebird.bat`](#node-firebirdbat): Instalador avulso do Node.js e do node-firebird. Versão atual **1.1.3**.
+- [`.claude/agents/executor.md`](#claudeagentsexecutormd): Agente para tarefas pequenas (Haiku). Versão atual **1.0.0**.
+- [`.claude/agents/revisor.md`](#claudeagentsrevisormd): Agente revisor, somente leitura (Sonnet). Versão atual **1.0.0**.
+- [`.claude/skills/verificar/SKILL.md`](#claudeskillsverificarskillmd): Roteiro de verificação antes de entregar. Versão atual **1.0.0**.
 - [`executavel/construir.js`](#executavelconstruirjs): Gerador do executável único para Windows. **Removido**.
 - [`executavel/gerar-executavel.bat`](#executavelgerar-executavelbat): Gera os executáveis com dois cliques. **Removido**.
 - [`executavel/consola.js`](#executavelconsolajs): Painel do executável (menu e modo sempre ativo). **Removido**.
@@ -1405,6 +1408,41 @@ Quebras de linha convertidas para
 ```
 
 ---
+
+## .claude/agents/executor.md
+
+_Agente para tarefas pequenas (Haiku)_
+
+### 1.0.0 (2026-11-30)
+
+```text
+Primeira versão. Faz só a tarefa pedida; se o pedido for ambíguo, para e pergunta
+antes de alterar qualquer coisa; ao terminar, informa o que mudou e o que faltou.
+```
+
+## .claude/agents/revisor.md
+
+_Agente revisor, somente leitura (Sonnet)_
+
+### 1.0.0 (2026-11-30)
+
+```text
+Primeira versão. Revisa o trabalho feito por outros agentes apenas lendo os
+arquivos: compara com o pedido original, procura bugs, casos de borda e testes
+faltando, e informa caminho, linha e gravidade de cada problema.
+```
+
+## .claude/skills/verificar/SKILL.md
+
+_Roteiro de verificação antes de entregar_
+
+### 1.0.0 (2026-11-30)
+
+```text
+Primeira versão. Antes de dar uma tarefa por concluída: roda os testes e o lint
+(ou diz que não há), relê cada arquivo alterado contra o pedido, corrige a causa
+de qualquer falha e só então entrega, com o resumo do que foi conferido.
+```
 
 ## executavel/construir.js
 
