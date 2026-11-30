@@ -3,23 +3,22 @@
  *
  * @author Ruda Gabriel
  *
- * @version 1.3.0
+ * @version 1.3.1
  * @changelog
- *   1.3.0 - 2026-11-19 - Dígitos encostados: cada glifo largo é dividido em
- *     três pontos de corte diferentes e fica a leitura mais segura; glifo bem
- *     mais largo que alto deixa de ser lido como um dígito só. Dígito cortado
- *     pela borda da foto volta para o código (sempre como "confira").
+ *   1.3.1 - 2026-11-30 - Sem a lista de códigos do banco, nenhuma leitura sai
+ *     como "ok" (no máximo "duvida"). Com a lista, a leitura não muda.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * USO (navegador ou Node):
  *   OcrDigitos.lerImagem({ width, height, data }, {
- *       codigosExistentes: ["08395", ...],   // opcional, melhora muito
+ *       codigosExistentes: ["08395", ...],   // lista do banco; sem ela, nada sai "ok"
  *       aoProgredir: function(fracao, texto) {}
  *   }).then(function(resultado) { ... });
  *
  *   resultado.codigos  → [{ texto, confianca, status, caixa, alternativas }]
- *     status: "ok" (lido com segurança), "corrigido" (ajustado pelo banco),
- *             "duvida" (lido, mas com baixa confiança), "ilegivel".
+ *     status: "ok" (lido com segurança e conferido no banco), "corrigido"
+ *             (ajustado pelo banco), "duvida" (lido, mas com baixa
+ *             confiança), "ilegivel".
  *     caixa:  { x, y, w, h } nas coordenadas da imagem original.
  *
  * Não depende de nenhuma biblioteca e não acessa a internet.
@@ -664,6 +663,7 @@
     //  • a mais provável existe no banco e é segura → "ok";
     //  • outra leitura plausível existe no banco → "corrigido"/"duvida";
     //  • duas leituras diferentes e plausíveis existem → "duvida" (nunca "ok");
+    //  • sem a lista do banco (existe nulo) → nunca "ok": "duvida" ou "ilegivel";
     //  • "1" perdido no começo → sugestão "duvida"; senão "ilegivel".
     function _decidirHipoteses(hips, existe) {
         var mapa = Object.create(null), lixo = 0;
@@ -681,8 +681,9 @@
         var top = cands[0];
         var alternativas = cands.slice(1, 4).map(function (c) { return c.txt; });
         if (!existe) {
+            // Sem a lista do banco a leitura não é conferida: nunca sai "ok".
             var cf = conf(top);
-            return { texto: top.txt, confianca: cf, status: cf >= 0.85 && lixo < 0.5 ? "ok" : (cf >= 0.5 ? "duvida" : "ilegivel"), alternativas: alternativas };
+            return { texto: top.txt, confianca: cf, status: cf >= 0.5 ? "duvida" : "ilegivel", alternativas: alternativas };
         }
         var existentes = cands.filter(function (c) { return existe(c.txt); });
         var escolhido = null, status = null;
