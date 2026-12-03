@@ -28,7 +28,13 @@
 
 Antes de entregar qualquer tarefa: 1) rode os testes e o lint; 2) releia o que mudou e compare com o pedido; 3) se algo falhar, corrija e verifique de novo; 4) só entregue quando tudo passar, com um resumo do que foi conferido.
 
-Use o Opus para planejar e os agentes Haiku / Sonnet (`executor`, `revisor`) para executar as tarefas menores em paralelo.
+## Delegação por complexidade
+
+- **Tarefas simples** (edição mecânica, busca, conferência de versões e textos): delegar ao Haiku (`executor`) ou ao Sonnet.
+- **Tarefas que pedem um pouco de raciocínio, mas não muito** (revisão de diff, casos de teste): delegar ao Sonnet (`revisor` ou agente com `model: sonnet`).
+- **Tarefas que exigem mais raciocínio** (diagnóstico de causa, desenho de regra, decisões): ficam com o Opus.
+- Os subagentes começam sem o contexto da conversa: mandar instruções completas e conferir o resultado antes de entregar.
+- Antes de editar uma mudança de comportamento, prever os detalhes (origem da entrada, quem lê a saída, casos de borda, textos da tela, testes afetados) e consultar o Opus (advisor).
 
 ## Agentes e skill
 
