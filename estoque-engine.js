@@ -7,9 +7,10 @@
  * @changelog
  *   1.13.0 - 2026-12-16 - Modo Automático: novo formato da saída. Linha de "▒"
  *     entre os pedidos do mesmo vendedor e linha de "↑↓" no fim de cada vendedor
- *     (no lugar da linha em branco), e quebra das linhas de pedido em 36 colunas
- *     (continuação marcada com "+ "), desfeita ao colar a saída de volta
- *     (_larguraVisual, _quebrarLinhaPedido, _juntarLinhasQuebradas).
+ *     (no lugar da linha em branco), as duas com 36 caracteres, e quebra das
+ *     linhas de pedido em 36 colunas (continuação marcada com "+ "), desfeita
+ *     ao colar a saída de volta (_larguraVisual, _quebrarLinhaPedido,
+ *     _juntarLinhasQuebradas).
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * ARQUITETURA:
@@ -650,7 +651,8 @@
 
     // ── Formatação da saída do Modo Automático ───────────────────────────────
     // As linhas de pedido são quebradas para caberem em 36 colunas (a largura é
-    // um parâmetro; 0 = sem quebra). Os separadores têm formato fixo:
+    // um parâmetro; 0 = sem quebra). Os separadores têm formato fixo e o mesmo
+    // tamanho (LARGURA_SAIDA_PADRAO caracteres, igual à largura da quebra):
     //   - linha de "▒" entre dois pedidos do mesmo vendedor;
     //   - linha de "↑↓↑↓..." no fim do bloco de cada vendedor (inclusive no fim da lista).
     // Na entrada, linhas separadoras (destas ou de outros formatos, como "-----" ou
@@ -663,8 +665,8 @@
         for (var i = 0; i < vezes; i++) s += txt;
         return s;
     }
-    var SEPARADOR_PEDIDOS  = _repetir("\u2592", 28);
-    var SEPARADOR_VENDEDOR = _repetir("\u2191\u2193", 9) + "\u2191";
+    var SEPARADOR_PEDIDOS  = _repetir("\u2592", LARGURA_SAIDA_PADRAO);
+    var SEPARADOR_VENDEDOR = _repetir("\u2191\u2193", Math.floor(LARGURA_SAIDA_PADRAO / 2));
     var _CARACTERES_SEPARADORES = "\u2500\u2501\u2550-\u2013\u2014=_*.\u00b7\u2022~\u2592\u2191\u2193";
     function _ehLinhaSeparadora(linha) {
         var t = String(linha == null ? "" : linha), visiveis = 0;

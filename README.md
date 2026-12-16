@@ -139,15 +139,15 @@ Para cada linha nova (ou refeita), o sistema:
 6 - VENDEDOR A:
 250,00	CREDITO	2770(R$9,79)
 + 2994(R$34,62) 8702(R$205,59)
-↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑
+↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓
 7 - VENDEDOR B:
 10,00	PIX	1234(R$10,00)
-▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
+▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
 5,00	PIX	5678(R$5,50)
-↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑
+↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓
 ```
 
-   - A linha de **`▒`** separa os pedidos do **mesmo vendedor**. A linha de **`↑↓`** fecha o bloco de cada vendedor, inclusive o último da lista, e ocupa o lugar da linha em branco entre um vendedor e o próximo.
+   - A linha de **`▒`** separa os pedidos do **mesmo vendedor**. A linha de **`↑↓`** fecha o bloco de cada vendedor, inclusive o último da lista, e ocupa o lugar da linha em branco entre um vendedor e o próximo. As duas linhas têm **36 caracteres**, a mesma largura da quebra de linha.
    - **Quebra de linha:** um pedido com muitos códigos continua nas linhas de baixo, que começam com `+ `, para caber em **36 colunas**. Um código com preço (como `2994(R$34,62)`) nunca é partido. Com mais de uma forma de pagamento (`|`), cada pagamento é quebrado sozinho, e o ` |` fica no fim da parte. Títulos e textos livres não são quebrados.
    - A chave **"Quebrar linhas (36 colunas)"**, ao lado do título **Resultado**, vem **ligada** e fica guardada no navegador. Ao desligar, cada pedido sai em uma linha só (os separadores não mudam); a lista que já está na tela é refeita na hora.
    - Se o resultado for colado de volta na entrada, as linhas quebradas voltam a ser lidas como uma só, e os separadores (`▒`, `↑↓`, `-----`, `=====` e semelhantes) são ignorados e recolocados, sem se repetir.

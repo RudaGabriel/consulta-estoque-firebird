@@ -422,12 +422,15 @@ describe("Modo Automático — conferência de linhas já preenchidas", () => {
         assert.equal(eng._lerTokenCodigo("222,00"), null);
     });
     // ── Separadores, quebra de linha e formato da saída ────────────────────────────
-    const P = "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒";   // entre pedidos do mesmo vendedor (28 caracteres)
-    const V = "↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑";           // fecha o bloco de cada vendedor (19 caracteres)
+    const P = "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒";   // entre pedidos do mesmo vendedor (36 caracteres)
+    const V = "↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓";   // fecha o bloco de cada vendedor (36 caracteres)
     const T = "\t";
     test("separadores têm o formato do exemplo e são reconhecidos como separador", () => {
-        assert.equal(P.length, 28);
-        assert.equal(V.length, 19);
+        // os dois têm o mesmo tamanho, igual à largura da quebra
+        assert.equal(P.length, 36);
+        assert.equal(V.length, 36);
+        assert.equal(eng._larguraVisual(P), eng._larguraVisual(V));
+        assert.equal(eng._larguraVisual(P), eng.LARGURA_SAIDA_PADRAO);
         assert.equal(eng.SEPARADOR_PEDIDOS, P);
         assert.equal(eng.SEPARADOR_VENDEDOR, V);
         assert.equal(eng.LARGURA_SAIDA_PADRAO, 36);
@@ -526,12 +529,12 @@ describe("Modo Automático — conferência de linhas já preenchidas", () => {
             "6 - VENDEDOR A:",
             "250,00\tCREDITO\t2770(R$9,79)",
             "+ 2994(R$34,62) 8702(R$205,59)",
-            "↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑",
+            "↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓",
             "7 - VENDEDOR B:",
             "10,00\tPIX\t1234(R$10,00)",
-            "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒",
+            "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒",
             "5,00\tPIX\t5678(R$5,50)",
-            "↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑"
+            "↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓"
         ].join("\n"));
         assert.deepEqual(eng._comSeparadoresDePedidos([
             "6 - VENDEDOR A:", "250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)",

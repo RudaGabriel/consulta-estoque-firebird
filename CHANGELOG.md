@@ -35,10 +35,10 @@ _Servidor e interface web_
 
 ```text
 Modo Automático: novo formato da saída.
-- Entre os pedidos do mesmo vendedor sai uma linha de "▒" (28 caracteres); no fim
-  de cada vendedor (inclusive o último da lista) sai uma linha de "↑↓" (19
-  caracteres). A linha em branco antes do próximo vendedor (5.72.3) deixou de
-  existir: a linha de "↑↓" ocupa o lugar dela.
+- Entre os pedidos do mesmo vendedor sai uma linha de "▒"; no fim de cada vendedor
+  (inclusive o último da lista) sai uma linha de "↑↓". As duas têm 36 caracteres,
+  a mesma largura da quebra de linha. A linha em branco antes do próximo vendedor
+  (5.72.3) deixou de existir: a linha de "↑↓" ocupa o lugar dela.
 - Pedido com muitos códigos é quebrado em linhas de até 36 colunas; a continuação
   começa com "+ " e um código com preço nunca é partido.
 - Nova chave "Quebrar linhas (36 colunas)" ao lado do título Resultado: ligada por
@@ -851,9 +851,9 @@ _Motor de cálculo (Agrupar, Combinar, Modo Automático)_
 
 ```text
 Modo Automático: formato da saída com novos separadores e quebra de linha.
-- Novos SEPARADOR_VENDEDOR ("↑↓" x 9 + "↑") e LARGURA_SAIDA_PADRAO (36);
-  SEPARADOR_PEDIDOS passa a ser "▒" x 28. _ehLinhaSeparadora também reconhece
-  linhas de "▒" e de "↑↓".
+- Novos SEPARADOR_VENDEDOR ("↑↓" x 18) e LARGURA_SAIDA_PADRAO (36);
+  SEPARADOR_PEDIDOS passa a ser "▒" x 36 (os dois com o mesmo tamanho, igual à
+  largura da quebra). _ehLinhaSeparadora também reconhece linhas de "▒" e de "↑↓".
 - _comSeparadoresDePedidos(linhas, largura): SEPARADOR_PEDIDOS entre os pedidos do
   mesmo vendedor, SEPARADOR_VENDEDOR no fim de cada vendedor que tenha pedido
   (inclusive no fim da lista); a linha em branco antes do cabeçalho (1.12.3) foi
