@@ -34,10 +34,11 @@ _Servidor e interface web_
 ### 5.73.0 (2026-12-16)
 
 ```text
-Modo Automático: novo formato da saída, em colunas de 36 caracteres.
-- Entre os pedidos do mesmo vendedor sai uma linha de 36 "%"; no fim de cada
-  vendedor (inclusive o último da lista) sai uma linha de 36 "#". A linha em
-  branco antes do próximo vendedor (5.72.3) deixou de existir: o "#" ocupa o lugar dela.
+Modo Automático: novo formato da saída.
+- Entre os pedidos do mesmo vendedor sai uma linha de "▒" (28 caracteres); no fim
+  de cada vendedor (inclusive o último da lista) sai uma linha de "↑↓" (19
+  caracteres). A linha em branco antes do próximo vendedor (5.72.3) deixou de
+  existir: a linha de "↑↓" ocupa o lugar dela.
 - Pedido com muitos códigos é quebrado em linhas de até 36 colunas; a continuação
   começa com "+ " e um código com preço nunca é partido.
 - Nova chave "Quebrar linhas (36 colunas)" ao lado do título Resultado: ligada por
@@ -849,12 +850,14 @@ _Motor de cálculo (Agrupar, Combinar, Modo Automático)_
 ### 1.13.0 (2026-12-16)
 
 ```text
-Modo Automático: formato da saída com separadores de 36 colunas e quebra de linha.
-- Novos SEPARADOR_VENDEDOR ("#" x 36) e LARGURA_SAIDA_PADRAO (36); SEPARADOR_PEDIDOS
-  passa a ser "%" x 36. _ehLinhaSeparadora também reconhece linhas de "#" e "%".
-- _comSeparadoresDePedidos(linhas, largura): "%" entre os pedidos do mesmo vendedor,
-  "#" no fim de cada vendedor que tenha pedido (inclusive no fim da lista); a linha
-  em branco antes do cabeçalho (1.12.3) foi removida. Largura 0 = sem quebra.
+Modo Automático: formato da saída com novos separadores e quebra de linha.
+- Novos SEPARADOR_VENDEDOR ("↑↓" x 9 + "↑") e LARGURA_SAIDA_PADRAO (36);
+  SEPARADOR_PEDIDOS passa a ser "▒" x 28. _ehLinhaSeparadora também reconhece
+  linhas de "▒" e de "↑↓".
+- _comSeparadoresDePedidos(linhas, largura): SEPARADOR_PEDIDOS entre os pedidos do
+  mesmo vendedor, SEPARADOR_VENDEDOR no fim de cada vendedor que tenha pedido
+  (inclusive no fim da lista); a linha em branco antes do cabeçalho (1.12.3) foi
+  removida. Largura 0 = sem quebra; os separadores não dependem da largura.
 - Novos _larguraVisual (TAB até a próxima coluna múltipla de 8), _quebrarLinhaPedido
   (continuação "+ ", código com preço nunca partido, "A | B" quebra cada parte) e
   _juntarLinhasQuebradas (desfaz a quebra ao colar a saída de volta).
@@ -1132,11 +1135,12 @@ _Suíte de testes_
 ### 2.23.0 (2026-12-16)
 
 ```text
-Modo Automático: testes dos separadores de 36 colunas ("%" e "#"), da quebra de linha
-com continuação "+ ", de desquebrar ao colar a saída de volta, da largura 0 (sem
-quebra), da convergência com a saída antiga e da estabilidade (formatar de novo não
-muda nada). Os testes da linha em branco antes do cabeçalho foram substituídos pelos
-do "#". 180 testes.
+Modo Automático: testes dos novos separadores (linha de "▒" entre os pedidos e linha
+de "↑↓" no fim de cada vendedor), da quebra de linha em 36 colunas com continuação
+"+ ", de desquebrar ao colar a saída de volta, da largura 0 (sem quebra), da
+convergência com a saída antiga e da estabilidade (formatar de novo não muda nada).
+Os testes da linha em branco antes do cabeçalho foram substituídos pelos do fecho
+do vendedor. 180 testes.
 ```
 
 ### 2.22.4 (2026-11-30)

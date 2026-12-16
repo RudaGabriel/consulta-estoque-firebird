@@ -7,11 +7,12 @@
  *
  * @version 2.23.0
  * @changelog
- *   2.23.0 - 2026-12-16 - Modo Automático: testes dos separadores de 36 colunas
- *     ("%" e "#"), da quebra de linha com continuação "+ ", de desquebrar ao
- *     colar a saída de volta, de largura 0 (sem quebra), da convergência com a
- *     saída antiga e da estabilidade (formatar de novo não muda nada). Os testes
- *     de linha em branco antes do cabeçalho foram substituídos pelos do "#".
+ *   2.23.0 - 2026-12-16 - Modo Automático: testes dos novos separadores (linha
+ *     de "▒" entre os pedidos e linha de "↑↓" no fim de cada vendedor), da quebra
+ *     de linha em 36 colunas com continuação "+ ", de desquebrar ao colar a saída
+ *     de volta, de largura 0 (sem quebra), da convergência com a saída antiga e
+ *     da estabilidade (formatar de novo não muda nada). Os testes de linha em
+ *     branco antes do cabeçalho foram substituídos pelos do fecho do vendedor.
  *     180 testes.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
@@ -420,22 +421,22 @@ describe("Modo Automático — conferência de linhas já preenchidas", () => {
         assert.equal(eng._lerTokenCodigo("CREDITO"), null);
         assert.equal(eng._lerTokenCodigo("222,00"), null);
     });
-    // ── Separadores de 36 colunas, quebra de linha e formato da saída ──────────────
-    const P = "%".repeat(36);   // entre pedidos do mesmo vendedor
-    const V = "#".repeat(36);   // fecha o bloco de cada vendedor
+    // ── Separadores, quebra de linha e formato da saída ────────────────────────────
+    const P = "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒";   // entre pedidos do mesmo vendedor (28 caracteres)
+    const V = "↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑";           // fecha o bloco de cada vendedor (19 caracteres)
     const T = "\t";
-    test("separadores têm 36 colunas e são reconhecidos como separador", () => {
+    test("separadores têm o formato do exemplo e são reconhecidos como separador", () => {
+        assert.equal(P.length, 28);
+        assert.equal(V.length, 19);
         assert.equal(eng.SEPARADOR_PEDIDOS, P);
         assert.equal(eng.SEPARADOR_VENDEDOR, V);
         assert.equal(eng.LARGURA_SAIDA_PADRAO, 36);
-        assert.equal(eng._linhaDeSeparador("%", 20), "%".repeat(20));
-        assert.equal(eng._linhaDeSeparador("#", 0), V);
         assert.ok(eng._ehLinhaSeparadora(P));
         assert.ok(eng._ehLinhaSeparadora(V));
     });
-    test("_ehLinhaSeparadora reconhece só linhas de traços e de # ou %", () => {
-        ["-----", "=====", "- - - -", "______", "———", "  ───  ", "***", "...", "###", "%%%", "#####  ", "# # #", P, V].forEach(l => assert.equal(eng._ehLinhaSeparadora(l), true, l));
-        ["", "--", "##", "%%", "#1", "10,00 PIX", "CLIENTE A:", "-- a --", "1---", "% 10", "+ 1234", null, undefined].forEach(l => assert.equal(eng._ehLinhaSeparadora(l), false, String(l)));
+    test("_ehLinhaSeparadora reconhece só linhas de traços, ▒ e ↑↓", () => {
+        ["-----", "=====", "- - - -", "______", "———", "  ───  ", "***", "...", "▒▒▒", "↑↓↑", "↑ ↓ ↑", P, V].forEach(l => assert.equal(eng._ehLinhaSeparadora(l), true, l));
+        ["", "--", "▒▒", "↑↓", "#1", "10,00 PIX", "CLIENTE A:", "-- a --", "1---", "% 10", "+ 1234", "↑ 10", null, undefined].forEach(l => assert.equal(eng._ehLinhaSeparadora(l), false, String(l)));
     });
     test("_larguraVisual: o TAB avança até a próxima coluna múltipla de 8", () => {
         assert.equal(eng._larguraVisual(""), 0);
@@ -516,7 +517,22 @@ describe("Modo Automático — conferência de linhas já preenchidas", () => {
         sem(["10,00\tPIX\t1234 |", "+ 5678"]);                   // continuação depois de "|"
         sem(["250,00\tPIX\t1234", "", "+ 2994"]);                // linha em branco no meio
     });
-    test("exemplo do Modo Automático: cabeçalho, quebra, '%' entre pedidos e '#' no fim de cada vendedor", () => {
+    test("exemplo do Modo Automático: cabeçalho, quebra, linha de ▒ entre pedidos e de ↑↓ no fim de cada vendedor", () => {
+        // saída exatamente como no exemplo pedido
+        assert.equal(eng._comSeparadoresDePedidos([
+            "6 - VENDEDOR A:", "250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)",
+            "7 - VENDEDOR B:", "10,00\tPIX\t1234(R$10,00)", "5,00\tPIX\t5678(R$5,50)"
+        ]).join("\n"), [
+            "6 - VENDEDOR A:",
+            "250,00\tCREDITO\t2770(R$9,79)",
+            "+ 2994(R$34,62) 8702(R$205,59)",
+            "↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑",
+            "7 - VENDEDOR B:",
+            "10,00\tPIX\t1234(R$10,00)",
+            "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒",
+            "5,00\tPIX\t5678(R$5,50)",
+            "↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑"
+        ].join("\n"));
         assert.deepEqual(eng._comSeparadoresDePedidos([
             "6 - VENDEDOR A:", "250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)",
             "7 - VENDEDOR B:", "10,00\tPIX\t1234(R$10,00)", "5,00\tPIX\t5678(R$5,50)"
@@ -528,7 +544,7 @@ describe("Modo Automático — conferência de linhas já preenchidas", () => {
         eng._comSeparadoresDePedidos(["6 - VENDEDOR A:", "250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)"])
             .forEach(l => assert.ok(eng._larguraVisual(l) <= 36, l));
     });
-    test("largura 0 não quebra as linhas (os separadores continuam com 36 colunas)", () => {
+    test("largura 0 não quebra as linhas (os separadores não mudam)", () => {
         assert.deepEqual(eng._comSeparadoresDePedidos([
             "6 - VENDEDOR A:", "250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)", "5,00 PIX"
         ], 0), [
@@ -537,10 +553,11 @@ describe("Modo Automático — conferência de linhas já preenchidas", () => {
         // largura inválida equivale a "sem quebra"
         assert.deepEqual(eng._comSeparadoresDePedidos(["1,00 PIX"], -5), ["1,00 PIX", V]);
         assert.deepEqual(eng._comSeparadoresDePedidos(["1,00 PIX"], "abc"), ["1,00 PIX", V]);
-        // outra largura: separadores e quebra seguem a largura pedida
-        assert.deepEqual(eng._comSeparadoresDePedidos(["1,00 PIX", "2,00 PIX"], 20), ["1,00 PIX", "%".repeat(20), "2,00 PIX", "#".repeat(20)]);
+        // outra largura muda só a quebra; os separadores são sempre os mesmos
+        assert.deepEqual(eng._comSeparadoresDePedidos(["1,00 PIX", "2,00 PIX"], 20), ["1,00 PIX", P, "2,00 PIX", V]);
+        assert.deepEqual(eng._comSeparadoresDePedidos(["5,00\tPIX\t111(R$1,00) 222(R$2,00)"], 20), ["5,00\tPIX\t111(R$1,00)", "+ 222(R$2,00)", V]);
     });
-    test("saída de 'Pedido N:' e de 'A | B': '#' fecha cada bloco", () => {
+    test("saída de 'Pedido N:' e de 'A | B': a linha de ↑↓ fecha cada bloco", () => {
         assert.deepEqual(eng._comSeparadoresDePedidos(["Pedido 1:", "139,00 CREDITO", "Pedido 2:", "177,00 CREDITO | 23,00 PIX"]),
             ["Pedido 1:", "139,00 CREDITO", V, "Pedido 2:", "177,00 CREDITO | 23,00 PIX", V]);
         assert.deepEqual(eng._comSeparadoresDePedidos([
@@ -563,14 +580,14 @@ describe("Modo Automático — conferência de linhas já preenchidas", () => {
         assert.deepEqual(eng._comSeparadoresDePedidos(null), []);
         assert.deepEqual(eng._comSeparadoresDePedidos(undefined), []);
         assert.deepEqual(eng._comSeparadoresDePedidos(["", ""]), ["", ""]);
-        // vendedor sem pedidos não ganha "#"; o seguinte ganha
+        // vendedor sem pedidos não ganha a linha de ↑↓; o seguinte ganha
         assert.deepEqual(eng._comSeparadoresDePedidos(["VENDEDOR A:", "VENDEDOR B:", "10,00 PIX"]), ["VENDEDOR A:", "VENDEDOR B:", "10,00 PIX", V]);
-        // texto depois do último pedido: o "#" vem depois do texto
+        // texto depois do último pedido: a linha de ↑↓ vem depois do texto
         assert.deepEqual(eng._comSeparadoresDePedidos(["VENDEDOR A:", "1,00 PIX", "Entregar amanhã", "VENDEDOR B:", "2,00 PIX"]),
             ["VENDEDOR A:", "1,00 PIX", "Entregar amanhã", V, "VENDEDOR B:", "2,00 PIX", V]);
-        // texto entre dois pedidos: sem "%" (o próximo não é pedido)
+        // texto entre dois pedidos: sem a linha de ▒ (o próximo não é pedido)
         assert.deepEqual(eng._comSeparadoresDePedidos(["1,00 PIX", "Entregar amanhã", "2,00 PIX"]), ["1,00 PIX", "Entregar amanhã", "2,00 PIX", V]);
-        // linha em branco entre pedidos é mantida; a do fim da lista fica depois do "#"; a antes do cabeçalho some
+        // linha em branco entre pedidos é mantida; a do fim da lista fica depois da linha de ↑↓; a antes do cabeçalho some
         assert.deepEqual(eng._comSeparadoresDePedidos(["1,00 PIX", "", "2,00 PIX", ""]), ["1,00 PIX", P, "", "2,00 PIX", V, ""]);
         assert.deepEqual(eng._comSeparadoresDePedidos(["VENDEDOR A:", "1,00 PIX", "", "VENDEDOR B:", "2,00 PIX"]),
             ["VENDEDOR A:", "1,00 PIX", V, "VENDEDOR B:", "2,00 PIX", V]);

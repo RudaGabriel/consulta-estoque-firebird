@@ -133,24 +133,24 @@ Para cada linha nova (ou refeita), o sistema:
 2. Procura **a combinação de itens que mais se aproxima do valor**: primeiro o valor exato, depois dentro da tolerância de + R$ 40.
 3. **Desconta o que já foi usado nas linhas anteriores** da mesma lista, para não sugerir mais unidades do que existem.
 4. Se não achar nada, pode **ampliar a faixa** de tolerância e **buscar mais itens no catálogo completo** do banco (até 5 rodadas de 1.000 itens).
-5. Escreve o resultado ao lado de cada linha (`[NAO ENCONTRADO]` é substituído pelos códigos encontrados) e **leva a tela até o botão "Copiar resultado"**. Depois de copiar, os códigos podem ser marcados como usados. A saída segue este formato, em colunas de 36 caracteres:
+5. Escreve o resultado ao lado de cada linha (`[NAO ENCONTRADO]` é substituído pelos códigos encontrados) e **leva a tela até o botão "Copiar resultado"**. Depois de copiar, os códigos podem ser marcados como usados. A saída segue este formato:
 
 ```
 6 - VENDEDOR A:
 250,00	CREDITO	2770(R$9,79)
 + 2994(R$34,62) 8702(R$205,59)
-####################################
+↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑
 7 - VENDEDOR B:
 10,00	PIX	1234(R$10,00)
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
 5,00	PIX	5678(R$5,50)
-####################################
+↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑
 ```
 
-   - A linha de **`%`** separa os pedidos do **mesmo vendedor**. A linha de **`#`** fecha o bloco de cada vendedor, inclusive o último da lista, e ocupa o lugar da linha em branco entre um vendedor e o próximo.
-   - **Quebra de linha:** um pedido com muitos códigos continua nas linhas de baixo, que começam com `+ `, para nada passar da largura dos separadores. Um código com preço (como `2994(R$34,62)`) nunca é partido. Com mais de uma forma de pagamento (`|`), cada pagamento é quebrado sozinho, e o ` |` fica no fim da parte. Títulos e textos livres não são quebrados.
-   - A chave **"Quebrar linhas (36 colunas)"**, ao lado do título **Resultado**, vem **ligada** e fica guardada no navegador. Ao desligar, cada pedido sai em uma linha só (os separadores continuam com 36 caracteres); a lista que já está na tela é refeita na hora.
-   - Se o resultado for colado de volta na entrada, as linhas quebradas voltam a ser lidas como uma só, e os separadores (`#`, `%`, `-----`, `=====` e semelhantes) são ignorados e recolocados, sem se repetir.
+   - A linha de **`▒`** separa os pedidos do **mesmo vendedor**. A linha de **`↑↓`** fecha o bloco de cada vendedor, inclusive o último da lista, e ocupa o lugar da linha em branco entre um vendedor e o próximo.
+   - **Quebra de linha:** um pedido com muitos códigos continua nas linhas de baixo, que começam com `+ `, para caber em **36 colunas**. Um código com preço (como `2994(R$34,62)`) nunca é partido. Com mais de uma forma de pagamento (`|`), cada pagamento é quebrado sozinho, e o ` |` fica no fim da parte. Títulos e textos livres não são quebrados.
+   - A chave **"Quebrar linhas (36 colunas)"**, ao lado do título **Resultado**, vem **ligada** e fica guardada no navegador. Ao desligar, cada pedido sai em uma linha só (os separadores não mudam); a lista que já está na tela é refeita na hora.
+   - Se o resultado for colado de volta na entrada, as linhas quebradas voltam a ser lidas como uma só, e os separadores (`▒`, `↑↓`, `-----`, `=====` e semelhantes) são ignorados e recolocados, sem se repetir.
 
 **Valor de referência** (escolha no topo do Modo Automático; fica guardada no navegador):
 

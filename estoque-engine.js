@@ -5,10 +5,10 @@
  *
  * @version 1.13.0
  * @changelog
- *   1.13.0 - 2026-12-16 - Modo Automático: separadores de 36 colunas ("%" entre
- *     os pedidos do mesmo vendedor e "#" no fim de cada vendedor, no lugar da
- *     linha em branco) e quebra das linhas de pedido para não ultrapassar essa
- *     largura (continuação marcada com "+ "), desfeita ao colar a saída de volta
+ *   1.13.0 - 2026-12-16 - Modo Automático: novo formato da saída. Linha de "▒"
+ *     entre os pedidos do mesmo vendedor e linha de "↑↓" no fim de cada vendedor
+ *     (no lugar da linha em branco), e quebra das linhas de pedido em 36 colunas
+ *     (continuação marcada com "+ "), desfeita ao colar a saída de volta
  *     (_larguraVisual, _quebrarLinhaPedido, _juntarLinhasQuebradas).
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
@@ -649,26 +649,23 @@
     }
 
     // ── Formatação da saída do Modo Automático ───────────────────────────────
-    // A saída tem largura fixa em colunas: as linhas separadoras têm essa largura
-    // e as linhas de pedido são quebradas para não ultrapassá-la.
-    //   - "%" × largura: entre dois pedidos do mesmo vendedor;
-    //   - "#" × largura: fecha o bloco de cada vendedor (inclusive no fim da lista).
-    // Na entrada, linhas separadoras (destes ou de outros formatos, como "-----" ou
+    // As linhas de pedido são quebradas para caberem em 36 colunas (a largura é
+    // um parâmetro; 0 = sem quebra). Os separadores têm formato fixo:
+    //   - linha de "▒" entre dois pedidos do mesmo vendedor;
+    //   - linha de "↑↓↑↓..." no fim do bloco de cada vendedor (inclusive no fim da lista).
+    // Na entrada, linhas separadoras (destas ou de outros formatos, como "-----" ou
     // "=====") são ignoradas, e as linhas quebradas são juntadas de volta, para a
     // saída poder ser colada de volta sem duplicar separadores nem linhas.
     var LARGURA_SAIDA_PADRAO = 36;
     var LARGURA_SAIDA_MAXIMA = 200;
-    function _linhaDeSeparador(ch, largura) {
-        var n = Math.floor(Number(largura));
-        if (!(n > 0)) n = LARGURA_SAIDA_PADRAO;
-        if (n > LARGURA_SAIDA_MAXIMA) n = LARGURA_SAIDA_MAXIMA;
+    function _repetir(txt, vezes) {
         var s = "";
-        for (var i = 0; i < n; i++) s += ch;
+        for (var i = 0; i < vezes; i++) s += txt;
         return s;
     }
-    var SEPARADOR_PEDIDOS  = _linhaDeSeparador("%", LARGURA_SAIDA_PADRAO);
-    var SEPARADOR_VENDEDOR = _linhaDeSeparador("#", LARGURA_SAIDA_PADRAO);
-    var _CARACTERES_SEPARADORES = "─━═-–—=_*.·•~#%";
+    var SEPARADOR_PEDIDOS  = _repetir("\u2592", 28);
+    var SEPARADOR_VENDEDOR = _repetir("\u2191\u2193", 9) + "\u2191";
+    var _CARACTERES_SEPARADORES = "\u2500\u2501\u2550-\u2013\u2014=_*.\u00b7\u2022~\u2592\u2191\u2193";
     function _ehLinhaSeparadora(linha) {
         var t = String(linha == null ? "" : linha), visiveis = 0;
         for (var i = 0; i < t.length; i++) {
@@ -786,14 +783,15 @@
         return { linhas: res, origem: origem };
     }
     // Formata a saída do Modo Automático. "largura" indefinida = 36 colunas;
-    // 0 (ou inválida) = sem quebra de linha (os separadores continuam com 36).
+    // 0 (ou inválida) = sem quebra de linha. Os separadores não dependem da largura.
     //   1. desfaz a quebra de linhas e descarta separadores antigos;
     //   2. entre dois pedidos do mesmo vendedor (a próxima linha não vazia também
-    //      é pedido) põe "%";
+    //      é pedido) põe a linha de "▒" (SEPARADOR_PEDIDOS);
     //   3. no fim de cada vendedor que tenha pedido (última linha não vazia antes
-    //      do próximo cabeçalho ou do fim da lista) põe "#"; as linhas em branco
-    //      que sobravam entre esse fecho e o próximo cabeçalho são descartadas, e
-    //      as do fim da lista ficam depois do "#";
+    //      do próximo cabeçalho ou do fim da lista) põe a linha de "↑↓"
+    //      (SEPARADOR_VENDEDOR); as linhas em branco que sobravam entre esse fecho
+    //      e o próximo cabeçalho são descartadas, e as do fim da lista ficam depois
+    //      dele;
     //   4. quebra os pedidos que passam da largura.
     // Textos livres, cabeçalhos e linhas em branco do meio ficam como estão. A
     // função é idempotente: aplicada à própria saída, devolve a mesma saída.
@@ -801,9 +799,6 @@
         var larg = (largura === undefined || largura === null) ? LARGURA_SAIDA_PADRAO : Math.floor(Number(largura));
         if (!(larg > 0)) larg = 0;
         if (larg > LARGURA_SAIDA_MAXIMA) larg = LARGURA_SAIDA_MAXIMA;
-        var largSep = larg > 0 ? larg : LARGURA_SAIDA_PADRAO;
-        var sepPedidos = _linhaDeSeparador("%", largSep);
-        var sepVendedor = _linhaDeSeparador("#", largSep);
 
         var out = [];
         _juntarLinhasQuebradas(linhas).linhas.forEach(function(txt) {
@@ -829,10 +824,10 @@
                 if (tipo[k] === "p") {
                     var j = k + 1;
                     while (j < fim && tipo[j] === "b") j++;
-                    if (j < fim && tipo[j] === "p") res.push(sepPedidos);
+                    if (j < fim && tipo[j] === "p") res.push(SEPARADOR_PEDIDOS);
                 }
                 if (temPedido && k === ultimo) {
-                    res.push(sepVendedor);
+                    res.push(SEPARADOR_VENDEDOR);
                     if (fim === n) {
                         for (m = k + 1; m < fim; m++) res.push(out[m]);
                     }
@@ -1270,7 +1265,6 @@
         _separarResultadoDaLinha           : _separarResultadoDaLinha,
         _ehLinhaSeparadora                 : _ehLinhaSeparadora,
         _comSeparadoresDePedidos           : _comSeparadoresDePedidos,
-        _linhaDeSeparador                  : _linhaDeSeparador,
         _larguraVisual                     : _larguraVisual,
         _quebrarLinhaPedido                : _quebrarLinhaPedido,
         _juntarLinhasQuebradas             : _juntarLinhasQuebradas,
