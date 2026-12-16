@@ -44,8 +44,12 @@ Modo Automático: novo formato da saída.
 - Nova chave "Quebrar linhas (36 colunas)" ao lado do título Resultado: ligada por
   padrão, lembrada no navegador (chave "est-auto-quebra"); ao alternar, o resultado
   da tela é refeito na hora.
-- Ao colar a saída de volta, as linhas quebradas voltam a ser uma só antes de a
-  lista ser lida, e os separadores novos são ignorados e recolocados.
+- Ao colar a saída de volta, as linhas quebradas voltam a formar uma só linha antes
+  de a lista ser lida, e os separadores (novos ou antigos) são ignorados e
+  recolocados. Formatar a saída de novo, com a mesma largura, não muda nada.
+- A quebra só vale quando desfazê-la devolve exatamente o pedido original: pedido
+  com espaços irregulares, campos vazios ou texto depois dos códigos fica numa
+  linha só, em vez de ter o conteúdo reordenado. A largura é limitada a 200 colunas.
 - Exemplos da documentação e dos comentários sem nomes de pessoas.
 Motor 1.13.0 embutido.
 ```
@@ -861,6 +865,11 @@ Modo Automático: formato da saída com novos separadores e quebra de linha.
 - Novos _larguraVisual (TAB até a próxima coluna múltipla de 8), _quebrarLinhaPedido
   (continuação "+ ", código com preço nunca partido, "A | B" quebra cada parte) e
   _juntarLinhasQuebradas (desfaz a quebra ao colar a saída de volta).
+- A quebra só vale quando _juntarLinhasQuebradas devolve exatamente o pedido
+  original (espaços irregulares, campos vazios e texto depois dos códigos deixam o
+  pedido numa linha só). Os separadores são descartados ANTES de desfazer a quebra,
+  então uma linha "+ ..." ou um pedido terminado em "|" separado do vizinho por um
+  separador é tratado como colado nele. Largura limitada a 200 colunas.
 - Formatar a própria saída de novo não muda nada, e a saída antiga (traços e linha
   em branco) converge para o formato novo.
 ```
@@ -1139,8 +1148,11 @@ Modo Automático: testes dos novos separadores (linha de "▒" entre os pedidos 
 de "↑↓" no fim de cada vendedor), da quebra de linha em 36 colunas com continuação
 "+ ", de desquebrar ao colar a saída de volta, da largura 0 (sem quebra), da
 convergência com a saída antiga e da estabilidade (formatar de novo não muda nada).
-Os testes da linha em branco antes do cabeçalho foram substituídos pelos do fecho
-do vendedor. 180 testes.
+Também cobrem o limite exato de 36 colunas, pedido com mais de 30 códigos, "A | B"
+e "A | B | C" (inclusive com [NAO ENCONTRADO]), espaços irregulares, CR residual,
+texto depois dos códigos, largura acima de 200, troca de largura (36 → 20 → 36) e um
+teste aleatório de 2.000 casos com semente fixa. Os testes da linha em branco antes
+do cabeçalho foram substituídos pelos do fecho do vendedor. 188 testes.
 ```
 
 ### 2.22.4 (2026-11-30)

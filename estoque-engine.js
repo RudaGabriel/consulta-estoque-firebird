@@ -10,7 +10,8 @@
  *     (no lugar da linha em branco), as duas com 36 caracteres, e quebra das
  *     linhas de pedido em 36 colunas (continuação marcada com "+ "), desfeita
  *     ao colar a saída de volta (_larguraVisual, _quebrarLinhaPedido,
- *     _juntarLinhasQuebradas).
+ *     _juntarLinhasQuebradas). A quebra só vale se desfazê-la devolve o pedido
+ *     original; os separadores são descartados antes de desfazer a quebra.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * ARQUITETURA:
@@ -736,21 +737,29 @@
     // Quebra uma linha de pedido em várias linhas de, no máximo, "largura" colunas
     // (largura ≤ 0 = sem quebra). Para "A | B", cada parte é quebrada sozinha e o
     // " |" fica no fim da última linha da parte. Só pedidos são quebrados: títulos
-    // e textos livres ficam como estão.
+    // e textos livres ficam como estão. A quebra só vale se juntar as linhas de
+    // volta (_juntarLinhasQuebradas) reproduz exatamente o pedido: com espaços
+    // irregulares, campos vazios ou texto depois dos códigos, o pedido fica numa
+    // linha só, em vez de ter o conteúdo reordenado.
     function _quebrarLinhaPedido(linha, largura) {
         var txt = String(linha == null ? "" : linha);
         var lg = Math.floor(Number(largura));
         if (!(lg > 0) || !_ehLinhaPedido(txt) || _larguraVisual(txt) <= lg) return [txt];
         var partes = _dividirPedidosDaLinha(txt);
-        if (partes.length < 2) return _quebrarUmPedido(txt, lg);
         var res = [];
-        partes.forEach(function(p, i) {
-            var ultima = i === partes.length - 1;
-            var sub = _quebrarUmPedido(p, ultima ? lg : lg - 2);
-            if (!ultima) sub[sub.length - 1] += " |";
-            sub.forEach(function(s) { res.push(s); });
-        });
-        return res;
+        if (partes.length < 2) {
+            res = _quebrarUmPedido(txt, lg);
+        } else {
+            partes.forEach(function(p, i) {
+                var ultima = i === partes.length - 1;
+                var sub = _quebrarUmPedido(p, ultima ? lg : lg - 2);
+                if (!ultima) sub[sub.length - 1] += " |";
+                sub.forEach(function(s) { res.push(s); });
+            });
+        }
+        if (res.length < 2) return [txt];
+        var volta = _juntarLinhasQuebradas(res).linhas;
+        return (volta.length === 1 && volta[0] === txt.replace(/\s+$/, "")) ? res : [txt];
     }
     // Desfaz a quebra de _quebrarLinhaPedido (saída colada de volta):
     //   - linha iniciada por "+ " cujo resto são só códigos volta para o fim do
@@ -802,10 +811,13 @@
         if (!(larg > 0)) larg = 0;
         if (larg > LARGURA_SAIDA_MAXIMA) larg = LARGURA_SAIDA_MAXIMA;
 
-        var out = [];
-        _juntarLinhasQuebradas(linhas).linhas.forEach(function(txt) {
-            if (!_ehLinhaSeparadora(txt)) out.push(txt);
-        });
+        // Os separadores antigos saem ANTES de desfazer a quebra: assim uma linha
+        // "+ ..." ou um pedido terminado em "|" que estivesse separado do vizinho
+        // por um separador é tratado como se estivesse colado nele, e a saída
+        // formatada de novo não muda.
+        var out = _juntarLinhasQuebradas((linhas || []).filter(function(txt) {
+            return !_ehLinhaSeparadora(txt);
+        })).linhas;
         // b = em branco, h = cabeçalho, p = pedido, t = texto livre
         var tipo = out.map(function(txt) {
             if (!txt.trim()) return "b";

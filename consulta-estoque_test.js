@@ -11,9 +11,11 @@
  *     de "▒" entre os pedidos e linha de "↑↓" no fim de cada vendedor), da quebra
  *     de linha em 36 colunas com continuação "+ ", de desquebrar ao colar a saída
  *     de volta, de largura 0 (sem quebra), da convergência com a saída antiga e
- *     da estabilidade (formatar de novo não muda nada). Os testes de linha em
- *     branco antes do cabeçalho foram substituídos pelos do fecho do vendedor.
- *     180 testes.
+ *     da estabilidade (formatar de novo não muda nada), do limite exato de 36
+ *     colunas, de pedido com mais de 30 códigos, de "A | B | C", de espaços
+ *     irregulares, de largura acima de 200 e de um teste aleatório com semente
+ *     fixa. Os testes de linha em branco antes do cabeçalho foram substituídos
+ *     pelos do fecho do vendedor. 188 testes.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * EXECUÇÃO:
@@ -425,7 +427,7 @@ describe("Modo Automático — conferência de linhas já preenchidas", () => {
     const P = "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒";   // entre pedidos do mesmo vendedor (36 caracteres)
     const V = "↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓";   // fecha o bloco de cada vendedor (36 caracteres)
     const T = "\t";
-    test("separadores têm o formato do exemplo e são reconhecidos como separador", () => {
+    test("separadores têm 36 caracteres cada um e são reconhecidos como separador", () => {
         // os dois têm o mesmo tamanho, igual à largura da quebra
         assert.equal(P.length, 36);
         assert.equal(V.length, 36);
@@ -521,7 +523,7 @@ describe("Modo Automático — conferência de linhas já preenchidas", () => {
         sem(["250,00\tPIX\t1234", "", "+ 2994"]);                // linha em branco no meio
     });
     test("exemplo do Modo Automático: cabeçalho, quebra, linha de ▒ entre pedidos e de ↑↓ no fim de cada vendedor", () => {
-        // saída exatamente como no exemplo pedido
+        // saída completa: cabeçalho, quebra, ▒ entre pedidos e ↑↓ no fim de cada vendedor
         assert.equal(eng._comSeparadoresDePedidos([
             "6 - VENDEDOR A:", "250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)",
             "7 - VENDEDOR B:", "10,00\tPIX\t1234(R$10,00)", "5,00\tPIX\t5678(R$5,50)"
@@ -621,6 +623,115 @@ describe("Modo Automático — conferência de linhas já preenchidas", () => {
         const saida = eng._comSeparadoresDePedidos(lista);
         assert.ok(saida.length > lista.length);
         assert.deepEqual(eng._juntarLinhasQuebradas(saida).linhas.filter(l => !eng._ehLinhaSeparadora(l)), lista);
+    });
+    test("quebra: limite exato de 36 colunas (36 cabe, 37 quebra)", () => {
+        const base = "250,00\tCREDITO\t";   // 16 colunas
+        assert.equal(eng._larguraVisual(base + "11111 2222 3333 4444"), 36);
+        assert.deepEqual(eng._quebrarLinhaPedido(base + "11111 2222 3333 4444", 36), [base + "11111 2222 3333 4444"]);
+        assert.equal(eng._larguraVisual(base + "11111 2222 3333 44444"), 37);
+        assert.deepEqual(eng._quebrarLinhaPedido(base + "11111 2222 3333 44444", 36), [base + "11111 2222 3333", "+ 44444"]);
+    });
+    test("pedido com mais de 30 códigos: nenhuma linha passa de 36 e juntar de volta devolve o pedido", () => {
+        const cods = Array.from({ length: 35 }, (_, i) => String(10000 + i * 7) + "(R$" + (i + 1) + ",50)");
+        const pedido = "5000,00\tCREDITO\t" + cods.join(" ");
+        const saida = eng._comSeparadoresDePedidos(["VENDEDOR A:", pedido]);
+        saida.forEach(l => assert.ok(eng._larguraVisual(l) <= 36, l));
+        assert.ok(saida.length > 5);
+        const volta = eng._juntarLinhasQuebradas(saida.filter(l => !eng._ehLinhaSeparadora(l))).linhas;
+        assert.deepEqual(volta, ["VENDEDOR A:", pedido]);
+        // os mesmos códigos, na mesma ordem, nas linhas quebradas
+        const lidos = saida.filter(l => l.charAt(0) === "+" || /^\d/.test(l)).join(" ").match(/\d+\(R\$\d+,50\)/g);
+        assert.deepEqual(lidos, cods);
+    });
+    test("os separadores são ignorados ao desfazer a quebra (a saída formatada de novo não muda)", () => {
+        // "+ ..." logo depois da linha de ↑↓ é continuação do pedido anterior, como se o separador não existisse
+        const a = eng._comSeparadoresDePedidos(["1,00\tPIX\t111", V, "+ 222"]);
+        assert.deepEqual(a, ["1,00\tPIX\t111 222", V]);
+        assert.deepEqual(eng._comSeparadoresDePedidos(a), a);
+        // pedido terminado em "|" e separador no meio: junta com o pedido seguinte
+        const b = eng._comSeparadoresDePedidos(["10,00 PIX |", P, "20,00 PIX"]);
+        assert.deepEqual(b, ["10,00 PIX | 20,00 PIX", V]);
+        assert.deepEqual(eng._comSeparadoresDePedidos(b), b);
+        // um cabeçalho no meio impede a junção
+        const c = eng._comSeparadoresDePedidos(["VENDEDOR A:", "1,00\tPIX\t111", V, "VENDEDOR B:", "+ 222"]);
+        assert.deepEqual(c, ["VENDEDOR A:", "1,00\tPIX\t111", V, "VENDEDOR B:", "+ 222"]);
+        assert.deepEqual(eng._comSeparadoresDePedidos(c), c);
+    });
+    test("'A | B' com [NAO ENCONTRADO] em uma parte e 'A | B | C': quebra por parte e junta de volta", () => {
+        const um = "177,00\tCREDITO\t8415(R$33,00) 2*1234(R$20,00) | 23,00\tPIX\t5678(R$5,50)\t[NAO ENCONTRADO]";
+        const s1 = eng._comSeparadoresDePedidos([um]);
+        assert.deepEqual(s1, ["177,00\tCREDITO\t8415(R$33,00)", "+ 2*1234(R$20,00) |", "23,00\tPIX\t5678(R$5,50)\t[NAO ENCONTRADO]", V]);
+        assert.deepEqual(eng._juntarLinhasQuebradas(s1.slice(0, 3)).linhas, [um]);
+        assert.deepEqual(eng._comSeparadoresDePedidos(s1), s1);
+        const tres = "10,00\tPIX\t111(R$1,00) 222(R$2,00) | 20,00\tPIX\t333(R$3,00) 444(R$4,00) | 30,00\tPIX\t555(R$5,00) 666(R$6,00)";
+        const s3 = eng._comSeparadoresDePedidos([tres]);
+        assert.deepEqual(s3, [
+            "10,00\tPIX\t111(R$1,00)", "+ 222(R$2,00) |", "20,00\tPIX\t333(R$3,00)", "+ 444(R$4,00) |",
+            "30,00\tPIX\t555(R$5,00)", "+ 666(R$6,00)", V
+        ]);
+        assert.deepEqual(eng._juntarLinhasQuebradas(s3.slice(0, 6)).linhas, [tres]);
+        assert.deepEqual(eng._comSeparadoresDePedidos(s3), s3);
+    });
+    test("pedido que não volta igual depois de quebrado fica numa linha só (espaços irregulares, texto depois dos códigos)", () => {
+        const irregular = "250,00  CREDITO  2770(R$9,79)   2994(R$34,62)   8702(R$205,59)";
+        assert.deepEqual(eng._comSeparadoresDePedidos([irregular]), [irregular, V]);
+        const comCampo = "250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)\tOBS";
+        assert.deepEqual(eng._comSeparadoresDePedidos([comCampo]), [comCampo, V]);
+        // CR residual de arquivo do Windows: o fim da linha é descartado e a quebra segue normal
+        assert.deepEqual(eng._comSeparadoresDePedidos(["250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)\r"]),
+            ["250,00\tCREDITO\t2770(R$9,79)", "+ 2994(R$34,62) 8702(R$205,59)", V]);
+        [irregular, comCampo].forEach(l => {
+            const s = eng._comSeparadoresDePedidos([l]);
+            assert.deepEqual(eng._comSeparadoresDePedidos(s), s);
+        });
+    });
+    test("largura muito grande é limitada a 200 colunas (500, Infinity e 1e9 dão o mesmo que 200)", () => {
+        const longo = "9,00\tPIX\t" + Array.from({ length: 60 }, (_, i) => String(10000 + i)).join(" ");
+        const a200 = eng._comSeparadoresDePedidos([longo], 200);
+        assert.ok(a200.length > 2);
+        a200.forEach(l => assert.ok(eng._larguraVisual(l) <= 200, l));
+        [500, Infinity, 1e9, "500"].forEach(w => assert.deepEqual(eng._comSeparadoresDePedidos([longo], w), a200, String(w)));
+    });
+    test("trocar a largura (36 → 20 → 36) não perde nem duplica nada", () => {
+        const lista = ["6 - VENDEDOR A:", "250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)", "7 - VENDEDOR B:", "10,00 PIX | 5,00 PIX"];
+        const x36 = eng._comSeparadoresDePedidos(lista, 36);
+        const x20 = eng._comSeparadoresDePedidos(x36, 20);
+        assert.notDeepEqual(x20, x36);
+        assert.deepEqual(eng._comSeparadoresDePedidos(x20, 36), x36);
+        assert.deepEqual(eng._comSeparadoresDePedidos(x20, 0), eng._comSeparadoresDePedidos(lista, 0));
+    });
+    test("teste aleatório (fixo): idempotente, sem perder conteúdo, e voltar a 0 colunas dá a saída sem quebra", () => {
+        let semente = 20261216;
+        const rnd = () => (semente = (semente * 1664525 + 1013904223) >>> 0) / 4294967296;
+        const pick = a => a[Math.floor(rnd() * a.length)];
+        const tok = () => (rnd() < 0.2 ? (2 + Math.floor(rnd() * 3)) + "*" : "") + String(Math.floor(rnd() * 99999)) + (rnd() < 0.7 ? "(R$" + Math.floor(rnd() * 900) + ",50)" : "");
+        const grupo = () => Array.from({ length: 1 + Math.floor(rnd() * 9) }, tok).join(pick([" ", " ", " ", "  "]));
+        const pedido = () => {
+            const sep = pick(["\t", " "]);
+            let l = (1 + Math.floor(rnd() * 999)) + ",00" + sep + pick(["CREDITO", "PIX"]) + sep + grupo();
+            const k = rnd();
+            if (k < 0.2) l += pick(["\tOBS", " OBS", "\t"]);
+            else if (k < 0.45) l += " | " + (5 + Math.floor(rnd() * 99)) + ",00\tPIX\t" + grupo();
+            else if (k < 0.5) l += "\t[NAO ENCONTRADO]";
+            return l;
+        };
+        const linha = () => {
+            const k = rnd();
+            if (k < 0.6) return pedido();
+            if (k < 0.72) return pick(["6 - VENDEDOR A:", "Pedido 2:"]);
+            if (k < 0.82) return "";
+            if (k < 0.9) return pick(["+ 5", "+ observação", "texto livre", "10,00 PIX |"]);
+            return pick(["-----", V, P]);
+        };
+        const semFim = ls => ls.map(l => l.replace(/\s+$/, ""));
+        for (let i = 0; i < 400; i++) {
+            const lista = Array.from({ length: Math.floor(rnd() * 12) }, linha);
+            [undefined, 0, 20, 36, 60].forEach(w => {
+                const a = eng._comSeparadoresDePedidos(lista, w);
+                assert.deepEqual(eng._comSeparadoresDePedidos(a, w), a, "idempotência " + JSON.stringify([lista, w]));
+                assert.deepEqual(semFim(eng._comSeparadoresDePedidos(a, 0)), semFim(eng._comSeparadoresDePedidos(lista, 0)), "→0 " + JSON.stringify([lista, w]));
+            });
+        }
     });
     test("_ehCabecalhoSecao: termina com ':', mesmo começando com número", () => {
         ["Pedido 1:", "CLIENTE A:", "6 - VENDEDOR A:", "  7 - VENDEDOR B:  "].forEach(l => assert.equal(eng._ehCabecalhoSecao(l), true, l));
