@@ -9,10 +9,10 @@ Versões anteriores às listadas não estão no histórico deste repositório.
 
 ## Arquivos
 
-- [`consulta-estoque.js`](#consulta-estoquejs): Servidor e interface web. Versão atual **5.72.3**.
-- [`estoque-engine.js`](#estoque-enginejs): Motor de cálculo (Agrupar, Combinar, Modo Automático). Versão atual **1.12.3**.
+- [`consulta-estoque.js`](#consulta-estoquejs): Servidor e interface web. Versão atual **5.73.0**.
+- [`estoque-engine.js`](#estoque-enginejs): Motor de cálculo (Agrupar, Combinar, Modo Automático). Versão atual **1.13.0**.
 - [`consulta-estoque.bat`](#consulta-estoquebat): Inicializador para Windows. Versão atual **5.33.0**.
-- [`consulta-estoque_test.js`](#consulta-estoque_testjs): Suíte de testes. Versão atual **2.22.4**.
+- [`consulta-estoque_test.js`](#consulta-estoque_testjs): Suíte de testes. Versão atual **2.23.0**.
 - [`ocr-digitos.js`](#ocr-digitosjs): Leitor de códigos escritos à mão numa foto. Versão atual **1.3.1**.
 - [`ocr-digitos-modelos.js`](#ocr-digitos-modelosjs): Redes neurais treinadas do leitor. Versão atual **1.2.0**.
 - [`ferramentas/ocr/`](#ferramentasocr): Scripts de treino do leitor. Versão atual **1.2.0**.
@@ -31,6 +31,24 @@ Versões anteriores às listadas não estão no histórico deste repositório.
 
 _Servidor e interface web_
 
+### 5.73.0 (2026-12-16)
+
+```text
+Modo Automático: novo formato da saída, em colunas de 36 caracteres.
+- Entre os pedidos do mesmo vendedor sai uma linha de 36 "%"; no fim de cada
+  vendedor (inclusive o último da lista) sai uma linha de 36 "#". A linha em
+  branco antes do próximo vendedor (5.72.3) deixou de existir: o "#" ocupa o lugar dela.
+- Pedido com muitos códigos é quebrado em linhas de até 36 colunas; a continuação
+  começa com "+ " e um código com preço nunca é partido.
+- Nova chave "Quebrar linhas (36 colunas)" ao lado do título Resultado: ligada por
+  padrão, lembrada no navegador (chave "est-auto-quebra"); ao alternar, o resultado
+  da tela é refeito na hora.
+- Ao colar a saída de volta, as linhas quebradas voltam a ser uma só antes de a
+  lista ser lida, e os separadores novos são ignorados e recolocados.
+- Exemplos da documentação e dos comentários sem nomes de pessoas.
+Motor 1.13.0 embutido.
+```
+
 ### 5.72.3 (2026-11-30)
 
 ```text
@@ -42,7 +60,7 @@ Antes, a troca de vendedor saía colada ao último pedido. Motor 1.12.3 embutido
 ### 5.72.2 (2026-11-30)
 
 ```text
-Modo Automático: um cabeçalho de vendedor que começa com número (ex.: "6 - Ruda:")
+Modo Automático: um cabeçalho de vendedor que começa com número (ex.: "6 - VENDEDOR A:")
 deixou de ser lido como pedido. Antes, recebia códigos de R$ 6,00 e um separador
 antes do próximo vendedor. Agora é só título, e o separador fica só entre os
 pedidos do mesmo vendedor. Motor 1.12.2 embutido.
@@ -828,6 +846,22 @@ BUG REAL corrigido: alerta "código não existe
 
 _Motor de cálculo (Agrupar, Combinar, Modo Automático)_
 
+### 1.13.0 (2026-12-16)
+
+```text
+Modo Automático: formato da saída com separadores de 36 colunas e quebra de linha.
+- Novos SEPARADOR_VENDEDOR ("#" x 36) e LARGURA_SAIDA_PADRAO (36); SEPARADOR_PEDIDOS
+  passa a ser "%" x 36. _ehLinhaSeparadora também reconhece linhas de "#" e "%".
+- _comSeparadoresDePedidos(linhas, largura): "%" entre os pedidos do mesmo vendedor,
+  "#" no fim de cada vendedor que tenha pedido (inclusive no fim da lista); a linha
+  em branco antes do cabeçalho (1.12.3) foi removida. Largura 0 = sem quebra.
+- Novos _larguraVisual (TAB até a próxima coluna múltipla de 8), _quebrarLinhaPedido
+  (continuação "+ ", código com preço nunca partido, "A | B" quebra cada parte) e
+  _juntarLinhasQuebradas (desfaz a quebra ao colar a saída de volta).
+- Formatar a própria saída de novo não muda nada, e a saída antiga (traços e linha
+  em branco) converge para o formato novo.
+```
+
 ### 1.12.3 (2026-11-30)
 
 ```text
@@ -840,7 +874,7 @@ não ganha linha em branco, e uma linha em branco já existente não é duplicad
 
 ```text
 Modo Automático: uma linha que termina com ":" não é mais pedido, mesmo quando
-começa com número ("6 - Ruda:"). Novo _ehCabecalhoSecao; _ehLinhaPedido usa essa
+começa com número ("6 - VENDEDOR A:"). Novo _ehCabecalhoSecao; _ehLinhaPedido usa essa
 regra. O separador entre os pedidos também passa a usar a mesma regra.
 ```
 
@@ -1094,6 +1128,16 @@ Passa a rodar as verificacoes de integridade
 ## consulta-estoque_test.js
 
 _Suíte de testes_
+
+### 2.23.0 (2026-12-16)
+
+```text
+Modo Automático: testes dos separadores de 36 colunas ("%" e "#"), da quebra de linha
+com continuação "+ ", de desquebrar ao colar a saída de volta, da largura 0 (sem
+quebra), da convergência com a saída antiga e da estabilidade (formatar de novo não
+muda nada). Os testes da linha em branco antes do cabeçalho foram substituídos pelos
+do "#". 180 testes.
+```
 
 ### 2.22.4 (2026-11-30)
 

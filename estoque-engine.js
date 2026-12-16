@@ -3,11 +3,13 @@
  *
  * @author Ruda Gabriel
  *
- * @version 1.12.3
+ * @version 1.13.0
  * @changelog
- *   1.12.3 - 2026-11-30 - Modo Automático: linha em branco antes de cada
- *     cabeçalho (vendedor ou "Pedido N:") que vem depois de um pedido ou de um
- *     texto, se ainda não houver uma (_comSeparadoresDePedidos).
+ *   1.13.0 - 2026-12-16 - Modo Automático: separadores de 36 colunas ("%" entre
+ *     os pedidos do mesmo vendedor e "#" no fim de cada vendedor, no lugar da
+ *     linha em branco) e quebra das linhas de pedido para não ultrapassar essa
+ *     largura (continuação marcada com "+ "), desfeita ao colar a saída de volta
+ *     (_larguraVisual, _quebrarLinhaPedido, _juntarLinhasQuebradas).
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * ARQUITETURA:
@@ -646,12 +648,27 @@
         return partes;
     }
 
-    // Separador entre os pedidos na saída do Modo Automático (uma linha só de
-    // traços). Na entrada, linhas separadoras (deste ou de outro formato, como
-    // "-----" ou "=====") são ignoradas, para a saída poder ser colada de volta
-    // sem duplicar separadores.
-    var SEPARADOR_PEDIDOS = "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500";
-    var _CARACTERES_SEPARADORES = "\u2500\u2501\u2550-\u2013\u2014=_*.\u00b7\u2022~";
+    // ── Formatação da saída do Modo Automático ───────────────────────────────
+    // A saída tem largura fixa em colunas: as linhas separadoras têm essa largura
+    // e as linhas de pedido são quebradas para não ultrapassá-la.
+    //   - "%" × largura: entre dois pedidos do mesmo vendedor;
+    //   - "#" × largura: fecha o bloco de cada vendedor (inclusive no fim da lista).
+    // Na entrada, linhas separadoras (destes ou de outros formatos, como "-----" ou
+    // "=====") são ignoradas, e as linhas quebradas são juntadas de volta, para a
+    // saída poder ser colada de volta sem duplicar separadores nem linhas.
+    var LARGURA_SAIDA_PADRAO = 36;
+    var LARGURA_SAIDA_MAXIMA = 200;
+    function _linhaDeSeparador(ch, largura) {
+        var n = Math.floor(Number(largura));
+        if (!(n > 0)) n = LARGURA_SAIDA_PADRAO;
+        if (n > LARGURA_SAIDA_MAXIMA) n = LARGURA_SAIDA_MAXIMA;
+        var s = "";
+        for (var i = 0; i < n; i++) s += ch;
+        return s;
+    }
+    var SEPARADOR_PEDIDOS  = _linhaDeSeparador("%", LARGURA_SAIDA_PADRAO);
+    var SEPARADOR_VENDEDOR = _linhaDeSeparador("#", LARGURA_SAIDA_PADRAO);
+    var _CARACTERES_SEPARADORES = "─━═-–—=_*.·•~#%";
     function _ehLinhaSeparadora(linha) {
         var t = String(linha == null ? "" : linha), visiveis = 0;
         for (var i = 0; i < t.length; i++) {
@@ -663,8 +680,8 @@
         return visiveis >= 3;
     }
     // Cabeçalho de seção: termina com ":" ("Pedido 1:", "CLIENTE A:" ou
-    // "6 - Ruda:"). Vale mesmo quando começa com número: o número do cabeçalho
-    // não é o valor de um pedido.
+    // "6 - VENDEDOR A:"). Vale mesmo quando começa com número: o número do
+    // cabeçalho não é o valor de um pedido.
     function _ehCabecalhoSecao(linha) {
         var t = String(linha == null ? "" : linha).trim();
         return t.length > 0 && t.charAt(t.length - 1) === ":";
@@ -676,34 +693,159 @@
         var c = t.charCodeAt(0);
         return c >= 48 && c <= 57;
     }
-    // Formata a saída do Modo Automático. Entre os pedidos do mesmo vendedor
-    // (depois de um pedido, quando a próxima linha não vazia também é pedido)
-    // põe o separador. Antes de cada cabeçalho (vendedor ou "Pedido 2:") que vem
-    // depois de um pedido ou de um texto, põe uma linha em branco, se ainda não
-    // houver uma. Assim não entra separador depois do último pedido de cada
-    // vendedor nem no fim da lista. Linhas em branco que já existem são mantidas
-    // (não são duplicadas); textos livres ficam como estão; separadores antigos
-    // que tenham sobrado são descartados (saída colada de volta).
-    function _comSeparadoresDePedidos(linhas) {
-        var out = [];
-        (linhas || []).forEach(function(l) {
-            var txt = String(l == null ? "" : l);
-            if (_ehLinhaSeparadora(txt)) return;
-            out.push(txt);
-        });
+    // Largura de um texto em colunas, como a caixa de texto o mostra: o TAB avança
+    // até a próxima coluna múltipla de 8; os demais caracteres ocupam uma coluna.
+    function _larguraVisual(txt) {
+        var t = String(txt == null ? "" : txt), col = 0;
+        for (var i = 0; i < t.length; i++) {
+            if (t.charAt(i) === "\t") col = col + 8 - (col % 8);
+            else col++;
+        }
+        return col;
+    }
+    function _terminaComBarra(t) { return /\|\s*$/.test(String(t == null ? "" : t)); }
+
+    // Quebra UM pedido que passa da largura: a primeira linha leva o valor, a
+    // forma de pagamento e ao menos o primeiro código; os demais códigos seguem
+    // enquanto couberem, e o resto vai para linhas de continuação iniciadas por
+    // "+ ". Um código com preço ("2994(R$34,62)") nunca é partido. Pedido sem
+    // códigos, com [NAO ENCONTRADO] ou com mais de um grupo de códigos não é quebrado.
+    function _quebrarUmPedido(linha, largura) {
+        if (_larguraVisual(linha) <= largura) return [linha];
+        var sep = _separarResultadoDaLinha(linha);
+        if (sep.marcador || sep.grupos.length !== 1 || !sep.base) return [linha];
+        var toks = sep.grupos[0].texto.split(" ").filter(function(t) { return t.length > 0; });
+        if (!toks.length) return [linha];
+        var ligacao = linha.indexOf("\t") !== -1 ? "\t" : " ";
+        var atual = sep.base + ligacao + toks[0];
+        var larg = _larguraVisual(atual);
         var res = [];
-        out.forEach(function(txt, i) {
-            if (_ehCabecalhoSecao(txt) && res.length) {
-                var anterior = res[res.length - 1];
-                if (anterior.trim() && !_ehCabecalhoSecao(anterior)) res.push("");
+        for (var i = 1; i < toks.length; i++) {
+            var w = _larguraVisual(toks[i]);
+            if (larg + 1 + w <= largura) {
+                atual += " " + toks[i];
+                larg += 1 + w;
+            } else {
+                res.push(atual);
+                atual = "+ " + toks[i];
+                larg = 2 + w;
             }
-            res.push(txt);
-            if (!_ehLinhaPedido(txt)) return;
-            var j = i + 1;
-            while (j < out.length && !out[j].trim()) j++;
-            if (j < out.length && _ehLinhaPedido(out[j])) res.push(SEPARADOR_PEDIDOS);
+        }
+        res.push(atual);
+        return res;
+    }
+    // Quebra uma linha de pedido em várias linhas de, no máximo, "largura" colunas
+    // (largura ≤ 0 = sem quebra). Para "A | B", cada parte é quebrada sozinha e o
+    // " |" fica no fim da última linha da parte. Só pedidos são quebrados: títulos
+    // e textos livres ficam como estão.
+    function _quebrarLinhaPedido(linha, largura) {
+        var txt = String(linha == null ? "" : linha);
+        var lg = Math.floor(Number(largura));
+        if (!(lg > 0) || !_ehLinhaPedido(txt) || _larguraVisual(txt) <= lg) return [txt];
+        var partes = _dividirPedidosDaLinha(txt);
+        if (partes.length < 2) return _quebrarUmPedido(txt, lg);
+        var res = [];
+        partes.forEach(function(p, i) {
+            var ultima = i === partes.length - 1;
+            var sub = _quebrarUmPedido(p, ultima ? lg : lg - 2);
+            if (!ultima) sub[sub.length - 1] += " |";
+            sub.forEach(function(s) { res.push(s); });
         });
         return res;
+    }
+    // Desfaz a quebra de _quebrarLinhaPedido (saída colada de volta):
+    //   - linha iniciada por "+ " cujo resto são só códigos volta para o fim do
+    //     pedido anterior (que precisa terminar com um código);
+    //   - pedido terminado em "|" junta com o pedido da linha seguinte.
+    // Qualquer outra linha fica como está. Devolve { linhas, origem }, onde
+    // origem[i] é o índice, na lista recebida, da primeira linha de linhas[i].
+    function _juntarLinhasQuebradas(linhas) {
+        var res = [], origem = [];
+        (linhas || []).forEach(function(l, i) {
+            var txt = String(l == null ? "" : l);
+            var n = res.length;
+            if (n) {
+                var ant = res[n - 1], t = txt.trim();
+                if (t.indexOf("+ ") === 0 && _ehLinhaPedido(ant) && !_terminaComBarra(ant)) {
+                    var resto = t.slice(2), barra = _terminaComBarra(resto);
+                    if (barra) resto = resto.replace(/\s*\|\s*$/, "");
+                    var toksAnt = ant.trim().split(/\s+/);
+                    if (_lerGrupoCodigos(resto) && _lerTokenCodigo(toksAnt[toksAnt.length - 1])) {
+                        res[n - 1] = ant.replace(/\s+$/, "") + " " + resto.trim() + (barra ? " |" : "");
+                        return;
+                    }
+                }
+                if (_ehLinhaPedido(ant) && _terminaComBarra(ant) && _ehLinhaPedido(t)) {
+                    res[n - 1] = ant.replace(/\s+$/, "") + " " + t;
+                    return;
+                }
+            }
+            res.push(txt);
+            origem.push(i);
+        });
+        return { linhas: res, origem: origem };
+    }
+    // Formata a saída do Modo Automático. "largura" indefinida = 36 colunas;
+    // 0 (ou inválida) = sem quebra de linha (os separadores continuam com 36).
+    //   1. desfaz a quebra de linhas e descarta separadores antigos;
+    //   2. entre dois pedidos do mesmo vendedor (a próxima linha não vazia também
+    //      é pedido) põe "%";
+    //   3. no fim de cada vendedor que tenha pedido (última linha não vazia antes
+    //      do próximo cabeçalho ou do fim da lista) põe "#"; as linhas em branco
+    //      que sobravam entre esse fecho e o próximo cabeçalho são descartadas, e
+    //      as do fim da lista ficam depois do "#";
+    //   4. quebra os pedidos que passam da largura.
+    // Textos livres, cabeçalhos e linhas em branco do meio ficam como estão. A
+    // função é idempotente: aplicada à própria saída, devolve a mesma saída.
+    function _comSeparadoresDePedidos(linhas, largura) {
+        var larg = (largura === undefined || largura === null) ? LARGURA_SAIDA_PADRAO : Math.floor(Number(largura));
+        if (!(larg > 0)) larg = 0;
+        if (larg > LARGURA_SAIDA_MAXIMA) larg = LARGURA_SAIDA_MAXIMA;
+        var largSep = larg > 0 ? larg : LARGURA_SAIDA_PADRAO;
+        var sepPedidos = _linhaDeSeparador("%", largSep);
+        var sepVendedor = _linhaDeSeparador("#", largSep);
+
+        var out = [];
+        _juntarLinhasQuebradas(linhas).linhas.forEach(function(txt) {
+            if (!_ehLinhaSeparadora(txt)) out.push(txt);
+        });
+        // b = em branco, h = cabeçalho, p = pedido, t = texto livre
+        var tipo = out.map(function(txt) {
+            if (!txt.trim()) return "b";
+            if (_ehCabecalhoSecao(txt)) return "h";
+            return _ehLinhaPedido(txt) ? "p" : "t";
+        });
+        var n = out.length, res = [], ini = 0;
+        while (ini < n) {
+            var fim = ini + 1;
+            while (fim < n && tipo[fim] !== "h") fim++;
+            var temPedido = false, ultimo = -1, k, m;
+            for (k = ini; k < fim; k++) {
+                if (tipo[k] === "p") temPedido = true;
+                if (tipo[k] !== "b") ultimo = k;
+            }
+            for (k = ini; k < fim; k++) {
+                res.push(out[k]);
+                if (tipo[k] === "p") {
+                    var j = k + 1;
+                    while (j < fim && tipo[j] === "b") j++;
+                    if (j < fim && tipo[j] === "p") res.push(sepPedidos);
+                }
+                if (temPedido && k === ultimo) {
+                    res.push(sepVendedor);
+                    if (fim === n) {
+                        for (m = k + 1; m < fim; m++) res.push(out[m]);
+                    }
+                    break;
+                }
+            }
+            ini = fim;
+        }
+        var final = [];
+        res.forEach(function(txt) {
+            _quebrarLinhaPedido(txt, larg).forEach(function(s) { final.push(s); });
+        });
+        return final;
     }
 
     // Separa uma linha (um pedido) em: base (valor + forma de pagamento), os
@@ -1107,6 +1249,8 @@
         PRECO_SENTINEL_ZERADO  : PRECO_SENTINEL_ZERADO,
         MAX_COMBINAR_RESULTADOS: MAX_COMBINAR_RESULTADOS,
         SEPARADOR_PEDIDOS      : SEPARADOR_PEDIDOS,
+        SEPARADOR_VENDEDOR     : SEPARADOR_VENDEDOR,
+        LARGURA_SAIDA_PADRAO   : LARGURA_SAIDA_PADRAO,
         // Funções puras de estoque
         _qtdMaximaDisponivel               : _qtdMaximaDisponivel,
         _grupoRespeitaLimites              : _grupoRespeitaLimites,
@@ -1126,6 +1270,10 @@
         _separarResultadoDaLinha           : _separarResultadoDaLinha,
         _ehLinhaSeparadora                 : _ehLinhaSeparadora,
         _comSeparadoresDePedidos           : _comSeparadoresDePedidos,
+        _linhaDeSeparador                  : _linhaDeSeparador,
+        _larguraVisual                     : _larguraVisual,
+        _quebrarLinhaPedido                : _quebrarLinhaPedido,
+        _juntarLinhasQuebradas             : _juntarLinhasQuebradas,
         _ehLinhaPedido                     : _ehLinhaPedido,
         _ehCabecalhoSecao                  : _ehCabecalhoSecao,
         _conferirGrupoNoEstoque            : _conferirGrupoNoEstoque,
