@@ -11,7 +11,8 @@
  *     linhas de pedido em 36 colunas (continuação marcada com "+ "), desfeita
  *     ao colar a saída de volta (_larguraVisual, _quebrarLinhaPedido,
  *     _juntarLinhasQuebradas). A quebra só vale se desfazê-la devolve o pedido
- *     original; os separadores são descartados antes de desfazer a quebra.
+ *     original; os separadores são descartados antes de desfazer a quebra, em
+ *     uma função só para a entrada e para a saída (_juntarLinhasDaEntrada).
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * ARQUITETURA:
@@ -793,9 +794,20 @@
         });
         return { linhas: res, origem: origem };
     }
+    // Lê uma lista colada (a entrada do Modo Automático ou uma saída anterior):
+    // primeiro descarta as linhas separadoras, depois desfaz a quebra de linhas.
+    // Esta é a ÚNICA ordem usada em todo o sistema (leitura da entrada e
+    // formatação da saída), para uma linha "+ ..." ou um pedido terminado em "|"
+    // separado do vizinho por um separador ser tratado igual nos dois lados.
+    function _juntarLinhasDaEntrada(linhas) {
+        return _juntarLinhasQuebradas((linhas || []).filter(function(txt) {
+            return !_ehLinhaSeparadora(txt);
+        })).linhas;
+    }
     // Formata a saída do Modo Automático. "largura" indefinida = 36 colunas;
     // 0 (ou inválida) = sem quebra de linha. Os separadores não dependem da largura.
-    //   1. desfaz a quebra de linhas e descarta separadores antigos;
+    //   1. descarta os separadores antigos e desfaz a quebra de linhas
+    //      (_juntarLinhasDaEntrada, nesta ordem);
     //   2. entre dois pedidos do mesmo vendedor (a próxima linha não vazia também
     //      é pedido) põe a linha de "▒" (SEPARADOR_PEDIDOS);
     //   3. no fim de cada vendedor que tenha pedido (última linha não vazia antes
@@ -811,13 +823,7 @@
         if (!(larg > 0)) larg = 0;
         if (larg > LARGURA_SAIDA_MAXIMA) larg = LARGURA_SAIDA_MAXIMA;
 
-        // Os separadores antigos saem ANTES de desfazer a quebra: assim uma linha
-        // "+ ..." ou um pedido terminado em "|" que estivesse separado do vizinho
-        // por um separador é tratado como se estivesse colado nele, e a saída
-        // formatada de novo não muda.
-        var out = _juntarLinhasQuebradas((linhas || []).filter(function(txt) {
-            return !_ehLinhaSeparadora(txt);
-        })).linhas;
+        var out = _juntarLinhasDaEntrada(linhas);
         // b = em branco, h = cabeçalho, p = pedido, t = texto livre
         var tipo = out.map(function(txt) {
             if (!txt.trim()) return "b";
@@ -1282,6 +1288,7 @@
         _larguraVisual                     : _larguraVisual,
         _quebrarLinhaPedido                : _quebrarLinhaPedido,
         _juntarLinhasQuebradas             : _juntarLinhasQuebradas,
+        _juntarLinhasDaEntrada             : _juntarLinhasDaEntrada,
         _ehLinhaPedido                     : _ehLinhaPedido,
         _ehCabecalhoSecao                  : _ehCabecalhoSecao,
         _conferirGrupoNoEstoque            : _conferirGrupoNoEstoque,

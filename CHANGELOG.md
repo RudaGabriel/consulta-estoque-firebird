@@ -44,12 +44,14 @@ Modo Automático: novo formato da saída.
 - Nova chave "Quebrar linhas (36 colunas)" ao lado do título Resultado: ligada por
   padrão, lembrada no navegador (chave "est-auto-quebra"); ao alternar, o resultado
   da tela é refeito na hora.
-- Ao colar a saída de volta, as linhas quebradas voltam a formar uma só linha antes
-  de a lista ser lida, e os separadores (novos ou antigos) são ignorados e
-  recolocados. Formatar a saída de novo, com a mesma largura, não muda nada.
+- Ao colar a saída de volta, os separadores (novos ou antigos) são descartados e,
+  depois, as linhas quebradas voltam a formar uma só linha antes de a lista ser lida.
+  A formatação da saída usa a mesma ordem e a mesma função, então formatar a saída
+  de novo, com a mesma largura, não muda nada. Uma linha "+ ..." só com códigos é
+  sempre lida como continuação do pedido anterior.
 - A quebra só vale quando desfazê-la devolve exatamente o pedido original: pedido
   com espaços irregulares, campos vazios ou texto depois dos códigos fica numa
-  linha só, em vez de ter o conteúdo reordenado. A largura é limitada a 200 colunas.
+  linha só, em vez de ter o conteúdo reordenado.
 - Exemplos da documentação e dos comentários sem nomes de pessoas.
 Motor 1.13.0 embutido.
 ```
@@ -869,7 +871,8 @@ Modo Automático: formato da saída com novos separadores e quebra de linha.
   original (espaços irregulares, campos vazios e texto depois dos códigos deixam o
   pedido numa linha só). Os separadores são descartados ANTES de desfazer a quebra,
   então uma linha "+ ..." ou um pedido terminado em "|" separado do vizinho por um
-  separador é tratado como colado nele. Largura limitada a 200 colunas.
+  separador é tratado como colado nele. A leitura da entrada e a formatação da saída
+  usam a mesma função (_juntarLinhasDaEntrada). Largura limitada a 200 colunas.
 - Formatar a própria saída de novo não muda nada, e a saída antiga (traços e linha
   em branco) converge para o formato novo.
 ```
@@ -1146,13 +1149,14 @@ _Suíte de testes_
 ```text
 Modo Automático: testes dos novos separadores (linha de "▒" entre os pedidos e linha
 de "↑↓" no fim de cada vendedor), da quebra de linha em 36 colunas com continuação
-"+ ", de desquebrar ao colar a saída de volta, da largura 0 (sem quebra), da
+"+ ", de desfazer a quebra ao colar a saída de volta, da largura 0 (sem quebra), da
 convergência com a saída antiga e da estabilidade (formatar de novo não muda nada).
 Também cobrem o limite exato de 36 colunas, pedido com mais de 30 códigos, "A | B"
 e "A | B | C" (inclusive com [NAO ENCONTRADO]), espaços irregulares, CR residual,
 texto depois dos códigos, largura acima de 200, troca de largura (36 → 20 → 36) e um
 teste aleatório de 2.000 casos com semente fixa. Os testes da linha em branco antes
-do cabeçalho foram substituídos pelos do fecho do vendedor. 188 testes.
+do cabeçalho foram substituídos pelos do fecho do vendedor. A função
+_juntarLinhasDaEntrada também é testada. 189 testes.
 ```
 
 ### 2.22.4 (2026-11-30)

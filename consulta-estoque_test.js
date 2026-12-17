@@ -9,13 +9,14 @@
  * @changelog
  *   2.23.0 - 2026-12-16 - Modo Automático: testes dos novos separadores (linha
  *     de "▒" entre os pedidos e linha de "↑↓" no fim de cada vendedor), da quebra
- *     de linha em 36 colunas com continuação "+ ", de desquebrar ao colar a saída
+ *     de linha em 36 colunas com continuação "+ ", de desfazer a quebra ao colar a saída
  *     de volta, de largura 0 (sem quebra), da convergência com a saída antiga e
  *     da estabilidade (formatar de novo não muda nada), do limite exato de 36
  *     colunas, de pedido com mais de 30 códigos, de "A | B | C", de espaços
  *     irregulares, de largura acima de 200 e de um teste aleatório com semente
- *     fixa. Os testes de linha em branco antes do cabeçalho foram substituídos
- *     pelos do fecho do vendedor. 188 testes.
+ *     fixa, e da leitura da entrada (_juntarLinhasDaEntrada). Os testes de linha
+ *     em branco antes do cabeçalho foram substituídos pelos do fecho do vendedor.
+ *     189 testes.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * EXECUÇÃO:
@@ -656,6 +657,22 @@ describe("Modo Automático — conferência de linhas já preenchidas", () => {
         const c = eng._comSeparadoresDePedidos(["VENDEDOR A:", "1,00\tPIX\t111", V, "VENDEDOR B:", "+ 222"]);
         assert.deepEqual(c, ["VENDEDOR A:", "1,00\tPIX\t111", V, "VENDEDOR B:", "+ 222"]);
         assert.deepEqual(eng._comSeparadoresDePedidos(c), c);
+    });
+    test("_juntarLinhasDaEntrada: descarta os separadores e desfaz a quebra, nessa ordem (entrada e formatação usam a mesma função)", () => {
+        assert.deepEqual(eng._juntarLinhasDaEntrada(["1,00\tPIX\t111", V, "+ 222"]), ["1,00\tPIX\t111 222"]);
+        assert.deepEqual(eng._juntarLinhasDaEntrada(["10,00 PIX |", P, "20,00 PIX"]), ["10,00 PIX | 20,00 PIX"]);
+        // um título no meio impede a junção
+        assert.deepEqual(eng._juntarLinhasDaEntrada(["VENDEDOR A:", "1,00\tPIX\t111", V, "VENDEDOR B:", "+ 222"]),
+            ["VENDEDOR A:", "1,00\tPIX\t111", "VENDEDOR B:", "+ 222"]);
+        // sem separadores, é igual a _juntarLinhasQuebradas
+        const lista = ["250,00\tCREDITO\t2770(R$9,79)", "+ 2994(R$34,62) 8702(R$205,59)", "7 - VENDEDOR B:", "10,00 PIX |", "5,00 PIX"];
+        assert.deepEqual(eng._juntarLinhasDaEntrada(lista), eng._juntarLinhasQuebradas(lista).linhas);
+        // entradas inválidas
+        assert.deepEqual(eng._juntarLinhasDaEntrada(null), []);
+        assert.deepEqual(eng._juntarLinhasDaEntrada([null, undefined, "-----"]), ["", ""]);
+        // a formatação parte da mesma leitura: nenhuma linha "+ ..." sobra solta depois de um separador
+        const f = eng._comSeparadoresDePedidos(["1,00\tPIX\t111", V, "+ 222"]);
+        assert.deepEqual(f.filter(l => !eng._ehLinhaSeparadora(l)), eng._juntarLinhasDaEntrada(["1,00\tPIX\t111", V, "+ 222"]));
     });
     test("'A | B' com [NAO ENCONTRADO] em uma parte e 'A | B | C': quebra por parte e junta de volta", () => {
         const um = "177,00\tCREDITO\t8415(R$33,00) 2*1234(R$20,00) | 23,00\tPIX\t5678(R$5,50)\t[NAO ENCONTRADO]";
