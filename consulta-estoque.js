@@ -5,17 +5,13 @@
  *
  * @author Ruda Gabriel
  *
- * @version 5.74.0
+ * @version 5.75.0
  * @changelog
- *   5.74.0 - 2026-12-17 - Modo Automático: separadores configuráveis. Nova chave
- *     "Separadores" e botão "Configurar separadores" ao lado do título
- *     Resultado: painel com "Após cada item" e "Após cada vendedor", cada um
- *     com chave própria, modelo pronto ou texto digitado, quantidade e prévia;
- *     "Restaurar padrão". A escolha fica guardada no navegador e o resultado da
- *     tela é refeito na hora. O padrão continua igual ao anterior. O texto
- *     aceita emojis e mostra na hora o motivo da recusa; a faixa da quantidade
- *     acompanha o texto; as chaves da tela são alcançadas pelo teclado (anel de
- *     foco) e as janelas fechadas ficam fora do Tab. Motor 1.14.0 embutido.
+ *   5.75.0 - 2026-12-17 - Leitura por foto: várias fotos de uma vez (fila, até
+ *     20), navegação entre as fotos, zoom (100% a 400%), "+ Código manual" (class
+ *     ocr-inp ocr-manual) e registro dos códigos corrigidos ou digitados em
+ *     ocr-manual.log (rota POST /api/ocr-log; só dados, nunca a imagem nem o
+ *     endereço da máquina).
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * Servidor de relatório de estoque disponível (Firebird + Node.js).
@@ -2519,10 +2515,23 @@ td{padding:7px 12px;vertical-align:middle;overflow:hidden;text-overflow:ellipsis
 /* Leitura de códigos por foto */
 .ocr-barra{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
 .ocr-barra .auto-lp-hint{margin:0}
-#lpBx.ocr-soltar{outline:2px dashed var(--acc);outline-offset:-6px}
+#lpBx.ocr-soltar,#ocrBx.ocr-soltar{outline:2px dashed var(--acc)!important;outline-offset:-6px}
+#ocrBx>*{flex-shrink:0}
+.ocr-nav,.ocr-ferr{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.ocr-nav{flex-wrap:nowrap}
+.ocr-ferr{flex-wrap:wrap}
+.ocr-nav[hidden]{display:none}
+.ocr-nav select{flex:1 1 220px;min-width:0;max-width:100%;padding:5px 8px;font-size:12px;background:var(--bg2);color:var(--txt);border:1px solid var(--brd);border-radius:6px}
+.ocr-nav .btn,.ocr-ferr .btn{max-width:100%;min-width:0}
+.ocr-nav .btn{flex:0 1 auto}
+.ocr-zoom{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
+.ocr-zoom-txt{min-width:44px;text-align:center;color:var(--txt2);font-size:11px;font-variant-numeric:tabular-nums}
 .ocr-corpo{display:flex;gap:12px;flex-wrap:wrap;min-height:0}
 .ocr-img-wrap{flex:1 1 440px;min-width:0;max-height:62vh;overflow:auto;background:#0b0f18;border:1px solid var(--brd);border-radius:6px}
 .ocr-img-wrap canvas{display:block;width:100%;height:auto}
+.ocr-img-wrap.zoom{cursor:grab}
+.ocr-img-wrap.arrastando{cursor:grabbing;user-select:none}
+.ocr-img-wrap.marcando{cursor:crosshair}
 .ocr-lista{flex:1 1 260px;max-width:360px;max-height:62vh;overflow-y:auto;display:flex;flex-direction:column;gap:3px}
 .ocr-it{display:flex;align-items:center;gap:6px;padding:3px 6px;border-radius:5px;border-left:4px solid var(--brd);background:var(--bg2);cursor:pointer;font-size:12px}
 .ocr-it.sel{outline:1px solid var(--acc)}
@@ -2530,6 +2539,10 @@ td{padding:7px 12px;vertical-align:middle;overflow:hidden;text-overflow:ellipsis
 .ocr-it.corrigido{border-left-color:var(--acc)}
 .ocr-it.duvida{border-left-color:var(--ylw)}
 .ocr-it.ilegivel{border-left-color:var(--red);background:rgba(239,83,80,.10)}
+.ocr-it.manual{border-left-color:#ab47bc}
+.ocr-bt{flex:none;padding:2px 7px;font-size:11px;line-height:1.4;background:var(--sur2);color:var(--txt);border:1px solid var(--brd);border-radius:5px;cursor:pointer;white-space:nowrap}
+.ocr-bt:hover{border-color:var(--acc)}
+.ocr-bt.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .ocr-it .ocr-n{color:var(--txt3);min-width:22px;text-align:right}
 .ocr-it input[type=text]{width:92px;padding:3px 6px;font-size:12px;font-family:Consolas,monospace}
 .ocr-it .ocr-st{flex:1;min-width:0;color:var(--txt2);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3034,11 +3047,11 @@ html.perf-baixa .spin-svg{animation:sp 1.6s linear infinite!important}
     <div>
       <div class="cl" style="margin-bottom:4px">C&oacute;digos</div>
       <div class="ocr-barra">
-        <button class="btn btn-s btn-sm" type="button" onclick="_ocrEscolherFoto()" title="L&ecirc; os c&oacute;digos escritos &agrave; m&atilde;o numa foto e adiciona &agrave; lista (gratuito, funciona sem internet)">
-          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle;margin-right:5px"><path d="M2 5.5h2.5L6 3.5h4l1.5 2H14v7.5H2z"/><circle cx="8" cy="9" r="2.4"/></svg>Ler c&oacute;digos de uma foto
+        <button class="btn btn-s btn-sm" type="button" onclick="_ocrEscolherFoto()" title="Ler c&oacute;digos por foto: l&ecirc; os c&oacute;digos escritos &agrave; m&atilde;o em uma ou mais fotos e adiciona &agrave; lista (gratuito, funciona sem internet)">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle;margin-right:5px"><path d="M2 5.5h2.5L6 3.5h4l1.5 2H14v7.5H2z"/><circle cx="8" cy="9" r="2.4"/></svg><span class="btn-txt">Ler c&oacute;digos por foto</span>
         </button>
-        <span class="auto-lp-hint">ou cole (Ctrl+V) / arraste a foto para este painel</span>
-        <input type="file" id="ocrArquivo" accept="image/*" style="display:none" onchange="_ocrArquivoEscolhido(this)">
+        <span class="auto-lp-hint">Tamb&eacute;m &eacute; poss&iacute;vel colar (Ctrl+V) ou arrastar uma ou mais fotos para este painel.</span>
+        <input type="file" id="ocrArquivo" accept="image/*" multiple style="display:none" onchange="_ocrArquivoEscolhido(this)">
       </div>
       <textarea class="auto-ta-lp" id="lpTextarea" style="min-height:220px" placeholder="00278, 30&#10;08395"></textarea>
       <div class="auto-lp-hint">Os c&oacute;digos podem se repetir entre e dentro das combina&ccedil;&otilde;es para fechar o valor. Na sa&iacute;da, repeti&ccedil;&otilde;es aparecem como <strong>3*c&oacute;digo</strong>.</div>
@@ -3055,12 +3068,27 @@ html.perf-baixa .spin-svg{animation:sp 1.6s linear infinite!important}
 
 <!-- MODAL: REVISÃO DA LEITURA DE CÓDIGOS POR FOTO -->
 <div class="auto-ov" id="ocrOv">
-  <div class="auto-bx" style="max-width:1020px;width:96%">
+  <div class="auto-bx" id="ocrBx" tabindex="-1" style="max-width:1020px;width:96%;outline:none">
     <div class="auto-ttl">
-      <span>Leitura de c&oacute;digos da foto</span>
+      <span>Leitura de c&oacute;digos por foto</span>
       <button class="auto-close" onclick="_ocrFechar()" title="Fechar" aria-label="Fechar"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
     </div>
     <div class="auto-desc ocr-resumo" id="ocrResumo">Preparando a leitura...</div>
+    <div class="ocr-nav" id="ocrNav" hidden>
+      <button class="btn btn-s btn-sm" type="button" id="ocrAntBtn" onclick="_ocrIrParaFoto(_ocr.atual - 1)" title="Anterior: volta para a foto anterior"><span class="btn-txt">&lsaquo; Anterior</span></button>
+      <select id="ocrFotoSel" onchange="_ocrIrParaFoto(parseInt(this.value, 10))" title="Escolher a foto" aria-label="Escolher a foto"></select>
+      <button class="btn btn-s btn-sm" type="button" id="ocrProxBtn" onclick="_ocrIrParaFoto(_ocr.atual + 1)" title="Pr&oacute;xima: avan&ccedil;a para a pr&oacute;xima foto"><span class="btn-txt">Pr&oacute;xima &rsaquo;</span></button>
+    </div>
+    <div class="ocr-ferr">
+      <button class="btn btn-s btn-sm" type="button" id="ocrMaisBtn" onclick="_ocrEscolherFoto()" title="+ Fotos: acrescenta mais fotos a esta leitura (tamb&eacute;m &eacute; poss&iacute;vel colar ou arrastar)"><span class="btn-txt">+ Fotos</span></button>
+      <button class="btn btn-s btn-sm" type="button" id="ocrManualBtn" onclick="_ocrAdicionarManual()" disabled title="+ C&oacute;digo manual: acrescenta uma linha para digitar um c&oacute;digo que o leitor n&atilde;o encontrou. O que for digitado fica registrado em ocr-manual.log, para melhorar a leitura no futuro."><span class="btn-txt">+ C&oacute;digo manual</span></button>
+      <span class="ocr-zoom">
+        <button class="btn btn-s btn-sm" type="button" id="ocrZoomMenos" onclick="_ocrZoomPasso(-1)" disabled title="Diminuir o zoom (tamb&eacute;m Ctrl + roda do mouse)" aria-label="Diminuir o zoom">&minus;</button>
+        <span class="ocr-zoom-txt" id="ocrZoomTxt">100%</span>
+        <button class="btn btn-s btn-sm" type="button" id="ocrZoomMais" onclick="_ocrZoomPasso(1)" disabled title="Aumentar o zoom (tamb&eacute;m Ctrl + roda do mouse). Com zoom, arraste a foto para mov&ecirc;-la." aria-label="Aumentar o zoom">+</button>
+        <button class="btn btn-s btn-sm" type="button" id="ocrZoomAjustar" onclick="_ocrZoomPara(1)" disabled title="Ajustar: volta ao tamanho que cabe na janela"><span class="btn-txt">Ajustar</span></button>
+      </span>
+    </div>
     <div class="ocr-corpo">
       <div class="ocr-img-wrap" id="ocrImgWrap"><canvas id="ocrCanvas" width="10" height="10"></canvas></div>
       <div class="ocr-lista" id="ocrLista"></div>
@@ -5788,20 +5816,56 @@ function fecharListaPersonalizadaModal() {
 // tinta do papel, acha cada número e lê os dígitos com redes neurais próprias
 // (ocr-digitos-modelos.js). O resultado é conferido com os códigos do banco.
 // Os scripts só são baixados do servidor na primeira vez que o recurso é usado.
-var _ocr = { resultado: null, imagem: null, escala: 1, selecionado: -1, lendo: false };
+//
+// Várias fotos de uma vez formam um "lote": são lidas uma por vez, em fila, e a
+// pessoa confere uma foto de cada vez. O que ela edita (texto e caixa marcada)
+// fica guardado nos próprios objetos dos códigos (c._valor e c._marcado) e a
+// lista da tela é sempre remontada a partir deles; por isso trocar de foto não
+// perde nada. Só a foto que está na tela fica na memória em tamanho de análise
+// (até 2400 px); as outras são abertas de novo quando forem vistas.
+//
+// Os códigos digitados à mão (corrigidos, não lidos ou acrescentados) são
+// registrados em ocr-manual.log, no servidor, só ao clicar em "Adicionar à
+// lista". Vão apenas dados (nome e tamanho do arquivo, posição, o que foi lido
+// e o que foi digitado): a foto nunca é enviada.
+var OCR_MAX_FOTOS = 20;
+var OCR_MAX_BYTES = 30 * 1024 * 1024;
+var OCR_LADO_ANALISE = 2400;
+var OCR_ZOOMS = [1, 1.5, 2, 3, 4];
+var OCR_MAX_MANUAIS = 100;
+var OCR_LOTE_LOG = 50;
+var OCR_MAX_EVENTOS_LOG = 1000;
+var OCR_LIMITE_LISTA = 1000;
+var _ocr = {
+    fotos: [], atual: -1, selecionado: -1, selPendente: -1, lendo: false, seq: 0, ativa: null,
+    imagem: null, imagemFoto: null, escala: 1, zoom: 1, zoomEm: 0, marcando: -1,
+    banco: null, bancoSet: null, bancoPromessa: null, avisouSemBanco: false,
+    pan: null, arrastou: false, animId: 0, animRaf: 0
+};
 var _ocrScriptsPromessa = null;
 var OCR_STATUS_TXT = {
     ok: 'lido com segurança',
     corrigido: 'ajustado pelo estoque',
     duvida: 'confira',
-    ilegivel: 'não foi possível ler'
+    ilegivel: 'não foi possível ler',
+    manual: 'digitado por você'
 };
+var OCR_CORES = { ok: '#43a047', corrigido: '#1e88e5', duvida: '#f9a825', ilegivel: '#e53935', manual: '#ab47bc' };
+
+function _ocrPlural(n, sing, plur) { return n + ' ' + (n === 1 ? sing : plur); }
+function _ocrSemZeros(c) { return String(c == null ? '' : c).replace(/^0+(?=.)/, ''); }
+function _ocrSoDigitos(t) {
+    var s = String(t || ''), out = '';
+    for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); if (c >= 48 && c <= 57) out += s.charAt(i); }
+    return out;
+}
 function _ocrCarregarScript(url) {
     return new Promise(function(resolve, reject) {
-        var sc = document.createElement('script');
+        var sc = document.createElement('script'), fim = false;
+        var t = setTimeout(function() { if (fim) return; fim = true; reject(new Error('Tempo esgotado ao carregar ' + url)); }, 20000);
         sc.src = url; sc.async = true;
-        sc.onload = function() { resolve(); };
-        sc.onerror = function() { reject(new Error('Não foi possível carregar ' + url)); };
+        sc.onload = function() { if (fim) return; fim = true; clearTimeout(t); resolve(); };
+        sc.onerror = function() { if (fim) return; fim = true; clearTimeout(t); reject(new Error('Não foi possível carregar ' + url)); };
         document.head.appendChild(sc);
     });
 }
@@ -5814,98 +5878,304 @@ function _ocrGarantirLeitor() {
     }
     return _ocrScriptsPromessa;
 }
+
+// ── Entrada das fotos (escolher, colar ou arrastar; uma ou várias) ───────────
 function _ocrEscolherFoto() {
     var inp = document.getElementById('ocrArquivo');
     if (inp) inp.click();
 }
 function _ocrArquivoEscolhido(inp) {
-    var f = inp && inp.files && inp.files[0];
+    var arqs = inp && inp.files ? Array.prototype.slice.call(inp.files) : [];
     if (inp) inp.value = '';
-    if (f) _ocrProcessarArquivo(f);
+    if (arqs.length) _ocrAdicionarArquivos(arqs);
 }
-function _ocrProcessarArquivo(f) {
-    if (_ocr.lendo) { toast('Aguarde: uma foto ainda está sendo lida.', 3000); return; }
-    if (!f || (f.type && f.type.indexOf('image/') !== 0)) { toast('Escolha um arquivo de imagem (foto em JPG ou PNG).', 4000); return; }
-    if (f.size > 30 * 1024 * 1024) { toast('A foto é grande demais (máximo 30 MB).', 4000); return; }
-    var url = URL.createObjectURL(f);
-    var im = new Image();
-    im.onload = function() { URL.revokeObjectURL(url); _ocrLer(im); };
-    im.onerror = function() {
-        URL.revokeObjectURL(url);
-        toast('Não foi possível abrir esta imagem. Envie em JPG ou PNG (fotos HEIC do iPhone precisam ser convertidas).', 6000);
-    };
-    im.src = url;
+function _ocrNomeFoto(f) {
+    var n = String(f && f.name ? f.name : 'foto');
+    return n.length > 80 ? n.slice(0, 77) + '...' : n;
+}
+// Inclui as fotos no lote. Com a tela de revisão aberta, as fotos novas entram
+// no fim do lote atual; com ela fechada, começa um lote novo. Tudo o que não
+// entra (não é imagem, passa de 30 MB, repetida, além do limite) é avisado.
+function _ocrAdicionarArquivos(arqs) {
+    var rec = { naoImagem: 0, grande: 0, repetida: 0, excesso: 0 };
+    var aberto = _ocrModalAberto();
+    if (!aberto) _ocrReiniciarLote();
+    var usadas = {}, novas = [];
+    _ocr.fotos.forEach(function(f) { usadas[f.chave] = true; });
+    arqs.forEach(function(f) {
+        if (!f) return;
+        if ((f.type && f.type.indexOf('image/') !== 0) || !f.size) { rec.naoImagem++; return; }
+        if (f.size > OCR_MAX_BYTES) { rec.grande++; return; }
+        var chave = [f.name || '', f.size, f.lastModified || 0].join('|');
+        if (usadas[chave]) { rec.repetida++; return; }
+        if (_ocr.fotos.length + novas.length >= OCR_MAX_FOTOS) { rec.excesso++; return; }
+        usadas[chave] = true;
+        novas.push({ arquivo: f, chave: chave, nome: _ocrNomeFoto(f), tamanho: f.size, largura: 0, altura: 0,
+                     largAnalise: 0, altAnalise: 0, estado: 'fila', erro: '', dica: '', progresso: '',
+                     codigos: [], detectados: 0, promessaImagem: null });
+    });
+    var avisos = [];
+    if (rec.naoImagem) avisos.push(rec.naoImagem === 1 ? '1 arquivo não é uma imagem (ou está vazio)' : rec.naoImagem + ' arquivos não são imagens (ou estão vazios)');
+    if (rec.grande) avisos.push(rec.grande === 1 ? '1 foto passa de 30 MB' : rec.grande + ' fotos passam de 30 MB');
+    if (rec.repetida) avisos.push(rec.repetida === 1 ? '1 foto repetida' : rec.repetida + ' fotos repetidas');
+    if (rec.excesso) avisos.push((rec.excesso === 1 ? '1 foto' : rec.excesso + ' fotos') + ' além do limite de ' + OCR_MAX_FOTOS + ' por vez');
+    var totalRec = rec.naoImagem + rec.grande + rec.repetida + rec.excesso;
+    if (avisos.length) toast((totalRec === 1 ? 'Ficou de fora da leitura: ' : 'Ficaram de fora da leitura: ') + avisos.join('; ') + '.', 6000);
+    if (!novas.length) return;
+    _ocr.fotos = _ocr.fotos.concat(novas);
+    if (_ocr.atual < 0) _ocr.atual = 0;
+    _ocrAbrirModal();
+    _ocrAtualizarTudo();
+    if (!aberto || novas.length === _ocr.fotos.length) _ocrMostrarFotoAtual();
+    _ocrProximaDaFila();
+}
+
+// ── Janela de revisão: abrir, fechar e zerar o lote ──────────────────────────
+function _ocrModalAberto() {
+    var ov = document.getElementById('ocrOv');
+    return !!(ov && ov.classList.contains('on'));
 }
 function _ocrAbrirModal() {
     var ov = document.getElementById('ocrOv');
     if (ov) ov.classList.add('on');
+    var bx = document.getElementById('ocrBx');
+    // Foco na janela: assim Ctrl+V cola mais fotos direto nela.
+    try { if (bx && !(document.activeElement && bx.contains(document.activeElement))) bx.focus(); } catch (e) {}
 }
-function _ocrFechar() {
+function _ocrParaAnimacao() {
     _ocr.animId = (_ocr.animId || 0) + 1;
     if (_ocr.animRaf) { cancelAnimationFrame(_ocr.animRaf); _ocr.animRaf = 0; }
+}
+function _ocrLimparCanvas() {
+    var cv = document.getElementById('ocrCanvas');
+    if (!cv) return;
+    cv.style.width = '';
+    cv.width = 10; cv.height = 10;
+}
+function _ocrReiniciarLote() {
+    _ocr.seq++;                                   // resultados atrasados da fila antiga são ignorados
+    _ocrParaAnimacao();
+    _ocr.fotos = []; _ocr.atual = -1; _ocr.selecionado = -1; _ocr.selPendente = -1; _ocr.lendo = false;
+    _ocr.imagem = null; _ocr.imagemFoto = null; _ocr.zoom = 1; _ocr.marcando = -1;
+    _ocr.pan = null; _ocr.arrastou = false;
+    _ocr.banco = null; _ocr.bancoSet = null; _ocr.bancoPromessa = null; _ocr.avisouSemBanco = false;
+    _ocrLimparCanvas();
+}
+function _ocrFechar() {
     var ov = document.getElementById('ocrOv');
     if (ov) ov.classList.remove('on');
+    _ocrReiniciarLote();
+    var lista = document.getElementById('ocrLista');
+    if (lista) lista.innerHTML = '';
+    // O foco volta ao campo da lista (a janela de revisão some e o foco ficaria perdido).
+    try {
+        var lpOv = document.getElementById('lpOv'), ta = document.getElementById('lpTextarea');
+        if (ta && lpOv && lpOv.classList.contains('on')) ta.focus();
+    } catch (e) {}
 }
-function _ocrLer(im) {
-    var LADO = 2400;
-    var esc = Math.min(1, LADO / Math.max(im.naturalWidth || im.width, im.naturalHeight || im.height));
-    var w = Math.max(1, Math.round((im.naturalWidth || im.width) * esc));
-    var h = Math.max(1, Math.round((im.naturalHeight || im.height) * esc));
-    var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-    var cx = cv.getContext('2d');
-    cx.drawImage(im, 0, 0, w, h);
-    var dados;
-    try { dados = cx.getImageData(0, 0, w, h); }
-    catch (e) { toast('Não foi possível ler os pixels desta imagem.', 4000); return; }
-    _ocr.imagem = cv; _ocr.resultado = null; _ocr.selecionado = -1; _ocr.lendo = true;
-    var lista = document.getElementById('ocrLista'); if (lista) lista.innerHTML = '';
-    var resumo = document.getElementById('ocrResumo'); if (resumo) resumo.textContent = 'Lendo a foto...';
-    var st = document.getElementById('ocrStatus'); if (st) { st.textContent = ''; st.className = 'auto-status'; }
-    var bt = document.getElementById('ocrAdicionarBtn'); if (bt) bt.disabled = true;
-    _ocrDesenhar();
-    _ocrAbrirModal();
-    var codigosPromessa = apiFetch('/api/codigos').then(function(d) { return d && Array.isArray(d.codigos) ? d.codigos : null; });
-    Promise.all([_ocrGarantirLeitor(), codigosPromessa]).then(function(r) {
-        var codigos = r[1];
-        if (!codigos || !codigos.length) toast('Sem a lista de códigos do banco: a leitura não será conferida com o estoque.', 5000);
+function _ocrFotoAtual() { return _ocr.fotos[_ocr.atual] || null; }
+function _ocrEmLeitura() {
+    for (var i = 0; i < _ocr.fotos.length; i++) {
+        if (_ocr.fotos[i].estado === 'fila' || _ocr.fotos[i].estado === 'lendo') return true;
+    }
+    return false;
+}
+
+// ── Abrir a imagem e ler (uma foto por vez, cedendo a vez à tela) ────────────
+function _ocrDecodificar(arquivo) {
+    return new Promise(function(resolve, reject) {
+        var url, im = new Image();
+        try { url = URL.createObjectURL(arquivo); } catch (e) { reject(e); return; }
+        im.onload = function() {
+            URL.revokeObjectURL(url);
+            try {
+                var iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+                if (!iw || !ih) { var v = new Error('A imagem está vazia.'); v.decodificacao = true; reject(v); return; }
+                var esc = Math.min(1, OCR_LADO_ANALISE / Math.max(iw, ih));
+                var w = Math.max(1, Math.round(iw * esc)), h = Math.max(1, Math.round(ih * esc));
+                var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+                var cx = cv.getContext('2d');
+                if (!cx) { var v2 = new Error('O navegador não conseguiu preparar a imagem.'); v2.decodificacao = true; reject(v2); return; }
+                cx.drawImage(im, 0, 0, w, h);
+                cv.origW = iw; cv.origH = ih;
+                resolve(cv);
+            } catch (e) { e.decodificacao = true; reject(e); }
+        };
+        im.onerror = function() {
+            URL.revokeObjectURL(url);
+            var e = new Error('Não foi possível abrir esta imagem.');
+            e.decodificacao = true;
+            reject(e);
+        };
+        im.src = url;
+    });
+}
+// Devolve a foto em tamanho de análise. Só a foto que está na tela fica guardada.
+function _ocrObterImagem(foto) {
+    if (_ocr.imagemFoto === foto && _ocr.imagem) return Promise.resolve(_ocr.imagem);
+    if (!foto.promessaImagem) {
+        foto.promessaImagem = _ocrDecodificar(foto.arquivo).then(function(cv) {
+            foto.promessaImagem = null;
+            foto.largura = cv.origW; foto.altura = cv.origH;
+            foto.largAnalise = cv.width; foto.altAnalise = cv.height;
+            if (_ocrFotoAtual() === foto) { _ocr.imagem = cv; _ocr.imagemFoto = foto; }
+            return cv;
+        }, function(e) { foto.promessaImagem = null; throw e; });
+    }
+    return foto.promessaImagem;
+}
+function _ocrBuscarComPrazo(url, ms) {
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var t = setTimeout(function() { try { if (ctl) ctl.abort(); } catch (e) {} }, ms);
+    return apiFetch(url, ctl ? { signal: ctl.signal } : {}).then(function(d) { clearTimeout(t); return d; });
+}
+// A lista de códigos do banco é buscada uma vez por lote.
+function _ocrCodigosDoBanco() {
+    if (!_ocr.bancoPromessa) {
+        var seq = _ocr.seq;
+        _ocr.bancoPromessa = _ocrBuscarComPrazo('/api/codigos', 15000).then(function(d) {
+            var l = d && Array.isArray(d.codigos) && d.codigos.length ? d.codigos : null;
+            if (seq === _ocr.seq) {
+                _ocr.banco = l; _ocr.bancoSet = null;
+                if (l) {
+                    var s = {};
+                    l.forEach(function(c) { s[_ocrSemZeros(c)] = true; });
+                    _ocr.bancoSet = s;
+                } else if (!_ocr.avisouSemBanco) {
+                    _ocr.avisouSemBanco = true;
+                    toast('Sem a lista de códigos do banco: a leitura não será conferida com o estoque.', 5000);
+                }
+            }
+            return l;
+        });
+    }
+    return _ocr.bancoPromessa;
+}
+function _ocrProximaDaFila() {
+    if (_ocr.lendo) return;
+    var seq = _ocr.seq, foto = null;
+    for (var i = 0; i < _ocr.fotos.length; i++) {
+        if (_ocr.fotos[i].estado === 'fila') { foto = _ocr.fotos[i]; break; }
+    }
+    if (!foto) { _ocrAtualizarTudo(); return; }
+    _ocr.lendo = true; foto.estado = 'lendo'; foto.progresso = 'Preparando a imagem... 0%';
+    _ocrAtualizarTudo();
+    var minha = (_ocr.ativa || Promise.resolve()).then(function() {
+        if (seq !== _ocr.seq) return null;
+        return Promise.all([_ocrGarantirLeitor(), _ocrCodigosDoBanco(), _ocrObterImagem(foto)]);
+    }).then(function(r) {
+        if (!r || seq !== _ocr.seq) return null;
+        var cv = r[2];
+        var dados = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height);
         return window.OcrDigitos.lerImagem(dados, {
-            codigosExistentes: codigos,
-            aoProgredir: function(fr, txt) { if (st) st.textContent = txt + ' ' + Math.round(fr * 100) + '%'; }
+            codigosExistentes: r[1],
+            aoProgredir: function(fr, txt) {
+                // Lote cancelado ou trocado: interrompe a leitura (o leitor recusa a promessa).
+                if (seq !== _ocr.seq) throw new Error('Leitura cancelada.');
+                foto.progresso = txt + ' ' + Math.round(fr * 100) + '%';
+                _ocrAtualizarStatus();
+            }
         });
     }).then(function(res) {
-        _ocr.lendo = false;
+        if (!res || seq !== _ocr.seq) return;
         // Ordem da revisão: primeiro o que precisa da pessoa (não lidos, depois
         // "confira" e ajustados), por último os lidos com segurança; dentro de
         // cada grupo, a ordem da folha. A numeração na foto segue esta ordem.
         var PESO = { ilegivel: 0, duvida: 1, corrigido: 2, ok: 3 };
-        res.codigos = res.codigos.map(function(c, i) { c._ordemFolha = i; return c; }).sort(function(a, b) {
+        var lista = Array.isArray(res.codigos) ? res.codigos : [];
+        var cods = lista.map(function(c, i) { c._ordemFolha = i; return c; }).sort(function(a, b) {
             var d = (PESO[a.status] != null ? PESO[a.status] : 1) - (PESO[b.status] != null ? PESO[b.status] : 1);
             return d || a._ordemFolha - b._ordemFolha;
         });
-        _ocr.resultado = res;
-        _ocrMontarLista();
-        _ocrDesenhar();
+        cods.forEach(function(c) {
+            var b = c.caixa;
+            if (!b || !isFinite(b.x) || !isFinite(b.y) || !isFinite(b.w) || !isFinite(b.h)) c.caixa = null;
+            if (!OCR_STATUS_TXT[c.status] || c.status === 'manual') c.status = 'duvida';
+            c.manual = false;
+            c._lido = _ocrSoDigitos(c.texto);
+            c._valor = c.status === 'ilegivel' ? '' : String(c.texto == null ? '' : c.texto);
+            c._marcado = c.status !== 'ilegivel';
+        });
+        foto.codigos = cods; foto.detectados = cods.length; foto.estado = 'pronta';
     }).catch(function(e) {
-        _ocr.lendo = false;
-        if (st) { st.textContent = 'Falha na leitura: ' + (e && e.message ? e.message : e); st.className = 'auto-status er'; }
-        if (resumo) resumo.textContent = 'Não foi possível ler a foto. Verifique se os arquivos ocr-digitos.js e ocr-digitos-modelos.js estão na pasta do sistema.';
+        if (seq !== _ocr.seq) return;
+        foto.estado = 'erro';
+        foto.erro = (e && e.decodificacao ? '' : 'Falha na leitura: ') + (e && e.message ? e.message : String(e));
+        foto.dica = e && e.decodificacao
+            ? 'Envie em JPG ou PNG (fotos HEIC do iPhone precisam ser convertidas).'
+            : 'Verifique se os arquivos ocr-digitos.js e ocr-digitos-modelos.js estão na pasta do sistema.';
+    });
+    _ocr.ativa = minha;
+    minha.then(function() {
+        if (seq !== _ocr.seq) return;
+        foto.progresso = ''; _ocr.lendo = false;
+        _ocrAtualizarTudo();
+        if (foto === _ocrFotoAtual()) _ocrMostrarFotoAtual();
+        setTimeout(function() { if (seq === _ocr.seq) _ocrProximaDaFila(); }, 30);
     });
 }
+
+// ── Mostrar a foto atual e navegar entre as fotos ────────────────────────────
+function _ocrMostrarFotoAtual() {
+    _ocrParaAnimacao();
+    var f = _ocrFotoAtual();
+    _ocrMontarLista();
+    _ocrAtualizarTudo();
+    if (!f || f.estado === 'erro') {
+        _ocr.imagem = null; _ocr.imagemFoto = null; _ocr.zoom = 1; _ocr.marcando = -1;
+        _ocrLimparCanvas();
+        _ocrAtualizarZoomUI();
+        return;
+    }
+    _ocrAtualizarZoomUI();
+    var seq = _ocr.seq;
+    _ocrObterImagem(f).then(function() {
+        if (seq !== _ocr.seq || f !== _ocrFotoAtual()) return;
+        _ocrDesenhar();
+        _ocrAtualizarZoomUI();
+        var s = _ocr.selPendente;
+        if (s >= 0 && f.estado === 'pronta' && f.codigos[s]) { _ocr.selPendente = -1; _ocrSelecionar(s, false); }
+    }, function() {
+        if (seq !== _ocr.seq || f !== _ocrFotoAtual()) return;
+        _ocrDefinirStatus('Não foi possível exibir esta foto.', true);
+    });
+}
+function _ocrIrParaFoto(i, sel) {
+    if (typeof i !== 'number' || isNaN(i) || i < 0 || i >= _ocr.fotos.length) return;
+    if (i === _ocr.atual) { if (sel != null && sel >= 0) _ocrSelecionar(sel, false); return; }
+    _ocr.atual = i; _ocr.imagem = null; _ocr.imagemFoto = null;
+    _ocr.zoom = 1; _ocr.marcando = -1; _ocr.selecionado = -1;
+    _ocr.selPendente = sel != null && sel >= 0 ? sel : -1;
+    var wrap = document.getElementById('ocrImgWrap');
+    if (wrap) { wrap.scrollTop = 0; wrap.scrollLeft = 0; }
+    _ocrMostrarFotoAtual();
+}
+
+// ── Desenho da foto, zoom e arrastar ─────────────────────────────────────────
 function _ocrDesenhar() {
-    var cv = document.getElementById('ocrCanvas'), src = _ocr.imagem;
-    if (!cv || !src) return;
-    var LARG = Math.min(src.width, 1600), esc = LARG / src.width;
-    cv.width = LARG; cv.height = Math.round(src.height * esc);
+    var cv = document.getElementById('ocrCanvas'), src = _ocr.imagem, wrap = document.getElementById('ocrImgWrap');
+    if (!cv || !src || !wrap) return;
+    // Largura de exibição: 100% da janela, ou N vezes isso quando há zoom. O
+    // desenho é refeito em resolução maior (até o tamanho da foto analisada),
+    // para o zoom mostrar detalhe e não só esticar os pixels.
+    cv.style.width = _ocr.zoom > 1 ? Math.round(wrap.clientWidth * _ocr.zoom) + 'px' : '';
+    var cssW = (wrap.clientWidth || 0) * _ocr.zoom, dpr = window.devicePixelRatio || 1;
+    var LARG = Math.min(src.width, Math.max(1600, Math.round(cssW * dpr))), esc = LARG / src.width;
+    var ALT = Math.max(1, Math.round(src.height * esc));
+    if (cv.width !== LARG) cv.width = LARG;
+    if (cv.height !== ALT) cv.height = ALT;
     _ocr.escala = esc;
     var cx = cv.getContext('2d');
+    cx.clearRect(0, 0, cv.width, cv.height);
     cx.drawImage(src, 0, 0, cv.width, cv.height);
-    var res = _ocr.resultado;
-    if (!res) return;
-    var cores = { ok: '#43a047', corrigido: '#1e88e5', duvida: '#f9a825', ilegivel: '#e53935' };
-    res.codigos.forEach(function(c, i) {
-        var b = c.caixa, x = b.x * esc, y = b.y * esc, w = b.w * esc, h = b.h * esc;
+    var f = _ocrFotoAtual();
+    if (!f || f.estado !== 'pronta') return;
+    f.codigos.forEach(function(c, i) {
+        var b = c.caixa;
+        if (!b) return;                                   // código digitado sem marca na foto
+        var x = b.x * esc, y = b.y * esc, w = b.w * esc, h = b.h * esc;
         var sel = i === _ocr.selecionado;
-        cx.strokeStyle = cores[c.status] || '#999';
+        cx.strokeStyle = OCR_CORES[c.status] || '#999';
         cx.lineWidth = sel ? 4 : (c.status === 'ilegivel' ? 3 : 2);
         if (c.status === 'ilegivel') {
             // Circula o que não foi lido, para a pessoa achar fácil na foto.
@@ -5922,7 +6192,7 @@ function _ocrDesenhar() {
         cx.font = 'bold ' + fonte + 'px sans-serif';
         var lw = cx.measureText(rotulo).width + 8, lh = fonte + 4;
         var ex = Math.max(0, x - 4), ey = Math.max(0, y - lh - 4);
-        cx.fillStyle = cores[c.status] || '#999';
+        cx.fillStyle = OCR_CORES[c.status] || '#999';
         cx.fillRect(ex, ey, lw, lh);
         if (sel) { cx.strokeStyle = '#ffffff'; cx.lineWidth = 2; cx.strokeRect(ex, ey, lw, lh); }
         cx.fillStyle = '#ffffff';
@@ -5931,49 +6201,234 @@ function _ocrDesenhar() {
         cx.textBaseline = 'alphabetic';
     });
 }
+function _ocrZoomSeguinte(dir) {
+    var z = _ocr.zoom, i;
+    if (dir > 0) {
+        for (i = 0; i < OCR_ZOOMS.length; i++) { if (OCR_ZOOMS[i] > z + 0.001) return OCR_ZOOMS[i]; }
+        return OCR_ZOOMS[OCR_ZOOMS.length - 1];
+    }
+    for (i = OCR_ZOOMS.length - 1; i >= 0; i--) { if (OCR_ZOOMS[i] < z - 0.001) return OCR_ZOOMS[i]; }
+    return OCR_ZOOMS[0];
+}
+// Muda o zoom mantendo parado o ponto (ax, ay), em pixels dentro da janela da
+// foto; sem ponto, mantém o centro.
+function _ocrZoomPara(novo, ax, ay) {
+    var wrap = document.getElementById('ocrImgWrap'), cv = document.getElementById('ocrCanvas');
+    if (!wrap || !cv || !_ocr.imagem) return;
+    novo = Math.max(OCR_ZOOMS[0], Math.min(OCR_ZOOMS[OCR_ZOOMS.length - 1], novo));
+    if (Math.abs(novo - _ocr.zoom) < 0.001) return;
+    if (ax == null) ax = wrap.clientWidth / 2;
+    if (ay == null) ay = wrap.clientHeight / 2;
+    var fx = cv.clientWidth ? (wrap.scrollLeft + ax) / cv.clientWidth : 0.5;
+    var fy = cv.clientHeight ? (wrap.scrollTop + ay) / cv.clientHeight : 0.5;
+    _ocr.zoom = novo;
+    _ocrParaAnimacao();
+    _ocrDesenhar();
+    wrap.scrollLeft = fx * cv.clientWidth - ax;
+    wrap.scrollTop = fy * cv.clientHeight - ay;
+    _ocrAtualizarZoomUI();
+}
+function _ocrZoomPasso(dir) { _ocrZoomPara(_ocrZoomSeguinte(dir)); }
+function _ocrAtualizarZoomUI() {
+    var tx = document.getElementById('ocrZoomTxt');
+    if (tx) tx.textContent = Math.round(_ocr.zoom * 100) + '%';
+    var tem = !!_ocr.imagem;
+    var m = document.getElementById('ocrZoomMenos'), p = document.getElementById('ocrZoomMais'), a = document.getElementById('ocrZoomAjustar');
+    if (m) m.disabled = !tem || _ocr.zoom <= OCR_ZOOMS[0] + 0.001;
+    if (p) p.disabled = !tem || _ocr.zoom >= OCR_ZOOMS[OCR_ZOOMS.length - 1] - 0.001;
+    if (a) a.disabled = !tem || _ocr.zoom <= OCR_ZOOMS[0] + 0.001;
+    var wrap = document.getElementById('ocrImgWrap');
+    if (wrap) { wrap.classList.toggle('zoom', _ocr.zoom > 1); wrap.classList.toggle('marcando', _ocr.marcando >= 0); }
+}
+// Ponto da foto (em pixels da imagem analisada) sob um clique do mouse.
+function _ocrPontoNaFoto(ev) {
+    var cv = document.getElementById('ocrCanvas'), src = _ocr.imagem;
+    if (!cv || !src || !_ocr.escala) return null;
+    var r = cv.getBoundingClientRect();
+    if (!r.width || !r.height) return null;
+    var px = (ev.clientX - r.left) / r.width * cv.width / _ocr.escala;
+    var py = (ev.clientY - r.top) / r.height * cv.height / _ocr.escala;
+    if (px < 0 || py < 0 || px > src.width || py > src.height) return null;
+    return { x: px, y: py };
+}
+function _ocrCodigoEm(f, p) {
+    for (var i = f.codigos.length - 1; i >= 0; i--) {
+        var b = f.codigos[i].caixa;
+        if (b && p.x >= b.x - 6 && p.x <= b.x + b.w + 6 && p.y >= b.y - 6 && p.y <= b.y + b.h + 6) return i;
+    }
+    return -1;
+}
+
+// ── Lista de códigos da foto atual ───────────────────────────────────────────
+function _ocrTextoStatus(c) {
+    if (c.manual) return OCR_STATUS_TXT.manual + (c.caixa ? ' (marcado na foto)' : '');
+    if (c.foraDoEstoque) return 'confira: lido, mas não está no estoque';
+    return OCR_STATUS_TXT[c.status] + (c.status === 'corrigido' && c.alternativas && c.alternativas[0] ? ' (lido ' + c.alternativas[0] + ')' : '');
+}
+function _ocrCriarLinha(c, i) {
+    var linha = document.createElement('label');
+    linha.className = 'ocr-it ' + c.status;
+    linha.setAttribute('data-i', String(i));
+    var chk = document.createElement('input');
+    chk.type = 'checkbox'; chk.checked = !!c._marcado; chk.className = 'ocr-chk';
+    var n = document.createElement('span'); n.className = 'ocr-n'; n.textContent = String(i + 1);
+    var inp = document.createElement('input');
+    inp.type = 'text'; inp.className = c.manual ? 'ocr-inp ocr-manual' : 'ocr-inp'; inp.inputMode = 'numeric';
+    inp.setAttribute('data-origem', c.manual ? 'manual' : 'leitor');
+    inp.value = c._valor;
+    inp.placeholder = c.manual || c.status === 'ilegivel' ? 'digite' : '';
+    var stx = document.createElement('span'); stx.className = 'ocr-st';
+    stx.textContent = _ocrTextoStatus(c);
+    stx.title = stx.textContent;
+    inp.addEventListener('focus', function() { _ocrSelecionar(i, false); });
+    inp.addEventListener('click', function(ev) { ev.stopPropagation(); _ocrSelecionar(i, false); });
+    inp.addEventListener('input', function() {
+        c._valor = inp.value;
+        if (_ocrSoDigitos(inp.value)) { c._marcado = true; chk.checked = true; }
+        _ocrAtualizarResumo(); _ocrAtualizarBotoes();
+    });
+    chk.addEventListener('change', function() { c._marcado = chk.checked; _ocrAtualizarResumo(); });
+    linha.addEventListener('click', function() { _ocrSelecionar(i, false); });
+    linha.appendChild(chk); linha.appendChild(n); linha.appendChild(inp); linha.appendChild(stx);
+    if (c.manual) {
+        var bm = document.createElement('button');
+        bm.type = 'button'; bm.className = 'ocr-bt ocr-marcar' + (_ocr.marcando === i ? ' on' : '');
+        bm.textContent = 'Marcar';
+        bm.title = 'Clique aqui e depois na foto, no lugar onde está este código. A posição fica registrada no log.';
+        bm.addEventListener('click', function(ev) { ev.preventDefault(); ev.stopPropagation(); _ocrMarcar(i); });
+        var br = document.createElement('button');
+        br.type = 'button'; br.className = 'ocr-bt';
+        br.textContent = '×'; br.title = 'Remover este código digitado'; br.setAttribute('aria-label', 'Remover este código digitado');
+        br.addEventListener('click', function(ev) { ev.preventDefault(); ev.stopPropagation(); _ocrRemoverManual(i); });
+        linha.appendChild(bm); linha.appendChild(br);
+    }
+    return linha;
+}
 function _ocrMontarLista() {
-    var lista = document.getElementById('ocrLista'), res = _ocr.resultado;
-    if (!lista || !res) return;
+    var lista = document.getElementById('ocrLista'), f = _ocrFotoAtual();
+    if (!lista) return;
     lista.innerHTML = '';
-    var cont = { ok: 0, corrigido: 0, duvida: 0, ilegivel: 0 };
-    res.codigos.forEach(function(c, i) {
-        cont[c.status] = (cont[c.status] || 0) + 1;
-        var linha = document.createElement('label');
-        linha.className = 'ocr-it ' + c.status;
-        linha.setAttribute('data-i', String(i));
-        var chk = document.createElement('input');
-        chk.type = 'checkbox'; chk.checked = c.status !== 'ilegivel';
-        chk.className = 'ocr-chk';
-        var n = document.createElement('span'); n.className = 'ocr-n'; n.textContent = String(i + 1);
-        var inp = document.createElement('input');
-        inp.type = 'text'; inp.className = 'ocr-inp'; inp.inputMode = 'numeric';
-        inp.value = c.status === 'ilegivel' ? '' : c.texto;
-        inp.placeholder = c.status === 'ilegivel' ? 'digite' : '';
-        var stx = document.createElement('span'); stx.className = 'ocr-st';
-        stx.textContent = c.foraDoEstoque ? 'confira: lido, mas n\u00e3o est\u00e1 no estoque'
-            : OCR_STATUS_TXT[c.status] + (c.status === 'corrigido' && c.alternativas && c.alternativas[0] ? ' (lido ' + c.alternativas[0] + ')' : '');
-        stx.title = stx.textContent;
-        inp.addEventListener('focus', function() { _ocrSelecionar(i, false); });
-        inp.addEventListener('click', function(ev) { ev.stopPropagation(); _ocrSelecionar(i, false); });
-        inp.addEventListener('input', function() { if (inp.value.trim()) chk.checked = true; });
-        linha.addEventListener('click', function() { _ocrSelecionar(i, false); });
-        linha.appendChild(chk); linha.appendChild(n); linha.appendChild(inp); linha.appendChild(stx);
+    if (!f || f.estado !== 'pronta') return;
+    f.codigos.forEach(function(c, i) {
+        var linha = _ocrCriarLinha(c, i);
+        if (i === _ocr.selecionado) linha.classList.add('sel');
         lista.appendChild(linha);
     });
-    var resumo = document.getElementById('ocrResumo');
-    if (resumo) {
-        resumo.innerHTML = '<b>' + res.codigos.length + '</b> código' + (res.codigos.length === 1 ? '' : 's') + ' encontrado' + (res.codigos.length === 1 ? '' : 's') + ': ' +
-            '<span style="color:var(--grn)">' + cont.ok + ' lido' + (cont.ok === 1 ? '' : 's') + ' com segurança</span>, ' +
-            '<span style="color:var(--acc)">' + cont.corrigido + ' ajustado' + (cont.corrigido === 1 ? '' : 's') + ' pelo estoque</span>, ' +
-            '<span style="color:var(--ylw)">' + cont.duvida + ' para conferir</span> e ' +
-            '<span style="color:var(--red)">' + cont.ilegivel + ' não lido' + (cont.ilegivel === 1 ? '' : 's') + '</span>.' +
-            (cont.ilegivel ? ' Os não lidos estão <b>circulados em vermelho</b> na foto: digite-os na lista ao lado.' : '') +
-            ' Clique num código para vê-lo na foto.';
-    }
-    var st = document.getElementById('ocrStatus'); if (st) { st.textContent = ''; st.className = 'auto-status'; }
-    var bt = document.getElementById('ocrAdicionarBtn'); if (bt) bt.disabled = !res.codigos.length;
-    if (!res.codigos.length && st) { st.textContent = 'Nenhum código encontrado na foto. Tente uma foto mais nítida, de frente e bem iluminada.'; st.className = 'auto-status er'; }
 }
+function _ocrContar(f) {
+    var cont = { ok: 0, corrigido: 0, duvida: 0, ilegivel: 0, manual: 0 };
+    f.codigos.forEach(function(c) { cont[c.status] = (cont[c.status] || 0) + 1; });
+    return cont;
+}
+function _ocrMarcadosNoLote() {
+    var n = 0;
+    _ocr.fotos.forEach(function(f) {
+        if (f.estado !== 'pronta') return;
+        f.codigos.forEach(function(c) { if (c._marcado && _ocrSoDigitos(c._valor)) n++; });
+    });
+    return n;
+}
+function _ocrAtualizarResumo() {
+    var el = document.getElementById('ocrResumo'), f = _ocrFotoAtual(), n = _ocr.fotos.length;
+    if (!el) return;
+    if (!f) { el.textContent = 'Preparando a leitura...'; return; }
+    var pre = n > 1 ? 'Foto ' + (_ocr.atual + 1) + ' de ' + n + ': ' : '';
+    // Depois de "Foto N de M:" a frase segue em minúscula; sozinha, começa com maiúscula.
+    function frase(t) { return pre ? pre + t : t.charAt(0).toUpperCase() + t.slice(1); }
+    if (f.estado === 'fila') { el.textContent = frase('esta foto está na fila para a leitura.'); return; }
+    if (f.estado === 'lendo') { el.textContent = frase('lendo a foto...'); return; }
+    if (f.estado === 'erro') { el.textContent = frase('não foi possível ler esta foto. ') + f.dica; return; }
+    var cont = _ocrContar(f), det = cont.ok + cont.corrigido + cont.duvida + cont.ilegivel;
+    el.innerHTML = pre + '<b>' + det + '</b> código' + (det === 1 ? '' : 's') + ' encontrado' + (det === 1 ? '' : 's') + ': ' +
+        '<span style="color:var(--grn)">' + cont.ok + ' lido' + (cont.ok === 1 ? '' : 's') + ' com segurança</span>, ' +
+        '<span style="color:var(--acc)">' + cont.corrigido + ' ajustado' + (cont.corrigido === 1 ? '' : 's') + ' pelo estoque</span>, ' +
+        '<span style="color:var(--ylw)">' + cont.duvida + ' para conferir</span> e ' +
+        '<span style="color:var(--red)">' + cont.ilegivel + ' não lido' + (cont.ilegivel === 1 ? '' : 's') + '</span>.' +
+        (cont.manual ? ' Mais <span style="color:' + OCR_CORES.manual + '">' + cont.manual + ' digitado' + (cont.manual === 1 ? '' : 's') + ' por você</span>.' : '') +
+        (cont.ilegivel ? ' Os não lidos estão <b>circulados em vermelho</b> na foto: digite-os na lista ao lado.' : '') +
+        ' Clique num código para vê-lo na foto.' +
+        (n > 1 ? ' Marcados para adicionar em todas as fotos: <b>' + _ocrMarcadosNoLote() + '</b>.' : '');
+}
+function _ocrDefinirStatus(txt, erro) {
+    var st = document.getElementById('ocrStatus');
+    if (!st) return;
+    st.textContent = txt || '';
+    st.className = erro ? 'auto-status er' : 'auto-status';
+}
+function _ocrAtualizarStatus() {
+    var f = _ocrFotoAtual(), n = _ocr.fotos.length, lendoF = null, idx = -1;
+    for (var i = 0; i < n; i++) { if (_ocr.fotos[i].estado === 'lendo') { lendoF = _ocr.fotos[i]; idx = i; break; } }
+    if (_ocr.marcando >= 0) {
+        _ocrDefinirStatus('Clique na foto, no lugar onde está o código nº ' + (_ocr.marcando + 1) + '. Clique em "Marcar" de novo para cancelar.', false);
+    } else if (lendoF) {
+        _ocrDefinirStatus((n > 1 ? 'Lendo a foto ' + (idx + 1) + ' de ' + n + ': ' : 'Lendo a foto: ') + (lendoF.progresso || ''), false);
+    } else if (f && f.estado === 'erro') {
+        _ocrDefinirStatus(f.erro, true);
+    } else if (f && f.estado === 'pronta' && !f.codigos.length) {
+        _ocrDefinirStatus('Nenhum código encontrado nesta foto. Tente uma foto mais nítida, de frente e bem iluminada, ou use "+ Código manual".', true);
+    } else {
+        _ocrDefinirStatus('', false);
+    }
+}
+function _ocrDescricaoFoto(f) {
+    if (f.estado === 'fila') return 'na fila';
+    if (f.estado === 'lendo') return 'lendo...';
+    if (f.estado === 'erro') return 'não foi possível ler';
+    var det = 0, conf = 0;
+    f.codigos.forEach(function(c) {
+        if (c.manual) return;
+        det++;
+        if (c.status === 'duvida' || c.status === 'ilegivel') conf++;
+    });
+    var man = f.codigos.length - det;
+    return _ocrPlural(det, 'código', 'códigos') + (conf ? ', ' + conf + ' para conferir' : '') +
+        (man ? ', ' + man + ' digitado' + (man === 1 ? '' : 's') : '');
+}
+function _ocrAtualizarCabecalho() {
+    var nav = document.getElementById('ocrNav'), sel = document.getElementById('ocrFotoSel'), n = _ocr.fotos.length;
+    if (nav) nav.hidden = n <= 1;
+    if (sel) {
+        if (sel.options.length !== n) {
+            sel.innerHTML = '';
+            for (var k = 0; k < n; k++) { var op = document.createElement('option'); op.value = String(k); sel.appendChild(op); }
+        }
+        _ocr.fotos.forEach(function(f, i) {
+            var nome = f.nome.length > 30 ? f.nome.slice(0, 27) + '...' : f.nome;
+            var txt = (i + 1) + '/' + n + ' · ' + nome + ' · ' + _ocrDescricaoFoto(f);
+            if (sel.options[i].textContent !== txt) sel.options[i].textContent = txt;
+        });
+        if (_ocr.atual >= 0) sel.value = String(_ocr.atual);
+        var fa = _ocr.fotos[_ocr.atual];
+        sel.title = fa ? fa.nome + ' · ' + _ocrDescricaoFoto(fa) : 'Escolher a foto';
+    }
+    var ant = document.getElementById('ocrAntBtn'), prox = document.getElementById('ocrProxBtn');
+    if (ant) ant.disabled = _ocr.atual <= 0;
+    if (prox) prox.disabled = _ocr.atual < 0 || _ocr.atual >= n - 1;
+}
+function _ocrAtualizarBotoes() {
+    var f = _ocrFotoAtual(), lendo = _ocrEmLeitura(), tem = false;
+    _ocr.fotos.forEach(function(x) { if (x.estado === 'pronta' && x.codigos.length) tem = true; });
+    var bt = document.getElementById('ocrAdicionarBtn');
+    if (bt) {
+        bt.disabled = lendo || !tem;
+        bt.title = lendo ? 'Aguarde o término da leitura de todas as fotos.' : '';
+    }
+    var man = document.getElementById('ocrManualBtn');
+    if (man) man.disabled = !(f && f.estado === 'pronta');
+    var mais = document.getElementById('ocrMaisBtn');
+    if (mais) {
+        mais.disabled = _ocr.fotos.length >= OCR_MAX_FOTOS;
+        mais.title = mais.disabled ? '+ Fotos: limite de ' + OCR_MAX_FOTOS + ' fotos por vez.' : '+ Fotos: acrescenta mais fotos a esta leitura (também é possível colar ou arrastar).';
+    }
+}
+function _ocrAtualizarTudo() {
+    _ocrAtualizarCabecalho();
+    _ocrAtualizarResumo();
+    _ocrAtualizarStatus();
+    _ocrAtualizarBotoes();
+}
+
+// ── Escolher um código: destaque animado e rolagem até ele ───────────────────
 // Animação de 3 s em volta do código escolhido, para a pessoa achar rápido na
 // foto. Escolher outro código durante a animação cancela a atual e começa a
 // nova no código novo.
@@ -5986,9 +6441,9 @@ function _ocrAnimar(i) {
     function quadro(agora) {
         if (_ocr.animId !== id) return;                 // outra animação começou
         var t = (agora || Date.now()) - inicio;
+        var f = _ocrFotoAtual(), c = f && f.estado === 'pronta' ? f.codigos[i] : null, cv = document.getElementById('ocrCanvas');
+        if (!c || !c.caixa || !cv || !_ocr.imagem) return;
         _ocrDesenhar();
-        var c = _ocr.resultado && _ocr.resultado.codigos[i], cv = document.getElementById('ocrCanvas');
-        if (!c || !cv) return;
         if (t >= OCR_ANIM_MS) { _ocr.animRaf = 0; return; }
         var e = _ocr.escala, b = c.caixa;
         var x = b.x * e, y = b.y * e, w = b.w * e, h = b.h * e;
@@ -6015,45 +6470,120 @@ function _ocrAnimar(i) {
     _ocr.animRaf = requestAnimationFrame(quadro);
 }
 function _ocrSelecionar(i, focar) {
+    var f = _ocrFotoAtual(), c = f && f.estado === 'pronta' ? f.codigos[i] : null;
+    if (!c) return;
     _ocr.selecionado = i;
     _ocrDesenhar();
-    _ocrAnimar(i);
     var lista = document.getElementById('ocrLista');
     if (lista) Array.prototype.forEach.call(lista.children, function(el) { el.classList.toggle('sel', el.getAttribute('data-i') === String(i)); });
-    var c = _ocr.resultado && _ocr.resultado.codigos[i], wrap = document.getElementById('ocrImgWrap'), cv = document.getElementById('ocrCanvas');
-    if (c && wrap && cv) {
-        var f = cv.clientWidth / cv.width;
-        wrap.scrollTop = Math.max(0, (c.caixa.y * _ocr.escala) * f - wrap.clientHeight / 2);
-        wrap.scrollLeft = Math.max(0, (c.caixa.x * _ocr.escala) * f - wrap.clientWidth / 2);
+    if (!c.caixa || !_ocr.imagem) { _ocrParaAnimacao(); return; }   // código digitado sem marca na foto
+    _ocrAnimar(i);
+    var wrap = document.getElementById('ocrImgWrap'), cv = document.getElementById('ocrCanvas');
+    if (wrap && cv && cv.width) {
+        var k = cv.clientWidth / cv.width;
+        wrap.scrollTop = Math.max(0, ((c.caixa.y + c.caixa.h / 2) * _ocr.escala) * k - wrap.clientHeight / 2);
+        wrap.scrollLeft = Math.max(0, ((c.caixa.x + c.caixa.w / 2) * _ocr.escala) * k - wrap.clientWidth / 2);
     }
 }
-function _ocrSoDigitos(t) {
-    var s = String(t || ''), out = '';
-    for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); if (c >= 48 && c <= 57) out += s.charAt(i); }
-    return out;
+
+// ── Código digitado à mão: linha nova, marcação na foto e remoção ────────────
+function _ocrAdicionarManual() {
+    var f = _ocrFotoAtual();
+    if (!f || f.estado !== 'pronta') { toast('Aguarde o término da leitura desta foto.', 3000); return; }
+    var qtd = 0;
+    f.codigos.forEach(function(c) { if (c.manual) qtd++; });
+    if (qtd >= OCR_MAX_MANUAIS) { toast('Limite de ' + OCR_MAX_MANUAIS + ' códigos digitados por foto.', 4000); return; }
+    f.codigos.push({ manual: true, status: 'manual', texto: '', confianca: null, alternativas: [], caixa: null,
+                     _lido: '', _valor: '', _marcado: true });
+    var i = f.codigos.length - 1;
+    _ocrMontarLista();
+    _ocrAtualizarTudo();
+    var lista = document.getElementById('ocrLista'), el = lista && lista.children[i];
+    if (el) {
+        try { el.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+        var inp = el.querySelector('.ocr-inp');
+        if (inp) inp.focus();
+    }
+}
+function _ocrRemoverManual(i) {
+    var f = _ocrFotoAtual(), c = f && f.estado === 'pronta' ? f.codigos[i] : null;
+    if (!c || !c.manual) return;
+    f.codigos.splice(i, 1);
+    if (_ocr.marcando === i) _ocr.marcando = -1; else if (_ocr.marcando > i) _ocr.marcando--;
+    _ocr.selecionado = -1;
+    _ocrParaAnimacao();
+    _ocrMontarLista();
+    _ocrDesenhar();
+    _ocrAtualizarTudo();
+    _ocrAtualizarZoomUI();
+}
+function _ocrMarcar(i) {
+    var f = _ocrFotoAtual();
+    if (!f || f.estado !== 'pronta' || !f.codigos[i]) return;
+    _ocr.marcando = _ocr.marcando === i ? -1 : i;
+    var lista = document.getElementById('ocrLista');
+    if (lista) Array.prototype.forEach.call(lista.querySelectorAll('.ocr-marcar'), function(b) {
+        var el = b.parentNode;
+        b.classList.toggle('on', _ocr.marcando >= 0 && el && el.getAttribute('data-i') === String(_ocr.marcando));
+    });
+    _ocrAtualizarStatus();
+    _ocrAtualizarZoomUI();
+}
+// Tamanho da marca de um código acrescentado: a mediana das caixas lidas na
+// foto (ou uma fração da foto, se nada foi lido).
+function _ocrTamanhoPadrao(f, src) {
+    var ws = [], hs = [];
+    f.codigos.forEach(function(c) {
+        if (!c.manual && c.caixa && c.caixa.w > 0 && c.caixa.h > 0) { ws.push(c.caixa.w); hs.push(c.caixa.h); }
+    });
+    function mediana(v, padrao) {
+        if (!v.length) return padrao;
+        v.sort(function(a, b) { return a - b; });
+        return v[Math.floor(v.length / 2)];
+    }
+    return { w: mediana(ws, src.width * 0.08), h: mediana(hs, src.height * 0.03) };
+}
+function _ocrDefinirCaixa(i, p) {
+    var f = _ocrFotoAtual(), c = f && f.estado === 'pronta' ? f.codigos[i] : null, src = _ocr.imagem;
+    if (!c || !src) return;
+    var t = _ocrTamanhoPadrao(f, src);
+    var w = Math.max(8, Math.min(t.w, src.width)), h = Math.max(8, Math.min(t.h, src.height));
+    var x = Math.max(0, Math.min(src.width - w, p.x - w / 2)), y = Math.max(0, Math.min(src.height - h, p.y - h / 2));
+    c.caixa = { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) };
+    _ocr.marcando = -1;
+    _ocrMontarLista();
+    _ocrAtualizarTudo();
+    _ocrAtualizarZoomUI();
+    _ocrSelecionar(i, false);
+}
+
+// ── Adicionar à lista personalizada ──────────────────────────────────────────
+function _ocrColetar() {
+    var itens = [];
+    _ocr.fotos.forEach(function(f, fi) {
+        if (f.estado !== 'pronta') return;
+        f.codigos.forEach(function(c, ci) { itens.push({ f: f, fi: fi, c: c, ci: ci, cod: _ocrSoDigitos(c._valor) }); });
+    });
+    return itens;
 }
 // Antes de adicionar: se alguma caixa estiver desmarcada, avisa e pergunta se
 // a pessoa quer prosseguir (os desmarcados ficam de fora da lista).
 function _ocrAdicionar() {
-    var lista = document.getElementById('ocrLista');
-    if (!lista) return;
-    var desmarcados = [], primeiro = -1;
-    Array.prototype.forEach.call(lista.children, function(el) {
-        var chk = el.querySelector('.ocr-chk');
-        if (!chk || chk.checked) return;
-        var inp = el.querySelector('.ocr-inp'), num = el.querySelector('.ocr-n');
-        var cod = _ocrSoDigitos(inp && inp.value);
-        var i = parseInt(el.getAttribute('data-i'), 10);
-        if (primeiro < 0 && !isNaN(i)) primeiro = i;
-        desmarcados.push('N\u00ba ' + (num ? num.textContent : '?') + ': ' + (cod || '(n\u00e3o lido)'));
+    if (_ocrEmLeitura()) { toast('Aguarde: ainda há fotos sendo lidas.', 3000); return; }
+    var desmarcados = [], primeiro = null, varias = _ocr.fotos.length > 1;
+    _ocrColetar().forEach(function(it) {
+        if (it.c._marcado) return;
+        if (it.c.manual && !it.cod) return;               // linha digitada e deixada em branco: ignora
+        if (!primeiro) primeiro = it;
+        desmarcados.push((varias ? 'Foto ' + (it.fi + 1) + ', ' : '') + 'Nº ' + (it.ci + 1) + ': ' + (it.cod || '(não lido)'));
     });
     if (!desmarcados.length) { _ocrAdicionarExecutar(); return; }
     var n = desmarcados.length;
     _modalConfirm(
-        (n === 1 ? 'H\u00e1 1 caixa desmarcada. Esse c\u00f3digo n\u00e3o ser\u00e1 adicionado \u00e0 lista:'
-                 : 'H\u00e1 ' + n + ' caixas desmarcadas. Esses c\u00f3digos n\u00e3o ser\u00e3o adicionados \u00e0 lista:'),
+        (n === 1 ? 'Há 1 caixa desmarcada. Esse código não será adicionado à lista:'
+                 : 'Há ' + n + ' caixas desmarcadas. Esses códigos não serão adicionados à lista:'),
         function() { _ocrAdicionarExecutar(); },
-        function() { if (primeiro >= 0) _ocrSelecionar(primeiro, false); },
+        function() { if (primeiro) _ocrIrParaFoto(primeiro.fi, primeiro.ci); },
         {
             tituloHtml: _icons.warn + ' ' + (n === 1 ? 'Caixa desmarcada' : 'Caixas desmarcadas'),
             itensScroll: desmarcados,
@@ -6064,56 +6594,180 @@ function _ocrAdicionar() {
         }
     );
 }
+// Registro de um código que a pessoa teve que digitar (ver ocr-manual.log).
+function _ocrMontarEvento(it, cod) {
+    var c = it.c, f = it.f, tipo;
+    if (c.manual) tipo = 'manual';
+    else if (c.status === 'ilegivel') tipo = 'ilegivel_digitado';
+    else if (cod !== c._lido) tipo = 'correcao';
+    else return null;                                     // lido certo e confirmado: nada a registrar
+    var b = c.caixa, alt = [];
+    (c.alternativas || []).slice(0, 5).forEach(function(a) { var d = _ocrSoDigitos(a); if (d) alt.push(d.slice(0, 20)); });
+    return {
+        tipo: tipo, codigo: String(cod).slice(0, 20), lido: String(c._lido || '').slice(0, 20), status: c.status,
+        confianca: typeof c.confianca === 'number' && isFinite(c.confianca) ? c.confianca : null,
+        alternativas: alt,
+        posicao: b ? { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.w), h: Math.round(b.h) } : null,
+        origemPosicao: b ? (c.manual ? 'clique' : 'leitor') : 'sem',
+        noEstoque: _ocr.bancoSet ? !!_ocr.bancoSet[_ocrSemZeros(cod)] : null,
+        foto: { nome: String(f.nome || '').slice(0, 80), tamanho: f.tamanho, largura: f.largAnalise, altura: f.altAnalise,
+                larguraOriginal: f.largura, alturaOriginal: f.altura,
+                indice: it.fi + 1, total: _ocr.fotos.length, detectados: f.detectados }
+    };
+}
+function _ocrPostarLog(parte) {
+    try {
+        var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+        var t = setTimeout(function() { try { if (ctl) ctl.abort(); } catch (e) {} }, 5000);
+        var opts = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ eventos: parte }) };
+        if (ctl) opts.signal = ctl.signal;
+        apiFetch('/api/ocr-log', opts).then(function() { clearTimeout(t); }, function() { clearTimeout(t); });
+    } catch (e) { /* o registro nunca atrapalha a adição dos códigos */ }
+}
+function _ocrEnviarLog(eventos) {
+    var total = Math.min(eventos.length, OCR_MAX_EVENTOS_LOG);
+    for (var i = 0; i < total; i += OCR_LOTE_LOG) {
+        _ocrPostarLog(eventos.slice(i, Math.min(i + OCR_LOTE_LOG, total)));
+    }
+}
 function _ocrAdicionarExecutar() {
-    var lista = document.getElementById('ocrLista'), ta = document.getElementById('lpTextarea');
-    if (!lista || !ta) return;
+    var ta = document.getElementById('lpTextarea');
+    if (!ta) return;
+    if (_ocrEmLeitura()) { toast('Aguarde: ainda há fotos sendo lidas.', 3000); return; }
     var NL = String.fromCharCode(10);
-    var existentes = {};
+    var existentes = {}, qtd = 0;
     ta.value.split(NL).forEach(function(l) {
         var cod = _ocrSoDigitos(l.split(',')[0]);
-        if (cod) existentes[cod.replace(/^0+(?=.)/, '')] = true;
+        if (!cod) return;
+        var k = _ocrSemZeros(cod);
+        if (!existentes[k]) { existentes[k] = true; qtd++; }
     });
-    var novos = [], repetidos = 0, pendentes = 0;
-    Array.prototype.forEach.call(lista.children, function(el) {
-        var chk = el.querySelector('.ocr-chk'), inp = el.querySelector('.ocr-inp');
-        var cod = _ocrSoDigitos(inp && inp.value);
-        if (!chk || !chk.checked || !cod) { if (el.classList.contains('ilegivel') && !cod) pendentes++; return; }
-        var k = cod.replace(/^0+(?=.)/, '');
+    var novos = [], eventos = [], repetidos = 0, pendentes = 0, foraDoLimite = 0;
+    _ocrColetar().forEach(function(it) {
+        var c = it.c, cod = it.cod;
+        if (!c._marcado || !cod) { if (!c.manual && c.status === 'ilegivel' && !cod) pendentes++; return; }
+        // O registro de uma correção vale mesmo que o código já esteja na lista:
+        // é a evidência de que o leitor errou. Falha ao montá-lo nunca impede a adição.
+        try { var ev = _ocrMontarEvento(it, cod); if (ev) eventos.push(ev); } catch (e) { /* só o registro é perdido */ }
+        var k = _ocrSemZeros(cod);
         if (existentes[k]) { repetidos++; return; }
-        existentes[k] = true; novos.push(cod);
+        if (qtd >= OCR_LIMITE_LISTA) { foraDoLimite++; return; }
+        existentes[k] = true; qtd++; novos.push(cod);
     });
+    var semLeitura = 0;
+    _ocr.fotos.forEach(function(f) { if (f.estado === 'erro') semLeitura++; });
     if (novos.length) {
         var atual = ta.value.replace(/[ ]+$/, '');
         ta.value = atual + (atual && atual.charAt(atual.length - 1) !== NL ? NL : '') + novos.join(NL);
     }
+    _ocrEnviarLog(eventos);
     _ocrFechar();
-    toast(novos.length + (novos.length === 1 ? ' código adicionado' : ' códigos adicionados') + ' à lista' +
-          (repetidos ? ' (' + repetidos + ' já estava' + (repetidos === 1 ? '' : 'm') + ' na lista)' : '') +
-          (pendentes ? '. ' + pendentes + ' não lido' + (pendentes === 1 ? '' : 's') + ' ficou de fora' : '') +
+    toast(_ocrPlural(novos.length, 'código adicionado', 'códigos adicionados') + ' à lista' +
+          (repetidos ? ' (' + repetidos + (repetidos === 1 ? ' já estava' : ' já estavam') + ' na lista)' : '') +
+          (pendentes ? '. ' + pendentes + (pendentes === 1 ? ' não lido ficou de fora' : ' não lidos ficaram de fora') : '') +
+          (foraDoLimite ? '. ' + (foraDoLimite === 1 ? '1 código ficou de fora' : foraDoLimite + ' códigos ficaram de fora') + ': o limite da lista é de ' + OCR_LIMITE_LISTA.toLocaleString('pt-BR') + ' códigos' : '') +
+          (semLeitura ? '. ' + (semLeitura === 1 ? '1 foto não foi lida e ficou de fora' : semLeitura + ' fotos não foram lidas e ficaram de fora') : '') +
           '. Confira e clique em "Salvar lista".', 6000);
 }
-// Colar (Ctrl+V) ou arrastar uma foto para o painel da lista personalizada.
-document.addEventListener('DOMContentLoaded', function() {
-    var bx = document.getElementById('lpBx');
-    if (!bx) return;
-    bx.addEventListener('paste', function(e) {
+
+// ── Colar (Ctrl+V) ou arrastar fotos para o painel da lista e para a revisão ─
+function _ocrLigarEntradaDeFotos(el) {
+    if (!el) return;
+    el.addEventListener('paste', function(e) {
+        if (e.defaultPrevented) return;                   // a janela de dentro já tratou
         var itens = e.clipboardData && e.clipboardData.items;
         if (!itens) return;
+        var arqs = [];
         for (var i = 0; i < itens.length; i++) {
             if (itens[i].kind === 'file' && itens[i].type.indexOf('image/') === 0) {
                 var f = itens[i].getAsFile();
-                if (f) { e.preventDefault(); _ocrProcessarArquivo(f); return; }
+                if (f) arqs.push(f);
             }
         }
+        if (arqs.length) { e.preventDefault(); _ocrAdicionarArquivos(arqs); }
     });
-    bx.addEventListener('dragover', function(e) {
-        if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') !== -1) { e.preventDefault(); bx.classList.add('ocr-soltar'); }
+    el.addEventListener('dragover', function(e) {
+        if (e.defaultPrevented) return;
+        if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') !== -1) { e.preventDefault(); el.classList.add('ocr-soltar'); }
     });
-    bx.addEventListener('dragleave', function() { bx.classList.remove('ocr-soltar'); });
-    bx.addEventListener('drop', function(e) {
-        bx.classList.remove('ocr-soltar');
-        var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-        if (f) { e.preventDefault(); _ocrProcessarArquivo(f); }
+    el.addEventListener('dragleave', function() { el.classList.remove('ocr-soltar'); });
+    el.addEventListener('drop', function(e) {
+        el.classList.remove('ocr-soltar');
+        if (e.defaultPrevented) return;
+        var arqs = e.dataTransfer && e.dataTransfer.files ? Array.prototype.slice.call(e.dataTransfer.files) : [];
+        if (arqs.length) { e.preventDefault(); _ocrAdicionarArquivos(arqs); }
+    });
+}
+document.addEventListener('DOMContentLoaded', function() {
+    _ocrLigarEntradaDeFotos(document.getElementById('lpBx'));
+    _ocrLigarEntradaDeFotos(document.getElementById('ocrBx'));
+    // Também o fundo escuro das duas janelas: soltar ali não pode abrir a foto no navegador.
+    _ocrLigarEntradaDeFotos(document.getElementById('lpOv'));
+    _ocrLigarEntradaDeFotos(document.getElementById('ocrOv'));
+    var wrap = document.getElementById('ocrImgWrap');
+    if (!wrap) return;
+    // Ctrl + roda do mouse (ou pinça no touchpad) muda o zoom no ponto do cursor.
+    wrap.addEventListener('wheel', function(ev) {
+        if (!ev.ctrlKey) return;
+        ev.preventDefault();
+        var agora = Date.now();
+        if (!_ocr.imagem || agora - _ocr.zoomEm < 120) return;
+        _ocr.zoomEm = agora;
+        var r = wrap.getBoundingClientRect();
+        _ocrZoomPara(_ocrZoomSeguinte(ev.deltaY < 0 ? 1 : -1), ev.clientX - r.left, ev.clientY - r.top);
+    }, { passive: false });
+    // Com zoom, arrastar a foto com o mouse move a imagem (limiar de 4 px, para
+    // um clique simples não virar arrasto). No toque, a rolagem do navegador já serve.
+    wrap.addEventListener('pointerdown', function(ev) {
+        _ocr.arrastou = false; _ocr.pan = null;
+        if (ev.pointerType === 'touch' || ev.button !== 0 || _ocr.zoom <= 1 || _ocr.marcando >= 0) return;
+        if (ev.target !== document.getElementById('ocrCanvas')) return;   // barras de rolagem têm o próprio arrasto
+        _ocr.pan = { x: ev.clientX, y: ev.clientY, sl: wrap.scrollLeft, st: wrap.scrollTop, mov: false, id: ev.pointerId };
+    });
+    wrap.addEventListener('pointermove', function(ev) {
+        var p = _ocr.pan;
+        if (!p || ev.pointerId !== p.id) return;
+        if (!(ev.buttons & 1)) { fimDoArrasto(ev); return; }     // o botão foi solto fora da janela
+        var dx = ev.clientX - p.x, dy = ev.clientY - p.y;
+        if (!p.mov) {
+            if (Math.abs(dx) + Math.abs(dy) < 4) return;
+            p.mov = true; _ocr.arrastou = true;
+            try { wrap.setPointerCapture(p.id); } catch (e) {}
+            wrap.classList.add('arrastando');
+        }
+        wrap.scrollLeft = p.sl - dx;
+        wrap.scrollTop = p.st - dy;
+    });
+    function fimDoArrasto(ev) {
+        var p = _ocr.pan;
+        if (!p || ev.pointerId !== p.id) return;
+        if (p.mov) {
+            try { wrap.releasePointerCapture(p.id); } catch (e) {}
+            setTimeout(function() { _ocr.arrastou = false; }, 0);
+        }
+        _ocr.pan = null;
+        wrap.classList.remove('arrastando');
+    }
+    var tRedim = 0;
+    window.addEventListener('resize', function() {
+        clearTimeout(tRedim);
+        tRedim = setTimeout(function() { if (_ocrModalAberto() && _ocr.imagem && _ocr.zoom > 1) _ocrDesenhar(); }, 150);
+    });
+    wrap.addEventListener('pointerup', fimDoArrasto);
+    wrap.addEventListener('pointercancel', fimDoArrasto);
+    // Clique na foto: marca o lugar do código digitado ou escolhe o código sob o clique.
+    wrap.addEventListener('click', function(ev) {
+        if (_ocr.arrastou) { _ocr.arrastou = false; return; }
+        var f = _ocrFotoAtual();
+        if (!f || f.estado !== 'pronta') return;
+        var p = _ocrPontoNaFoto(ev);
+        if (!p) return;
+        if (_ocr.marcando >= 0) { _ocrDefinirCaixa(_ocr.marcando, p); return; }
+        var i = _ocrCodigoEm(f, p);
+        if (i < 0) return;
+        _ocrSelecionar(i, false);
+        var lista = document.getElementById('ocrLista'), el = lista && lista.children[i];
+        if (el) { try { el.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
     });
 });
 
@@ -8043,6 +8697,151 @@ async function _servirArquivoOcr(nome, res) {
 async function handleGetOcrLeitor(req, res)  { await _servirArquivoOcr("ocr-digitos.js", res); }
 async function handleGetOcrModelos(req, res) { await _servirArquivoOcr("ocr-digitos-modelos.js", res); }
 
+// ── Registro dos códigos digitados na leitura por foto (ocr-manual.log) ───────
+// Quando a pessoa corrige um código lido errado, digita um código que o leitor
+// não conseguiu ler ou adiciona um código que ele nem achou, a tela envia, só ao
+// clicar em "Adicionar à lista", um registro curto dessas ocorrências. Serve para
+// a manutenção futura entender por que o código teve que ser digitado à mão.
+// Só chegam metadados (nome do arquivo, tamanho, posição na foto, o que foi lido
+// e o que foi digitado): a foto nunca é enviada nem gravada. O arquivo tem uma
+// linha JSON por ocorrência e é trocado por ocr-manual.anterior.log ao passar de 1 MB.
+const ARQUIVO_LOG_OCR          = path.join(PASTA_DADOS, "ocr-manual.log");
+const ARQUIVO_LOG_OCR_ANTERIOR = path.join(PASTA_DADOS, "ocr-manual.anterior.log");
+const LOG_OCR_LIMITE_BYTES     = 1024 * 1024;
+const LOG_OCR_MAX_EVENTOS      = 100;
+const LOG_OCR_TIPOS            = ["manual", "correcao", "ilegivel_digitado"];
+const LOG_OCR_STATUS           = ["ok", "corrigido", "duvida", "ilegivel", "manual"];
+const LOG_OCR_ORIGENS_POSICAO  = ["leitor", "clique", "sem"];
+
+function _ocrTextoCurto(v, max) {
+    if (typeof v !== "string") return "";
+    // Sem controles nem quebras de linha: cada ocorrência é UMA linha do arquivo.
+    return v.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+}
+function _ocrSoDigitosServidor(v, max) {
+    if (typeof v !== "string" && typeof v !== "number") return "";
+    return String(v).replace(/\D/g, "").slice(0, max);
+}
+function _ocrInteiro(v, min, max) {
+    if (typeof v !== "number" || !Number.isFinite(v)) return null;
+    const n = Math.round(v);
+    return n >= min && n <= max ? n : null;
+}
+// Limpa o que veio da tela: só campos conhecidos, com tipo e tamanho conferidos.
+// Qualquer outro campo (inclusive uma imagem, se alguém mandar) é descartado.
+function _higienizarEventosOcr(bruto) {
+    const lista = Array.isArray(bruto) ? bruto.slice(0, LOG_OCR_MAX_EVENTOS) : [];
+    let descartados = Array.isArray(bruto) ? Math.max(0, bruto.length - lista.length) : 0;
+    const eventos = [];
+    lista.forEach(function(e) {
+        if (!e || typeof e !== "object" || Array.isArray(e)) { descartados++; return; }
+        if (LOG_OCR_TIPOS.indexOf(e.tipo) === -1) { descartados++; return; }
+        const codigo = _ocrSoDigitosServidor(e.codigo, 20);
+        if (!codigo) { descartados++; return; }
+        const f = e.foto && typeof e.foto === "object" && !Array.isArray(e.foto) ? e.foto : {};
+        let posicao = null;
+        if (e.posicao && typeof e.posicao === "object") {
+            const p = { x: _ocrInteiro(e.posicao.x, 0, 100000), y: _ocrInteiro(e.posicao.y, 0, 100000),
+                        w: _ocrInteiro(e.posicao.w, 0, 100000), h: _ocrInteiro(e.posicao.h, 0, 100000) };
+            if (p.x !== null && p.y !== null && p.w !== null && p.h !== null) posicao = p;
+        }
+        const conf = typeof e.confianca === "number" && Number.isFinite(e.confianca) && e.confianca >= 0 && e.confianca <= 1
+            ? Math.round(e.confianca * 1000) / 1000 : null;
+        eventos.push({
+            tipo: e.tipo,
+            codigo: codigo,
+            lido: _ocrSoDigitosServidor(e.lido, 20),
+            status: LOG_OCR_STATUS.indexOf(e.status) === -1 ? "" : e.status,
+            confianca: conf,
+            alternativas: Array.isArray(e.alternativas)
+                ? e.alternativas.slice(0, 5).map(function(a) { return _ocrSoDigitosServidor(a, 20); }).filter(Boolean) : [],
+            posicao: posicao,
+            origemPosicao: posicao && LOG_OCR_ORIGENS_POSICAO.indexOf(e.origemPosicao) !== -1 ? e.origemPosicao : "sem",
+            noEstoque: typeof e.noEstoque === "boolean" ? e.noEstoque : null,
+            foto: {
+                nome: _ocrTextoCurto(f.nome, 80),
+                tamanho: _ocrInteiro(f.tamanho, 0, 2147483647),
+                largura: _ocrInteiro(f.largura, 1, 100000),
+                altura: _ocrInteiro(f.altura, 1, 100000),
+                larguraOriginal: _ocrInteiro(f.larguraOriginal, 1, 100000),
+                alturaOriginal: _ocrInteiro(f.alturaOriginal, 1, 100000),
+                indice: _ocrInteiro(f.indice, 1, 999),
+                total: _ocrInteiro(f.total, 1, 999),
+                detectados: _ocrInteiro(f.detectados, 0, 100000)
+            }
+        });
+    });
+    return { eventos: eventos, descartados: descartados };
+}
+// Versões do leitor, lidas do cabeçalho "@version" dos arquivos (para saber com
+// qual versão o código teve que ser digitado). Guardadas depois da primeira leitura.
+let _versoesOcrCache = null;
+async function _versoesLeitorOcr(fsp) {
+    if (fsp === fs.promises && _versoesOcrCache) return _versoesOcrCache;
+    const ler = async function(nome) {
+        try {
+            const txt = String(await fsp.readFile(path.join(PASTA_DADOS, nome), "utf8")).slice(0, 4000);
+            const m = /@version\s+([0-9][0-9A-Za-z.\-]*)/.exec(txt);
+            return m ? m[1] : "?";
+        } catch (_) { return "?"; }
+    };
+    const v = { leitor: await ler("ocr-digitos.js"), modelos: await ler("ocr-digitos-modelos.js") };
+    if (fsp === fs.promises && v.leitor !== "?" && v.modelos !== "?") _versoesOcrCache = v;
+    return v;
+}
+// Grava as ocorrências, uma linha JSON cada. Aceita dependências no último
+// parâmetro (os testes usam um "fsp" falso, sem tocar o disco). As gravações
+// entram numa fila, para duas requisições seguidas nunca se misturarem.
+let _filaLogOcr = Promise.resolve();
+function _registrarEventosOcr(eventos, deps) {
+    const d = Object.assign({
+        fsp: fs.promises, agora: function() { return new Date(); },
+        caminho: ARQUIVO_LOG_OCR, anterior: ARQUIVO_LOG_OCR_ANTERIOR, limite: LOG_OCR_LIMITE_BYTES
+    }, deps || {});
+    const tarefa = _filaLogOcr.then(async function() {
+        let tam = 0;
+        try { tam = (await d.fsp.stat(d.caminho)).size; } catch (_) { tam = 0; }
+        if (tam > d.limite) {
+            // Windows não troca um arquivo que já existe: apaga o anterior antes. Se a troca
+            // falhar (arquivo aberto em outro programa), a geração anterior se perde e o
+            // arquivo continua crescendo; nenhuma ocorrência é perdida.
+            try { await d.fsp.unlink(d.anterior); } catch (_) {}
+            try { await d.fsp.rename(d.caminho, d.anterior); } catch (_) {}
+        }
+        const ver = await _versoesLeitorOcr(d.fsp);
+        const quando = d.agora().toISOString();
+        const linhas = eventos.map(function(e) {
+            return JSON.stringify(Object.assign({ quando: quando, leitor: ver.leitor, modelos: ver.modelos }, e));
+        }).join("\n") + "\n";
+        await d.fsp.appendFile(d.caminho, linhas, "utf8");
+        return eventos.length;
+    });
+    _filaLogOcr = tarefa.catch(function() {});
+    return tarefa;
+}
+async function handlePostOcrLog(req, res, json, erro) {
+    let body;
+    try { body = await lerBody(req, 1024 * 48); } catch (e) { erro("Corpo da requisição inválido: " + e.message, 400); return; }
+    let parsed;
+    try { parsed = JSON.parse(body); } catch (_) { erro("Conteúdo JSON inválido.", 400); return; }
+    if (!parsed || !Array.isArray(parsed.eventos)) { erro("O campo 'eventos' (lista) é obrigatório.", 400); return; }
+    const h = _higienizarEventosOcr(parsed.eventos);
+    if (!h.eventos.length) { json({ ok: true, gravados: 0, descartados: h.descartados }); return; }
+    try {
+        await _registrarEventosOcr(h.eventos);
+    } catch (e) {
+        logErro("Não foi possível gravar o registro da leitura por foto: " + (e && e.message ? e.message : e));
+        erro("Não foi possível gravar o registro.", 500);
+        return;
+    }
+    const manuais = h.eventos.filter(function(e) { return e.tipo === "manual"; }).length;
+    const outros = h.eventos.length - manuais;
+    logTs("Leitura por foto: " + h.eventos.length + (h.eventos.length === 1 ? " código digitado registrado" : " códigos digitados registrados") +
+          " em ocr-manual.log (" + manuais + (manuais === 1 ? " acrescentado" : " acrescentados") + " à mão, " +
+          outros + (outros === 1 ? " corrigido ou não lido" : " corrigidos ou não lidos") + ").");
+    json({ ok: true, gravados: h.eventos.length, descartados: h.descartados });
+}
+
 // Todos os códigos conhecidos do banco (catálogo completo + lista
 // personalizada), para a leitura por foto conferir o que leu.
 async function handleGetCodigos(req, res, json) {
@@ -8536,6 +9335,7 @@ const ROTAS = {
     "GET /api/codigos":                   handleGetCodigos,
     "GET /ocr/ocr-digitos.js":            handleGetOcrLeitor,
     "GET /ocr/ocr-digitos-modelos.js":    handleGetOcrModelos,
+    "POST /api/ocr-log":                  handlePostOcrLog,
     "POST /api/marcar-usado":             handleMarcarUsado,
     "POST /api/resetar-usados":           handleResetarUsados,
     "GET /api/lista-personalizada":       handleGetListaPersonalizada,
@@ -8730,6 +9530,11 @@ module.exports = {
     ehProibido,
     _refazerProibidos,
     _ENGINE_SRC,
+    _higienizarEventosOcr,
+    _registrarEventosOcr,
+    _versoesLeitorOcr,
+    handlePostOcrLog,
+    LOG_OCR_LIMITE_BYTES,
     // Ganchos de teste (orquestração da carga com driver Firebird falso).
     carregarItens,
     _solicitarRecarga,

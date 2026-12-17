@@ -4,12 +4,12 @@
 
 ### Consulta do estoque disponível de um ERP com banco Firebird, com combinações de produtos que somam um valor em R$, Modo Automático e leitura de listas escritas à mão por foto
 
-<img alt="sistema: v5.74.0" src="https://img.shields.io/badge/sistema-v5.74.0-2563EB?style=flat">
+<img alt="sistema: v5.75.0" src="https://img.shields.io/badge/sistema-v5.75.0-2563EB?style=flat">
 <img alt="plataforma: Windows" src="https://img.shields.io/badge/plataforma-Windows%20%28servidor%29%20%C2%B7%20qualquer%20navegador-0078D4?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nd2hpdGUnPjxyZWN0IHg9JzMnIHk9JzMnIHdpZHRoPSc4JyBoZWlnaHQ9JzgnLz48cmVjdCB4PScxMycgeT0nMycgd2lkdGg9JzgnIGhlaWdodD0nOCcvPjxyZWN0IHg9JzMnIHk9JzEzJyB3aWR0aD0nOCcgaGVpZ2h0PSc4Jy8%2BPHJlY3QgeD0nMTMnIHk9JzEzJyB3aWR0aD0nOCcgaGVpZ2h0PSc4Jy8%2BPC9zdmc%2B&logoColor=white">
 <img alt="idioma: pt-BR" src="https://img.shields.io/badge/idioma-pt--BR-16A34A?style=flat">
 <img alt="banco: somente leitura" src="https://img.shields.io/badge/banco-somente%20leitura-DC2626?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTEyIDIyczgtNCA4LTEwVjVsLTgtMy04IDN2N2MwIDYgOCAxMCA4IDEweicvPjxwYXRoIGQ9J205IDEyIDIgMiA0LTQnLz48L3N2Zz4%3D&logoColor=white">
 <img alt="funciona: sem internet" src="https://img.shields.io/badge/funciona-sem%20internet-0891B2?style=flat">
-<img alt="testes: 211 passando" src="https://img.shields.io/badge/testes-211%20passando-22C55E?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTkgMnY2TDQgMTlhMiAyIDAgMCAwIDEuOCAzaDEyLjRhMiAyIDAgMCAwIDEuOC0zTDE1IDhWMicvPjxwYXRoIGQ9J004IDJoOCcvPjxwYXRoIGQ9J003IDE1aDEwJy8%2BPC9zdmc%2B&logoColor=white">
+<img alt="testes: 234 passando" src="https://img.shields.io/badge/testes-234%20passando-22C55E?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTkgMnY2TDQgMTlhMiAyIDAgMCAwIDEuOCAzaDEyLjRhMiAyIDAgMCAwIDEuOC0zTDE1IDhWMicvPjxwYXRoIGQ9J004IDJoOCcvPjxwYXRoIGQ9J003IDE1aDEwJy8%2BPC9zdmc%2B&logoColor=white">
 <img alt="licença: proprietária" src="https://img.shields.io/badge/licen%C3%A7a-propriet%C3%A1ria-6B7280?style=flat">
 
 <img alt="Node.js: 18+" src="https://img.shields.io/badge/Node.js-18%2B-339933?style=flat&logo=nodedotjs&logoColor=white">
@@ -42,7 +42,7 @@ Um sistema web que roda **num PC da loja** e é aberto **pelo navegador**, nesse
 | 🧮 **Agrupar e Combinar** | Pares e trios de itens diferentes, ou combinações repetindo o mesmo item, que somam o valor procurado (até + R$ 40), respeitando o estoque mínimo. |
 | ⚡ **Modo Automático** | Processa uma lista inteira de pedidos de uma vez, pelo preço de venda ou pelo **custo de compra + 10%**, descontando o que cada linha já usou. Confere listas já preenchidas e só refaz o que mudou. |
 | 📝 **Lista personalizada** | Códigos fixos com estoque de parada, guardados no servidor e iguais em todos os PCs, com alertas de código esgotado, inativo ou excluído. |
-| 📷 **Leitura por foto** | Fotografe uma folha com códigos escritos à mão e a lista se preenche sozinha, com revisão na foto numerada. Grátis, sem internet, nenhuma foto sai do computador. |
+| 📷 **Leitura por foto** | Fotografe uma ou várias folhas com códigos escritos à mão e a lista se preenche sozinha, com revisão na foto numerada, zoom e campo para digitar o que o leitor não achou. Grátis, sem internet, nenhuma foto sai do computador. |
 | ✅ **Controle de usados** | Item usado vai para o fim da fila e não é sugerido de novo até a fila ser limpa; o estado é compartilhado entre todos os PCs. |
 | 🌐 **Acha o banco sozinho** | Procura o servidor **pela rede primeiro** e só por último o Firebird desta máquina. |
 | 🔄 **Tempo real** | Todas as abas abertas se atualizam sozinhas (Server-Sent Events) quando os dados mudam. |
@@ -202,13 +202,36 @@ Opções:
 
 Em vez de digitar, você pode **fotografar uma folha com os códigos escritos à mão** (em colunas, como numa lista de papel) e o sistema preenche a lista sozinho.
 
-1. No painel da lista personalizada, clique em **Ler códigos de uma foto** (ou cole a foto com **Ctrl+V**, ou arraste o arquivo para o painel).
+1. No painel da lista personalizada, clique em **Ler códigos por foto** e escolha **uma ou várias fotos de uma vez** (ou cole as imagens com **Ctrl+V**, ou arraste os arquivos para o painel).
 2. Em poucos segundos abre a revisão: a foto com cada código marcado e **numerado**, e ao lado a lista com os mesmos números. A lista vem na ordem do que precisa de você: **primeiro os não lidos, depois os para conferir, depois os ajustados pelo estoque e por último os lidos com segurança**.
    - **Verde:** lido com segurança e confirmado no estoque.
    - **Azul:** um dígito estava em dúvida e foi ajustado pelo código que existe no estoque.
    - **Amarelo:** confira (leitura incerta, código fora do estoque ou perto de um risco/hachura, onde um dígito pode ter se perdido).
    - **Círculo vermelho:** não foi possível ler. Digite o código no campo ao lado, olhando o círculo na foto.
-3. Clique num código da lista (ou no campo dele) e a foto **destaca esse código por 3 segundos**: o resto escurece e um anel pulsa em volta, para você achar na hora. Clicar em outro código durante o destaque passa para o novo. Corrija o que for preciso e clique em **Adicionar à lista**. Só entram os códigos com a caixa marcada; se alguma caixa estiver desmarcada, o sistema avisa quais são e pergunta se você quer **prosseguir mesmo assim** (ou **voltar e conferir**, o que leva direto ao primeiro deles na foto). Códigos que já estão na lista não são repetidos. Depois, clique em **Salvar lista**.
+3. Clique num código da lista (ou no campo dele, ou no quadro dele na foto) e a foto **destaca esse código por 3 segundos**: o resto escurece e um anel pulsa em volta, para você achar na hora. Clicar em outro código durante o destaque passa para o novo. Corrija o que for preciso e clique em **Adicionar à lista**. Só entram os códigos com a caixa marcada; se alguma caixa estiver desmarcada, o sistema avisa quais são e pergunta se você quer **prosseguir mesmo assim** (ou **voltar e conferir**, o que leva direto ao primeiro deles na foto). Códigos que já estão na lista não são repetidos. Depois, clique em **Salvar lista**.
+
+### Várias fotos de uma vez
+
+- Escolha até **20 fotos** por vez. Elas são lidas **uma de cada vez**, em fila, e a barra de situação mostra o andamento ("Lendo a foto 2 de 5"). Você já pode conferir a primeira enquanto as outras são lidas.
+- Com mais de uma foto aparecem os botões **‹ Anterior** e **Próxima ›** e uma lista para escolher a foto, com a situação de cada uma (na fila, lendo, quantos códigos, quantos para conferir). **O que você corrigiu numa foto não se perde ao trocar de foto.**
+- **+ Fotos** acrescenta mais fotos à leitura em andamento. Também é possível colar (**Ctrl+V**) ou arrastar as fotos com a janela aberta, inclusive soltando-as sobre o fundo escuro ao redor dela.
+- O que não entra é avisado: arquivo que não é imagem (ou está vazio), foto acima de 30 MB, foto repetida e fotos além do limite de 20. Uma foto que não pôde ser lida (por exemplo, um arquivo corrompido ou no formato HEIC do iPhone) mostra o motivo na revisão e, ao adicionar, o aviso final diz quantas ficaram de fora.
+- **Cancelar** e o **×** encerram a leitura que estiver em andamento; nada fica preso para a próxima vez.
+- **Adicionar à lista** só libera quando todas as fotos terminam de ser lidas e adiciona os códigos marcados **de todas as fotos**. Um mesmo código visto em mais de uma foto (ou que já está na lista) entra uma só vez. A lista personalizada aceita no máximo 1.000 códigos; se passar disso, o aviso diz quantos ficaram de fora.
+
+### Zoom
+
+- Os botões **−**, **+** e **Ajustar** na barra acima da foto mudam entre 100%, 150%, 200%, 300% e 400%. **Ajustar** volta ao tamanho que cabe na janela.
+- **Ctrl + roda do mouse** (ou o gesto de pinça no touchpad) amplia ou reduz no ponto onde o cursor está.
+- Com a foto ampliada, **arraste com o mouse** para movê-la (no toque, basta rolar). A foto é redesenhada em resolução maior, então os traços aparecem com nitidez, e não só esticados.
+
+### Código digitado à mão
+
+- **+ Código manual** acrescenta uma linha (em roxo) para você **digitar um código que o leitor nem encontrou**. Se quiser, clique em **Marcar** e depois no lugar da foto onde o código está: o quadro aparece na foto e a posição fica registrada. O **×** remove a linha. Linhas deixadas em branco são ignoradas.
+- Ao clicar em **Adicionar à lista**, o sistema registra no arquivo **`ocr-manual.log`** (na pasta do sistema) uma linha para cada código que você **corrigiu**, digitou no lugar de um **não lido** ou **acrescentou**: data e hora (no horário universal, UTC), o que o leitor tinha lido (e as alternativas), o que você digitou, a situação e a confiança do leitor, se o código existe no estoque, a posição na foto (e se veio do leitor ou do seu clique), o nome (até 80 caracteres), o tamanho e as dimensões do arquivo, qual é a foto (por exemplo, 2 de 5), quantos códigos o leitor encontrou nela e as versões do leitor. Isso vale também quando o código corrigido já estava na lista (ele não é repetido na lista, mas o erro do leitor fica registrado). Serve para a manutenção entender, com dados, **por que aquele código precisou ser digitado**.
+- **Nenhuma imagem é gravada ou enviada**, e o **endereço da máquina também não é gravado**: o registro leva só esses dados. Ele nunca atrapalha o uso (se não puder ser gravado, a lista é preenchida do mesmo jeito) e o arquivo é trocado por `ocr-manual.anterior.log` ao passar de 1 MB. Você pode apagá-lo quando quiser; ele não vai para o repositório.
+
+### Sobre a leitura
 
 A leitura é **gratuita e funciona sem internet**: roda no próprio navegador, com redes neurais de dígitos treinadas para este sistema (inclusive com o "1" escrito em forma de "J"). Nenhuma foto sai do computador. Para o melhor resultado, fotografe de frente, com boa luz e a folha inteira. Só números são lidos: letras e palavras (como um título escrito na folha, mesmo de lado), números riscados, pontos e as linhas das colunas são ignorados. Um código lido com segurança que não está no estoque carregado (por exemplo, com estoque zero) aparece em amarelo como **"lido, mas não está no estoque"**, para você decidir. Se a lista de códigos do banco ainda não tiver carregado (por exemplo, logo ao abrir o sistema), a leitura continua, mas nenhum código fica verde: os lidos aparecem em amarelo, para você conferir. Formatos aceitos: JPG e PNG (fotos HEIC do iPhone precisam ser convertidas).
 
@@ -292,7 +315,7 @@ Arquivos com BOM ou com números escritos com zero à esquerda (ex.: `03050`) s�
 | `consulta-estoque_test.js` | Suíte de testes do motor e do servidor. |
 | `validar-client.js` | Valida a sintaxe do JavaScript da interface, que fica dentro de uma string do servidor. |
 | `favicon.ico` / `.png` / `.svg`... | **Opcional.** Ícone da aba do navegador (veja "Ícone da aba"). |
-| `ocr-digitos.js` | Leitor de códigos escritos à mão numa foto (lista personalizada). Roda no navegador; sem ele, só o botão "Ler códigos de uma foto" deixa de funcionar. |
+| `ocr-digitos.js` | Leitor de códigos escritos à mão numa foto (lista personalizada). Roda no navegador; sem ele, só o botão "Ler códigos por foto" deixa de funcionar. |
 | `ocr-digitos-modelos.js` | As redes neurais treinadas usadas pelo leitor (gerado pelos scripts de `ferramentas/ocr/`). |
 | `ferramentas/ocr/` | Scripts para treinar de novo as redes do leitor (Python + PyTorch). Não são usados no dia a dia. |
 | `CLAUDE.md` | Regras do projeto para manutenção com o Claude (idioma, créditos, neutralidade, conferência de informações desatualizadas). |
@@ -309,11 +332,12 @@ Ficam na mesma pasta do servidor:
 | `config.json` | Configurações salvas pela interface ou descobertas pela varredura de rede. |
 | `usados-estoque.json` | Códigos marcados como usados. |
 | `lista-personalizada.json` | A lista personalizada do Modo Automático. |
-| `*.corrompido-<data>` | Cópia de segurança, criada só se um dos arquivos acima estiver corrompido ao iniciar. |
+| `ocr-manual.log` e `ocr-manual.anterior.log` | Registro dos códigos digitados na leitura por foto (uma linha por código, sem imagens). O arquivo é trocado ao passar de 1 MB. |
+| `*.corrompido-<data>` | Cópia de segurança, criada só se o `config.json`, o `usados-estoque.json` ou o `lista-personalizada.json` estiver corrompido ao iniciar. |
 
 Todos eles estão no `.gitignore` e nunca vão para o repositório (o `config.json` contém a senha do Firebird).
 
-A gravação é **atômica**: o arquivo é escrito por inteiro antes de substituir o anterior, então uma queda de energia não deixa o arquivo pela metade.
+A gravação do `config.json`, do `usados-estoque.json` e do `lista-personalizada.json` é **atômica**: o arquivo é escrito por inteiro antes de substituir o anterior, então uma queda de energia não deixa o arquivo pela metade. O `ocr-manual.log` é diferente: recebe uma linha nova por ocorrência (cada linha é um registro independente) e, se uma queda de energia cortar a última linha, só ela se perde.
 
 ---
 
@@ -335,6 +359,7 @@ A gravação é **atômica**: o arquivo é escrito por inteiro antes de substitu
 | GET | `/api/status` | Situação do servidor e do banco. |
 | GET | `/api/buscar-mais-itens?offset=N` | Próximo lote do catálogo completo (busca estendida). |
 | GET / POST | `/api/lista-personalizada` | Lê ou grava a lista personalizada. |
+| POST | `/api/ocr-log` | Grava no `ocr-manual.log` os códigos corrigidos ou digitados na leitura por foto (até 100 por envio, só dados, sem imagem). |
 | POST | `/api/marcar-usado` | Marca um código como usado. |
 | POST | `/api/resetar-usados` | Limpa os usados. |
 | POST | `/api/atualizar` | Recarrega o estoque do banco. |
@@ -361,7 +386,7 @@ Uma única biblioteca no servidor (`node-firebird`); o resto é o próprio Node.
 | Leitura por foto | `ocr-digitos.js` + redes próprias | 1.3.1 | Separação dos números na foto e leitura dos dígitos no navegador, sem internet |
 | Treino das redes | [PyTorch](https://pytorch.org) + [MNIST](https://yann.lecun.com/exdb/mnist/) | — | Scripts de `ferramentas/ocr/` (fora do uso diário) |
 | Inicializador | `consulta-estoque.bat` (Windows) | 5.33.0 | Instala, verifica, inicia, reinicia sozinho e encerra sem perder dados |
-| Testes | `node:test` + `node:assert` | Node 18+ | 211 testes com Firebird simulado |
+| Testes | `node:test` + `node:assert` | Node 18+ | 234 testes com Firebird simulado |
 | Teste da tela | Playwright | — | Fluxos da interface, Modo Automático e leitura por foto |
 
 ---
@@ -374,7 +399,7 @@ node validar-client.js             # sintaxe do JavaScript da interface
 node --test consulta-estoque_test.js
 ```
 
-- **211 testes**, sem banco real: motor de cálculo, servidor (configuração, lista personalizada, SQL gerado, processamento do estoque e carga com um **Firebird simulado**) e leitor por foto (redes, decisão e conferência com o banco).
+- **234 testes**, sem banco real: motor de cálculo, servidor (configuração, lista personalizada, SQL gerado, processamento do estoque, carga com um **Firebird simulado** e o registro dos códigos digitados na leitura por foto) e leitor por foto (redes, decisão e conferência com o banco).
 - A suíte **não conecta no banco, não abre porta e não grava arquivos**, por isso o `.bat` pode executá-la a cada inicialização.
 
 ---
@@ -399,6 +424,7 @@ node --test consulta-estoque_test.js
 | "Timeout ao carregar dados" | Banco ou rede lentos. O servidor tenta de novo quando você clica em **Atualizar**. |
 | "Porta 7888 já está em uso" | Se for um servidor antigo deste sistema, o `.bat` encerra sozinho, sem perder dados. Se for outro programa, mude `portaEstoque`. |
 | Nenhum item aparece | Veja no log a linha `Colunas:`, que mostra a tabela e as colunas detectadas. |
+| A leitura por foto mostra "Falha na leitura" | Confira se `ocr-digitos.js` e `ocr-digitos-modelos.js` estão na pasta do sistema. Fotos HEIC do iPhone precisam ser convertidas para JPG ou PNG. |
 | Clicar na janela do `.bat` trava o sistema | Já resolvido: o `.bat` desativa o "Modo de Edição Rápida" do console logo ao abrir, antes de qualquer verificação. Não é preciso apertar nenhuma tecla em nenhum momento. |
 
 ---
