@@ -9,10 +9,10 @@
  * @changelog
  *   2.24.0 - 2026-12-17 - Modo Automático: testes dos separadores configuráveis
  *     (padrão igual ao anterior, unidades válidas e inválidas, modelos prontos,
- *     quantidade dentro da faixa, configuração estragada voltando ao padrão,
+ *     quantidade dentro da faixa, configuração corrompida voltando ao padrão,
  *     separador de vendedor desligado, de item desligado, chave geral desligada,
  *     convergência entre configurações diferentes e um teste aleatório com
- *     semente fixa). 204 testes.
+ *     semente fixa), emoji e invisíveis nos separadores e _motivoUnidadeInvalida. 210 testes.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * EXECUÇÃO:
@@ -436,7 +436,7 @@ describe("Modo Automático — conferência de linhas já preenchidas", () => {
         assert.ok(eng._ehLinhaSeparadora(P));
         assert.ok(eng._ehLinhaSeparadora(V));
     });
-    test("_ehLinhaSeparadora reconhece só linhas de traços, ▒ e ↑↓", () => {
+    test("_ehLinhaSeparadora reconhece linhas só de símbolos (traços, ▒, ↑↓ e outros)", () => {
         ["-----", "=====", "- - - -", "______", "———", "  ───  ", "***", "...", "▒▒▒", "↑↓↑", "↑ ↓ ↑", P, V].forEach(l => assert.equal(eng._ehLinhaSeparadora(l), true, l));
         ["", "--", "▒▒", "↑↓", "#1", "10,00 PIX", "CLIENTE A:", "-- a --", "1---", "% 10", "+ 1234", "↑ 10", null, undefined].forEach(l => assert.equal(eng._ehLinhaSeparadora(l), false, String(l)));
     });
@@ -796,12 +796,9 @@ describe("Modo Automático — conferência de linhas já preenchidas", () => {
     });
 });
 
-// ── 14. Regressão — Combinar não achava valores altos (DP_MAX_CENTS) ─────────
-// Bug relatado: "valores altos nunca são achados" no modo Combinar. Causa:
-// DP_MAX_CENTS era 60000 (R$600) — qualquer alvo acima disso pulava o DP
-// inteiro e caía num força-bruta de no máximo 4 itens, que quase nunca fecha
-// somas grandes. Corrigido: teto do DP subiu pra R$1200 + fallback guloso
-// para valores ainda maiores (soma vários itens até fechar a faixa).
+// ── 13c. Modo Automático: separadores configuráveis ──────────────────────────
+// Modelo, texto e quantidade de cada separador; reconhecimento e contagem por
+// símbolo visível (emoji, tons de pele e invisíveis incluídos).
 describe("Modo Automático — separadores configuráveis", () => {
     const eng = require("./estoque-engine.js");
     const T = "\t";
@@ -850,7 +847,7 @@ describe("Modo Automático — separadores configuráveis", () => {
         });
         assert.equal(ids.size, eng.SEPARADORES_MODELOS.length);
         assert.equal(unidades.size, eng.SEPARADORES_MODELOS.length);
-        // os modelos do primeiro exemplo do usuário estão entre os prontos
+        // os modelos mais comuns (#, %, ▒ e ↑↓) estão entre os prontos
         assert.ok(unidades.has("#") && unidades.has("%") && unidades.has("▒") && unidades.has("↑↓"));
     });
     test("_montarSeparador: repete o texto e ajusta a quantidade à faixa válida", () => {
@@ -892,6 +889,94 @@ describe("Modo Automático — separadores configuráveis", () => {
         assert.equal(r.pedidos.quantidade, 3);
         r.pedidos.unidade = "X";
         assert.equal(eng.SEPARADORES_PADRAO.pedidos.unidade, "▒");
+    });
+    test("_contarVisiveis e _ehLinhaSeparadora contam símbolos, não unidades UTF-16 (emoji)", () => {
+        const eh = l => eng._ehLinhaSeparadora(l);
+        // um emoji vale 1 símbolo, qualquer que seja o tamanho em UTF-16
+        assert.equal(eng._contarVisiveis("\u{1F44D}"), 1);
+        assert.equal(eng._contarVisiveis("\u{1F44D}\u{1F3FD}"), 1);                         // com tom de pele
+        assert.equal(eng._contarVisiveis("\u26A0\uFE0F"), 1);                               // com seletor de variação
+        assert.equal(eng._contarVisiveis("\u{1F468}\u200D\u{1F469}\u200D\u{1F467}"), 1);       // família (ZWJ)
+        assert.equal(eng._contarVisiveis("\u{1F468}\u{1F3FD}\u200D\u2695\uFE0F"), 1);      // profissional com tom de pele
+        assert.equal(eng._contarVisiveis("- - -"), 3);
+        assert.equal(eng._contarVisiveis("\u3000\u200B\u00AD\u2800\uFEFF \t"), 0);       // só invisíveis e espaços
+        // letra, número, "|" e ":" (inclusive fora do plano básico) invalidam
+        ["a", "1", "|", ":", "\u{1D7CE}", "\u00B2", "\u0663", "\u{1D400}"].forEach(t => assert.equal(eng._contarVisiveis(t), -1, JSON.stringify(t)));
+        // linhas só de emoji: duas não são separador, três são
+        assert.equal(eh("\u{1F525}\u{1F525}"), false);
+        assert.equal(eh("\u{1F525}\u{1F525}\u{1F525}"), true);
+        assert.equal(eh("\u{1F44D}\u{1F3FD}"), false);
+        assert.equal(eh("\u{1F44D}\u{1F3FD}\u{1F44D}\u{1F3FD}\u{1F44D}\u{1F3FD}"), true);
+        assert.equal(eh("\u{1F468}\u200D\u{1F469}\u200D\u{1F467}"), false);
+        assert.equal(eh("\u26A0\uFE0F\u26A0\uFE0F"), false);
+        assert.equal(eh("\u26A0\uFE0F\u26A0\uFE0F\u26A0\uFE0F"), true);
+        assert.equal(eh("\u3000\u3000\u3000\u3000"), false);
+        assert.equal(eh("\u200B\u200B\u200B"), false);
+        assert.equal(eh("\u{1D7CE}\u{1D7CE}\u{1D7CE}"), false);                            // dígitos matemáticos
+        // metade solta de um emoji não quebra nada
+        assert.doesNotThrow(() => eh("\uD83D"));
+        assert.doesNotThrow(() => eh("\uDC4D\uD83D"));
+    });
+    test("_unidadeSeparadorValida: emoji, invisíveis e metades soltas de emoji", () => {
+        ["\u{1F44D}", "\u{1F44D}\u{1F3FD}", "\u26A0\uFE0F", "\u26A0", "\u2605\u0301", "\u{1F525}\u{1F525}"].forEach(u => assert.equal(eng._unidadeSeparadorValida(u), true, JSON.stringify(u)));
+        ["\u{1D7CE}", "\u{1D400}", "\uFE0F", "\u{1F3FD}", "\u3000", "\u2000", "\u202F", "\u205F", "\u00AD", "\u2800", "\u200D",
+         "\u{1F468}\u200D\u{1F469}", "\uD83D", "\uDC4D", "x\uDC4D", "\u0301"]
+            .forEach(u => assert.equal(eng._unidadeSeparadorValida(u), false, JSON.stringify(u)));
+        // o limite de 10 continua em unidades UTF-16 (é o que o campo de texto conta)
+        assert.equal(eng._unidadeSeparadorValida("\u{1F525}".repeat(5)), true);
+        assert.equal(eng._unidadeSeparadorValida("\u{1F525}".repeat(6)), false);
+        assert.deepEqual(eng._limitesQuantidadeSeparador("\u{1F44D}\u{1F3FD}"), { min: 3, max: 50 });
+        assert.deepEqual(eng._limitesQuantidadeSeparador("\u{1F525}"), { min: 3, max: 100 });
+        assert.deepEqual(eng._limitesQuantidadeSeparador("\u26A0\uFE0F"), { min: 3, max: 100 });
+    });
+    test("_motivoUnidadeInvalida: diz por que o texto não serve de separador", () => {
+        const m = eng._motivoUnidadeInvalida;
+        assert.equal(m("#"), "");
+        assert.equal(m("\u26A0\uFE0F"), "");
+        [["", "vazia"], [null, "vazia"], [undefined, "vazia"], [5, "vazia"], ["   ", "branco"], ["\u0301", "branco"],
+         ["a", "letra"], ["x|", "letra"], ["\u{1D7CE}", "letra"], ["#".repeat(11), "tamanho"],
+         ["-\t-", "invisivel"], ["\u3000", "invisivel"], ["\u00A0", "invisivel"], ["\u200B", "invisivel"], ["\uD83D", "invisivel"], ["\uFE0F", "branco"]
+        ].forEach(([u, esperado]) => assert.equal(m(u), esperado, JSON.stringify(u)));
+        // coerente com _unidadeSeparadorValida
+        ["#", "a", "", "\u{1F525}", "\uFE0F", "- ", "\t"].forEach(u => assert.equal(eng._unidadeSeparadorValida(u), m(u) === "", JSON.stringify(u)));
+    });
+    test("a linha montada é sempre reconhecida como separador (qualquer unidade válida e quantidade)", () => {
+        const unidades = eng.SEPARADORES_MODELOS.map(m => m.unidade).concat([
+            "#", "- ", " -", "+ ", "<>", "\u{1F525}", "\u{1F44D}\u{1F3FD}", "\u26A0\uFE0F", "\u2605\u0301", "\u{1F525}\u{1F44D}", "\u2022 "
+        ]);
+        let n = 0;
+        unidades.forEach(u => {
+            assert.equal(eng._unidadeSeparadorValida(u), true, JSON.stringify(u));
+            const lim = eng._limitesQuantidadeSeparador(u);
+            [0, 1, 2, 3, 7, 18, 36, lim.min, lim.max, lim.max + 5, 5000].forEach(q => {
+                const linha = eng._montarSeparador(u, q);
+                assert.ok(linha.length > 0, JSON.stringify([u, q]));
+                assert.equal(eng._ehLinhaSeparadora(linha), true, JSON.stringify([u, q, linha]));
+                assert.equal(linha, linha.trim(), "sem espaço nas pontas");
+                n++;
+            });
+        });
+        assert.ok(n > 100);
+    });
+    test("linha só de emoji no meio da lista continua sendo conteúdo (não vira separador nem some)", () => {
+        const l = ["6 - VENDEDOR A:", "250,00" + T + "CREDITO" + T + "2770(R$9,79)", "\u{1F525}\u{1F525}", "30,00" + T + "PIX" + T + "1234(R$10,00)", "", ""];
+        const a = eng._comSeparadoresDePedidos(l, 36);
+        assert.ok(a.includes("\u{1F525}\u{1F525}"));
+        assert.equal(a.indexOf("\u{1F525}\u{1F525}"), 2);
+        assert.deepEqual(eng._comSeparadoresDePedidos(a, 36), a);
+        assert.deepEqual(eng._juntarLinhasDaEntrada(l).filter(x => x === "\u{1F525}\u{1F525}"), ["\u{1F525}\u{1F525}"]);
+        // três emoji seguidos já são um separador (como "***") e saem da lista
+        assert.ok(!eng._comSeparadoresDePedidos(l.map(x => x === "\u{1F525}\u{1F525}" ? "\u{1F525}\u{1F525}\u{1F525}" : x), 36).includes("\u{1F525}\u{1F525}\u{1F525}"));
+    });
+    test("_normalizarSeparadores: unidade nova sem quantidade válida completa 36 caracteres", () => {
+        const n = eng._normalizarSeparadores({ pedidos: { unidade: "#" }, vendedor: { unidade: "-=", quantidade: "x" } });
+        assert.equal(n.pedidos.quantidade, 36);
+        assert.equal(n.vendedor.quantidade, 18);
+        assert.equal(eng._montarSeparador(n.pedidos.unidade, n.pedidos.quantidade).length, 36);
+        assert.equal(eng._montarSeparador(n.vendedor.unidade, n.vendedor.quantidade).length, 36);
+        // a unidade do padrão mantém a quantidade do padrão
+        assert.equal(eng._normalizarSeparadores({ vendedor: { unidade: "\u2191\u2193" } }).vendedor.quantidade, 18);
+        assert.equal(eng._normalizarSeparadores({ pedidos: { unidade: "\u2592" } }).pedidos.quantidade, 36);
     });
     test("_linhasSeparadoras: chave geral e liga/desliga de cada posição", () => {
         assert.deepEqual(eng._linhasSeparadoras({ ativo: false }), { pedidos: "", vendedor: "" });
@@ -1037,6 +1122,12 @@ describe("Modo Automático — separadores configuráveis", () => {
     });
 });
 
+// ── 14. Regressão — Combinar não achava valores altos (DP_MAX_CENTS) ─────────
+// Bug relatado: "valores altos nunca são achados" no modo Combinar. Causa:
+// DP_MAX_CENTS era 60000 (R$600) — qualquer alvo acima disso pulava o DP
+// inteiro e caía num força-bruta de no máximo 4 itens, que quase nunca fecha
+// somas grandes. Corrigido: teto do DP subiu pra R$1200 + fallback guloso
+// para valores ainda maiores (soma vários itens até fechar a faixa).
 describe("regressão — Combinar em valores altos (acima do antigo teto de R$600)", () => {
     test("valor de R$800 (acima do teto antigo, dentro do novo teto do DP) encontra combinação exata", () => {
         const pool = [item("A", 50, 20), item("B", 33.5, 20), item("C", 16.5, 20)];

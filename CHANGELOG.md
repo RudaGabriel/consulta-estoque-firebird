@@ -43,9 +43,20 @@ Modo Automático: separadores configuráveis.
 - O padrão de fábrica continua igual ao anterior ("▒" x 36 entre os pedidos e
   "↑↓" x 18 no fim de cada vendedor).
 - Vendedor desligado: fica uma linha em branco entre os vendedores. Item desligado:
-  nada entre os pedidos. Chave geral desligada: a saída não leva separadores.
+  nada entre os pedidos. Chave geral desligada: a saída não leva separadores e fica
+  uma linha em branco entre os vendedores. "Restaurar padrão" também liga a chave.
+- O texto do separador aceita emoji (cada um conta como um símbolo). O motivo da
+  recusa aparece na hora: letras e números, tabulação, espaços especiais e
+  caracteres invisíveis, texto sem símbolo visível ou longo demais.
+- A faixa do campo Quantidade acompanha o texto (mínimo e máximo) e o campo mostra
+  o valor que realmente vale. Escolher "Personalizado" não move mais o foco.
+- Acessibilidade: as chaves (todas as da tela) passam a ser alcançadas pelo teclado,
+  com anel de foco; o foco volta ao botão "Configurar separadores" ao fechar o
+  painel; os cartões são grupos rotulados e a mensagem de cada cartão é uma região
+  viva (a prévia fica fora da leitura de tela). Os títulos (dicas) repetem o rótulo
+  visível.
 - A escolha fica guardada no navegador (chave "est-auto-sep", validada ao ler;
-  dado estragado ou navegador sem armazenamento volta ao padrão) e o resultado da
+  dado corrompido ou navegador sem armazenamento volta ao padrão) e o resultado da
   tela é refeito na hora.
 - Ao colar a saída de volta, qualquer linha só de símbolos (de qualquer modelo) é
   ignorada e recolocada.
@@ -882,18 +893,29 @@ Modo Automático: separadores configuráveis.
   modelos prontos: sombreado, setas, sombreado claro, bloco, linha fina, grossa e
   dupla, hífen, igual, asterisco, cerquilha, porcentagem, pontos e til).
 - Novos _unidadeSeparadorValida (1 a 10 caracteres, só símbolos e espaços: sem
-  letras, números, "|", ":" nem caracteres de controle ou invisíveis),
+  letras, números, "|", ":", tabulação, espaços especiais nem caracteres invisíveis)
+  e _motivoUnidadeInvalida (diz o porquê da recusa),
   _limitesQuantidadeSeparador (a linha tem de 3 a 200 colunas), _montarSeparador,
   _normalizarSeparadores (qualquer entrada vira uma configuração válida) e
   _linhasSeparadoras.
 - _ehLinhaSeparadora passa a reconhecer qualquer linha de 3 ou mais símbolos, sem
-  letras, números, "|" nem ":" (antes: só traços, "▒" e "↑↓").
+  letras, números, "|" nem ":" (antes: só uma lista fixa de traços e símbolos).
 - _comSeparadoresDePedidos(linhas, largura, separadores): separador indefinido =
   padrão, "" = desligado; configuração inválida volta ao padrão. Vendedor desligado
   deixa uma linha em branco entre os vendedores (sem acumular); item desligado não
   põe nada entre os pedidos; "ativo: false" tira todos os separadores.
 - Trocar a configuração e formatar a própria saída de novo converge sem duplicar
   linhas.
+- Novo _contarVisiveis: os símbolos de uma linha ou de um texto são contados por
+  caractere visível, não por unidade UTF-16. Um emoji vale 1 (também com tom de
+  pele, seletor de variação ou ligado por U+200D, como o emoji de família); espaços,
+  invisíveis e marcas combinantes não contam; letra, número, "|" ou ":" (inclusive
+  fora do plano básico, como dígitos matemáticos) invalidam. É a única medida usada
+  para reconhecer, validar e dimensionar separadores, então a linha montada é
+  sempre reconhecida ao ser colada de volta. Uma linha só de 2 emoji deixa de ser
+  descartada como separador (3 ou mais continuam sendo).
+- Texto novo sem quantidade válida usa a quantidade que completa 36 caracteres
+  (antes: a quantidade padrão da posição, 18 no vendedor).
 ```
 
 ### 1.13.0 (2026-12-16)
@@ -1192,10 +1214,12 @@ _Suíte de testes_
 ```text
 Modo Automático: testes dos separadores configuráveis. O padrão é igual ao anterior;
 unidades válidas e inválidas; modelos prontos; quantidade ajustada à faixa;
-configuração estragada volta ao padrão; vendedor desligado (linha em branco, sem
+configuração corrompida volta ao padrão; vendedor desligado (linha em branco, sem
 acumular), item desligado e chave geral desligada; títulos e textos livres
 intactos; convergência entre 8 configurações; teste aleatório de 1.500 casos com
-semente fixa. 204 testes.
+semente fixa; emoji (um símbolo cada, tom de pele, seletor de variação, família),
+invisíveis, metades soltas de emoji e a linha montada sempre reconhecida;
+_motivoUnidadeInvalida. 210 testes.
 ```
 
 ### 2.23.0 (2026-12-16)

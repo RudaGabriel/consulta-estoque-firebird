@@ -10,7 +10,10 @@
  *     ter modelo, texto e quantidade escolhidos (SEPARADORES_PADRAO,
  *     SEPARADORES_MODELOS, _normalizarSeparadores, _montarSeparador,
  *     _linhasSeparadoras). _ehLinhaSeparadora reconhece qualquer linha só de
- *     símbolos, e _comSeparadoresDePedidos recebe a configuração.
+ *     símbolos, e _comSeparadoresDePedidos recebe a configuração. Os símbolos
+ *     são contados por caractere visível (_contarVisiveis: um emoji vale 1, com
+ *     tom de pele ou seletor de variação também), e _motivoUnidadeInvalida diz
+ *     por que um texto não serve de separador.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * ARQUITETURA:
@@ -651,13 +654,15 @@
 
     // ── Formatação da saída do Modo Automático ───────────────────────────────
     // As linhas de pedido são quebradas para caberem em 36 colunas (a largura é
-    // um parâmetro; 0 = sem quebra). Os separadores têm formato fixo e o mesmo
-    // tamanho (LARGURA_SAIDA_PADRAO caracteres, igual à largura da quebra):
+    // um parâmetro; 0 = sem quebra). Os separadores são configuráveis (ver
+    // "Separadores configuráveis" abaixo); por padrão têm o mesmo tamanho
+    // (LARGURA_SAIDA_PADRAO caracteres, igual à largura da quebra):
     //   - linha de "▒" entre dois pedidos do mesmo vendedor;
     //   - linha de "↑↓↑↓..." no fim do bloco de cada vendedor (inclusive no fim da lista).
-    // Na entrada, linhas separadoras (destas ou de outros formatos, como "-----" ou
-    // "=====") são ignoradas, e as linhas quebradas são juntadas de volta, para a
-    // saída poder ser colada de volta sem duplicar separadores nem linhas.
+    // Na entrada, linhas separadoras (de qualquer modelo escolhido ou de outros
+    // formatos, como "-----" ou "=====") são ignoradas, e as linhas quebradas são
+    // juntadas de volta, para a saída poder ser colada de volta sem duplicar
+    // separadores nem linhas.
     var LARGURA_SAIDA_PADRAO = 36;
     var LARGURA_SAIDA_MAXIMA = 200;
     function _repetir(txt, vezes) {
@@ -672,19 +677,51 @@
     var _RE_LETRA_OU_NUMERO = (function() {
         try { return new RegExp("[\\p{L}\\p{N}]", "u"); } catch (e) { return /[A-Za-z0-9\u00c0-\u024f]/; }
     })();
-    // Linha separadora: pelo menos 3 caracteres visíveis, todos símbolos (sem
+    // Marca combinante (acento solto etc.), com plano B para um motor sem suporte
+    // a propriedades Unicode.
+    var _RE_MARCA = (function() {
+        try { return new RegExp("^\\p{M}$", "u"); }
+        catch (e) { return /^[\u0300-\u036f\u1ab0-\u1aff\u1dc0-\u1dff\u20d0-\u20ff\ufe20-\ufe2f]$/; }
+    })();
+    var _RE_ESPACO = /\s/;
+    // Conta os símbolos visíveis de um texto, um por caractere que a pessoa enxerga
+    // (por ponto de código, não por unidade UTF-16: um emoji vale 1, não 2).
+    // Não contam: espaços, caracteres de controle e invisíveis, seletores de
+    // variação (U+FE0F do "⚠️"), tons de pele, marcas combinantes e o que vem
+    // depois de um U+200D (o emoji de família vale 1). Devolve -1 se houver letra,
+    // número, "|" ou ":" (nunca fazem parte de um separador). É a única medida
+    // usada para reconhecer, validar e dimensionar separadores, para a linha que
+    // o sistema monta ser sempre reconhecida ao ser colada de volta.
+    function _contarVisiveis(texto) {
+        var t = String(texto == null ? "" : texto), n = 0, aposJuncao = false;
+        for (var i = 0; i < t.length; i++) {
+            var cp = t.charCodeAt(i), ch = t.charAt(i);
+            if (cp >= 0xD800 && cp <= 0xDBFF && i + 1 < t.length) {
+                var baixa = t.charCodeAt(i + 1);
+                if (baixa >= 0xDC00 && baixa <= 0xDFFF) {
+                    cp = ((cp - 0xD800) << 10) + (baixa - 0xDC00) + 0x10000;
+                    ch = t.substr(i, 2);
+                    i++;
+                }
+            }
+            if (cp === 0x200D) { aposJuncao = true; continue; }
+            if (cp <= 32 || (cp >= 0x7F && cp <= 0xA0) || _RE_ESPACO.test(ch)) { aposJuncao = false; continue; }
+            if (ch === "|" || ch === ":" || _RE_LETRA_OU_NUMERO.test(ch)) return -1;
+            if (cp === 0xAD || cp === 0x2800 || cp === 0xFEFF ||
+                (cp >= 0x200B && cp <= 0x200F) || (cp >= 0x2060 && cp <= 0x206F) ||
+                (cp >= 0xFE00 && cp <= 0xFE0F) || (cp >= 0x1F3FB && cp <= 0x1F3FF) ||
+                (cp >= 0xE0000 && cp <= 0xE007F) || _RE_MARCA.test(ch)) continue;
+            if (aposJuncao) { aposJuncao = false; continue; }
+            n++;
+        }
+        return n;
+    }
+    // Linha separadora: pelo menos 3 símbolos visíveis, todos símbolos (sem
     // letras, números, "|" ou ":"). Reconhece os separadores deste sistema, de
     // qualquer modelo escolhido pela pessoa, e os de outros formatos ("-----",
     // "=====", "###" etc.), para a saída poder ser colada de volta sem duplicar.
     function _ehLinhaSeparadora(linha) {
-        var t = String(linha == null ? "" : linha), visiveis = 0;
-        for (var i = 0; i < t.length; i++) {
-            var ch = t.charAt(i), cc = t.charCodeAt(i);
-            if (cc <= 32 || cc === 160) continue;
-            if (ch === "|" || ch === ":" || _RE_LETRA_OU_NUMERO.test(ch)) return false;
-            visiveis++;
-        }
-        return visiveis >= 3;
+        return _contarVisiveis(linha) >= SEPARADOR_VISIVEIS_MINIMO;
     }
 
     // ── Separadores configuráveis ─────────────────────────────────────────────
@@ -717,21 +754,28 @@
         { id: "pontos",      rotulo: "Pontos",          unidade: "\u2022" },
         { id: "til",         rotulo: "Til",             unidade: "~" }
     ];
-    var _RE_UNIDADE_PROIBIDA = /[\u0000-\u001f\u007f-\u009f\u00a0\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/;
-    function _unidadeSeparadorValida(unidade) {
-        if (typeof unidade !== "string") return false;
-        if (!unidade.length || unidade.length > SEPARADOR_UNIDADE_MAXIMA) return false;
-        if (_RE_UNIDADE_PROIBIDA.test(unidade)) return false;
-        var visiveis = 0;
-        for (var i = 0; i < unidade.length; i++) {
-            var ch = unidade.charAt(i);
-            if (ch === " ") continue;
-            if (ch === "|" || ch === ":" || _RE_LETRA_OU_NUMERO.test(ch)) return false;
-            visiveis++;
-        }
-        return visiveis > 0;
+    // Proibidos na unidade: controle, espaços que não são o espaço comum (NBSP, finos,
+    // ideográfico etc.), hífen invisível, invisíveis e de direção, braille em branco e
+    // a marca de ordem de bytes. U+FE0F (do "\u26a0\ufe0f") e os tons de pele podem fazer
+    // parte de um símbolo; só não bastam sozinhos (_contarVisiveis não os conta).
+    var _RE_UNIDADE_PROIBIDA = /[\u0000-\u001f\u007f-\u00a0\u00ad\u2000-\u200f\u2028-\u202f\u205f-\u206f\u2800\u3000\ufeff]/;
+    // Metade solta de um par substituto (texto cortado no meio de um emoji).
+    var _RE_SUBSTITUTO_SOLTO = /[\ud800-\udbff](?![\udc00-\udfff])|(?:^|[^\ud800-\udbff])[\udc00-\udfff]/;
+    // Por que o texto não vale como unidade de separador ("" = vale): "vazia",
+    // "tamanho" (mais de SEPARADOR_UNIDADE_MAXIMA), "invisivel" (tabulação, espaço
+    // especial, caractere invisível ou metade solta de emoji), "letra" (letra,
+    // número, "|" ou ":") ou "branco" (só espaços e marcas, sem símbolo visível).
+    function _motivoUnidadeInvalida(unidade) {
+        if (typeof unidade !== "string" || !unidade.length) return "vazia";
+        if (unidade.length > SEPARADOR_UNIDADE_MAXIMA) return "tamanho";
+        if (_RE_UNIDADE_PROIBIDA.test(unidade) || _RE_SUBSTITUTO_SOLTO.test(unidade)) return "invisivel";
+        var visiveis = _contarVisiveis(unidade);
+        if (visiveis < 0) return "letra";
+        return visiveis > 0 ? "" : "branco";
     }
-    function _visiveisDaUnidade(unidade) { return unidade.replace(/ /g, "").length; }
+    function _unidadeSeparadorValida(unidade) { return _motivoUnidadeInvalida(unidade) === ""; }
+    // Símbolos visíveis de uma unidade válida (no mínimo 1).
+    function _visiveisDaUnidade(unidade) { return Math.max(1, _contarVisiveis(unidade)); }
     // Menor e maior quantidade de repetições que geram uma linha válida.
     function _limitesQuantidadeSeparador(unidade) {
         return {
@@ -762,10 +806,14 @@
         function posicao(p, pd) {
             var o = p && typeof p === "object" ? p : {};
             var unidade = _unidadeSeparadorValida(o.unidade) ? o.unidade : pd.unidade;
+            // Sem quantidade válida: a do padrão, se a unidade for a do padrão; senão,
+            // a que completa LARGURA_SAIDA_PADRAO caracteres com a unidade escolhida.
+            var qtdPadrao = unidade === pd.unidade ? pd.quantidade
+                : Math.ceil(LARGURA_SAIDA_PADRAO / unidade.length);
             return {
                 ligado: typeof o.ligado === "boolean" ? o.ligado : pd.ligado,
                 unidade: unidade,
-                quantidade: _quantidadeSeparadorValida(unidade, o.quantidade, pd.quantidade)
+                quantidade: _quantidadeSeparadorValida(unidade, o.quantidade, qtdPadrao)
             };
         }
         return {
@@ -1412,6 +1460,8 @@
         _dividirPedidosDaLinha             : _dividirPedidosDaLinha,
         _separarResultadoDaLinha           : _separarResultadoDaLinha,
         _ehLinhaSeparadora                 : _ehLinhaSeparadora,
+        _contarVisiveis                    : _contarVisiveis,
+        _motivoUnidadeInvalida             : _motivoUnidadeInvalida,
         _comSeparadoresDePedidos           : _comSeparadoresDePedidos,
         _larguraVisual                     : _larguraVisual,
         _quebrarLinhaPedido                : _quebrarLinhaPedido,
