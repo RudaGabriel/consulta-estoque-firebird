@@ -688,10 +688,11 @@
     // (por ponto de código, não por unidade UTF-16: um emoji vale 1, não 2).
     // Não contam: espaços, caracteres de controle e invisíveis, seletores de
     // variação (U+FE0F do "⚠️"), tons de pele, marcas combinantes e o que vem
-    // depois de um U+200D (o emoji de família vale 1). Devolve -1 se houver letra,
-    // número, "|" ou ":" (nunca fazem parte de um separador). É a única medida
-    // usada para reconhecer, validar e dimensionar separadores, para a linha que
-    // o sistema monta ser sempre reconhecida ao ser colada de volta.
+    // depois de um U+200D (o emoji de família vale 1). Uma bandeira de país vale 2
+    // (são dois indicadores regionais). Devolve -1 se houver letra, número, "|" ou
+    // ":" (nunca fazem parte de um separador). É a única medida usada para
+    // reconhecer, validar e dimensionar separadores, para a linha que o sistema
+    // monta ser sempre reconhecida ao ser colada de volta.
     function _contarVisiveis(texto) {
         var t = String(texto == null ? "" : texto), n = 0, aposJuncao = false;
         for (var i = 0; i < t.length; i++) {
@@ -707,8 +708,9 @@
             if (cp === 0x200D) { aposJuncao = true; continue; }
             if (cp <= 32 || (cp >= 0x7F && cp <= 0xA0) || _RE_ESPACO.test(ch)) { aposJuncao = false; continue; }
             if (ch === "|" || ch === ":" || _RE_LETRA_OU_NUMERO.test(ch)) return -1;
-            if (cp === 0xAD || cp === 0x2800 || cp === 0xFEFF ||
-                (cp >= 0x200B && cp <= 0x200F) || (cp >= 0x2060 && cp <= 0x206F) ||
+            if (cp === 0xAD || cp === 0x61C || cp === 0x180E || cp === 0x2800 || cp === 0xFEFF ||
+                (cp >= 0x200B && cp <= 0x200F) || (cp >= 0x202A && cp <= 0x202E) ||
+                (cp >= 0x2060 && cp <= 0x206F) || (cp >= 0xFFF9 && cp <= 0xFFFB) ||
                 (cp >= 0xFE00 && cp <= 0xFE0F) || (cp >= 0x1F3FB && cp <= 0x1F3FF) ||
                 (cp >= 0xE0000 && cp <= 0xE007F) || _RE_MARCA.test(ch)) continue;
             if (aposJuncao) { aposJuncao = false; continue; }
@@ -726,10 +728,13 @@
 
     // ── Separadores configuráveis ─────────────────────────────────────────────
     // Cada separador é um "modelo" (unidade) repetido uma quantidade de vezes. A
-    // unidade só pode ter símbolos e espaços (sem letras, números, "|", ":" ou
-    // caracteres de controle), de 1 a 10 caracteres, para a linha nunca ser
+    // unidade só pode ter símbolos e espaços comuns (sem letras, números, "|", ":",
+    // tabulação, espaços especiais, caracteres invisíveis ou metade de emoji), de 1
+    // a 10 caracteres (unidades de texto: um emoji ocupa 2), para a linha nunca ser
     // confundida com um pedido, um código, um título ou uma continuação. A linha
-    // montada tem de 3 caracteres visíveis até LARGURA_SAIDA_MAXIMA colunas.
+    // montada tem no mínimo 3 símbolos visíveis e no máximo LARGURA_SAIDA_MAXIMA
+    // caracteres. Emojis ligados por U+200D (como "família") não são aceitos na
+    // unidade, mas, colados de volta numa linha, valem como um símbolo cada.
     var SEPARADOR_UNIDADE_MAXIMA = 10;
     var SEPARADOR_VISIVEIS_MINIMO = 3;
     var SEPARADORES_PADRAO = {
@@ -755,10 +760,11 @@
         { id: "til",         rotulo: "Til",             unidade: "~" }
     ];
     // Proibidos na unidade: controle, espaços que não são o espaço comum (NBSP, finos,
-    // ideográfico etc.), hífen invisível, invisíveis e de direção, braille em branco e
-    // a marca de ordem de bytes. U+FE0F (do "\u26a0\ufe0f") e os tons de pele podem fazer
+    // ideográfico etc.), hífen invisível, invisíveis e de direção, anotação
+    // intercalada, braille em branco e a marca de ordem de bytes (os mesmos que
+    // _contarVisiveis ignora). U+FE0F (do "\u26a0\ufe0f") e os tons de pele podem fazer
     // parte de um símbolo; só não bastam sozinhos (_contarVisiveis não os conta).
-    var _RE_UNIDADE_PROIBIDA = /[\u0000-\u001f\u007f-\u00a0\u00ad\u2000-\u200f\u2028-\u202f\u205f-\u206f\u2800\u3000\ufeff]/;
+    var _RE_UNIDADE_PROIBIDA = /[\u0000-\u001f\u007f-\u00a0\u00ad\u061c\u1680\u180e\u2000-\u200f\u2028-\u202f\u205f-\u206f\u2800\u3000\ufeff\ufff9-\ufffb]/;
     // Metade solta de um par substituto (texto cortado no meio de um emoji).
     var _RE_SUBSTITUTO_SOLTO = /[\ud800-\udbff](?![\udc00-\udfff])|(?:^|[^\ud800-\udbff])[\udc00-\udfff]/;
     // Por que o texto não vale como unidade de separador ("" = vale): "vazia",

@@ -38,22 +38,26 @@ Modo Automático: separadores configuráveis.
 - Nova chave "Separadores" e botão "Configurar separadores" ao lado do título
   Resultado. O painel tem dois cartões, "Após cada item" (entre os pedidos do mesmo
   vendedor) e "Após cada vendedor"; cada um tem chave própria, modelo pronto (ou
-  "Personalizado" para digitar o texto, de 1 a 10 símbolos), quantidade de
+  "Personalizado" para digitar o texto, de 1 a 10 caracteres), quantidade de
   repetições e prévia. Botão "Restaurar padrão".
 - O padrão de fábrica continua igual ao anterior ("▒" x 36 entre os pedidos e
   "↑↓" x 18 no fim de cada vendedor).
 - Vendedor desligado: fica uma linha em branco entre os vendedores. Item desligado:
   nada entre os pedidos. Chave geral desligada: a saída não leva separadores e fica
   uma linha em branco entre os vendedores. "Restaurar padrão" também liga a chave.
-- O texto do separador aceita emoji (cada um conta como um símbolo). O motivo da
+- O texto do separador aceita emojis (cada um vale um símbolo e ocupa 2 dos 10
+  caracteres; a bandeira de país vale 2 símbolos). O motivo da
   recusa aparece na hora: letras e números, tabulação, espaços especiais e
   caracteres invisíveis, texto sem símbolo visível ou longo demais.
 - A faixa do campo Quantidade acompanha o texto (mínimo e máximo) e o campo mostra
-  o valor que realmente vale. Escolher "Personalizado" não move mais o foco.
-- Acessibilidade: as chaves (todas as da tela) passam a ser alcançadas pelo teclado,
-  com anel de foco; o foco volta ao botão "Configurar separadores" ao fechar o
-  painel; os cartões são grupos rotulados e a mensagem de cada cartão é uma região
-  viva (a prévia fica fora da leitura de tela). Os títulos (dicas) repetem o rótulo
+  o valor que realmente vale. Escolher "Personalizado" não move o foco. A mensagem
+  do cartão mostra os caracteres e, quando diferem, as colunas (um emoji ocupa 2).
+- Acessibilidade: as chaves (todas as da tela) são alcançadas pelo teclado, com anel
+  de foco, e as janelas fechadas (Modo Automático, lista personalizada, leitura por
+  foto e avisos) ficam fora do Tab e do leitor de tela; a janela de confirmação do
+  custo só recebe o foco depois de visível; o foco volta ao botão "Configurar
+  separadores" ao fechar o painel; os cartões são grupos rotulados e a mensagem de
+  cada cartão é uma região viva (a prévia fica fora da leitura de tela). Os títulos (dicas) repetem o rótulo
   visível.
 - A escolha fica guardada no navegador (chave "est-auto-sep", validada ao ler;
   dado corrompido ou navegador sem armazenamento volta ao padrão) e o resultado da
@@ -912,10 +916,13 @@ Modo Automático: separadores configuráveis.
   invisíveis e marcas combinantes não contam; letra, número, "|" ou ":" (inclusive
   fora do plano básico, como dígitos matemáticos) invalidam. É a única medida usada
   para reconhecer, validar e dimensionar separadores, então a linha montada é
-  sempre reconhecida ao ser colada de volta. Uma linha só de 2 emoji deixa de ser
-  descartada como separador (3 ou mais continuam sendo).
-- Texto novo sem quantidade válida usa a quantidade que completa 36 caracteres
-  (antes: a quantidade padrão da posição, 18 no vendedor).
+  sempre reconhecida ao ser colada de volta. Uma linha só de 2 emojis não é
+  separador (3 ou mais são). A bandeira de país vale 2 símbolos.
+- O mesmo conjunto de caracteres invisíveis e de direção (U+061C, U+1680, U+180E,
+  U+202A a U+202E, U+FFF9 a U+FFFB e os demais) é ignorado na contagem e recusado
+  no texto do separador.
+- Texto novo sem quantidade válida usa a menor quantidade que chega a 36 caracteres
+  ou mais (a unidade padrão de cada posição mantém a sua).
 ```
 
 ### 1.13.0 (2026-12-16)
@@ -1217,9 +1224,10 @@ unidades válidas e inválidas; modelos prontos; quantidade ajustada à faixa;
 configuração corrompida volta ao padrão; vendedor desligado (linha em branco, sem
 acumular), item desligado e chave geral desligada; títulos e textos livres
 intactos; convergência entre 8 configurações; teste aleatório de 1.500 casos com
-semente fixa; emoji (um símbolo cada, tom de pele, seletor de variação, família),
-invisíveis, metades soltas de emoji e a linha montada sempre reconhecida;
-_motivoUnidadeInvalida. 210 testes.
+semente fixa; emojis (um símbolo cada, tom de pele, seletor de variação, família,
+bandeira), invisíveis, metades soltas de um emoji e a linha montada sempre
+reconhecida; teste aleatório de 4.000 unidades com semente fixa;
+_motivoUnidadeInvalida. 211 testes.
 ```
 
 ### 2.23.0 (2026-12-16)

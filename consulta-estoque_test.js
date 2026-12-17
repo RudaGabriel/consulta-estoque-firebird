@@ -12,7 +12,7 @@
  *     quantidade dentro da faixa, configuração corrompida voltando ao padrão,
  *     separador de vendedor desligado, de item desligado, chave geral desligada,
  *     convergência entre configurações diferentes e um teste aleatório com
- *     semente fixa), emoji e invisíveis nos separadores e _motivoUnidadeInvalida. 210 testes.
+ *     semente fixa), emojis e invisíveis nos separadores e _motivoUnidadeInvalida. 211 testes.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * EXECUÇÃO:
@@ -900,9 +900,11 @@ describe("Modo Automático — separadores configuráveis", () => {
         assert.equal(eng._contarVisiveis("\u{1F468}\u{1F3FD}\u200D\u2695\uFE0F"), 1);      // profissional com tom de pele
         assert.equal(eng._contarVisiveis("- - -"), 3);
         assert.equal(eng._contarVisiveis("\u3000\u200B\u00AD\u2800\uFEFF \t"), 0);       // só invisíveis e espaços
+        assert.equal(eng._contarVisiveis("\u061C\u180E\u1680\u202A\u202B\u202C\u202D\u202E\uFFF9\uFFFA\uFFFB"), 0); // direção e anotação
+        assert.equal(eng._contarVisiveis("\u{1F1E7}\u{1F1F7}"), 2);                         // bandeira de país = 2 indicadores regionais
         // letra, número, "|" e ":" (inclusive fora do plano básico) invalidam
         ["a", "1", "|", ":", "\u{1D7CE}", "\u00B2", "\u0663", "\u{1D400}"].forEach(t => assert.equal(eng._contarVisiveis(t), -1, JSON.stringify(t)));
-        // linhas só de emoji: duas não são separador, três são
+        // linhas só de emojis: duas não são separador, três são
         assert.equal(eh("\u{1F525}\u{1F525}"), false);
         assert.equal(eh("\u{1F525}\u{1F525}\u{1F525}"), true);
         assert.equal(eh("\u{1F44D}\u{1F3FD}"), false);
@@ -920,7 +922,8 @@ describe("Modo Automático — separadores configuráveis", () => {
     test("_unidadeSeparadorValida: emoji, invisíveis e metades soltas de emoji", () => {
         ["\u{1F44D}", "\u{1F44D}\u{1F3FD}", "\u26A0\uFE0F", "\u26A0", "\u2605\u0301", "\u{1F525}\u{1F525}"].forEach(u => assert.equal(eng._unidadeSeparadorValida(u), true, JSON.stringify(u)));
         ["\u{1D7CE}", "\u{1D400}", "\uFE0F", "\u{1F3FD}", "\u3000", "\u2000", "\u202F", "\u205F", "\u00AD", "\u2800", "\u200D",
-         "\u{1F468}\u200D\u{1F469}", "\uD83D", "\uDC4D", "x\uDC4D", "\u0301"]
+         "\u{1F468}\u200D\u{1F469}", "\uD83D", "\uDC4D", "x\uDC4D", "\u0301",
+         "\u061C", "\u1680", "\u180E", "\u202A", "\u202E", "\uFFF9", "\uFFFB", "#\uD83D", "\uD83D#", "#\uDC4D", "\uDC4D#"]
             .forEach(u => assert.equal(eng._unidadeSeparadorValida(u), false, JSON.stringify(u)));
         // o limite de 10 continua em unidades UTF-16 (é o que o campo de texto conta)
         assert.equal(eng._unidadeSeparadorValida("\u{1F525}".repeat(5)), true);
@@ -935,7 +938,8 @@ describe("Modo Automático — separadores configuráveis", () => {
         assert.equal(m("\u26A0\uFE0F"), "");
         [["", "vazia"], [null, "vazia"], [undefined, "vazia"], [5, "vazia"], ["   ", "branco"], ["\u0301", "branco"],
          ["a", "letra"], ["x|", "letra"], ["\u{1D7CE}", "letra"], ["#".repeat(11), "tamanho"],
-         ["-\t-", "invisivel"], ["\u3000", "invisivel"], ["\u00A0", "invisivel"], ["\u200B", "invisivel"], ["\uD83D", "invisivel"], ["\uFE0F", "branco"]
+         ["-\t-", "invisivel"], ["\u3000", "invisivel"], ["\u00A0", "invisivel"], ["\u200B", "invisivel"], ["\uD83D", "invisivel"], ["\uFE0F", "branco"],
+         ["\u061C", "invisivel"], ["\u1680", "invisivel"], ["#\uD83D", "invisivel"], ["\u202E", "invisivel"]
         ].forEach(([u, esperado]) => assert.equal(m(u), esperado, JSON.stringify(u)));
         // coerente com _unidadeSeparadorValida
         ["#", "a", "", "\u{1F525}", "\uFE0F", "- ", "\t"].forEach(u => assert.equal(eng._unidadeSeparadorValida(u), m(u) === "", JSON.stringify(u)));
@@ -952,11 +956,33 @@ describe("Modo Automático — separadores configuráveis", () => {
                 const linha = eng._montarSeparador(u, q);
                 assert.ok(linha.length > 0, JSON.stringify([u, q]));
                 assert.equal(eng._ehLinhaSeparadora(linha), true, JSON.stringify([u, q, linha]));
-                assert.equal(linha, linha.trim(), "sem espaço nas pontas");
+                assert.ok(!/^ | $/.test(linha), "sem espaço comum nas pontas");
                 n++;
             });
         });
         assert.ok(n > 100);
+    });
+    test("teste aleatório com semente fixa: unidade válida sempre gera linha reconhecida, e o motivo é coerente", () => {
+        const alfabeto = ["#", "-", " ", "\u{1F525}", "\u{1F44D}", "\u{1F3FD}", "\uFE0F", "\u0301", "\u200D", "\u00A0", "\u1680",
+            "\u{1F1E7}", "a", "|", "\uD83D", "\uDC4D", "\u061C", "\u202E", "\u2592", "\u2191"];
+        let semente = 20261217;
+        const prox = n => { semente = (semente * 1103515245 + 12345) % 2147483648; return semente % n; };
+        let validas = 0, invalidas = 0;
+        for (let i = 0; i < 4000; i++) {
+            let u = "";
+            for (let k = 1 + prox(5); k > 0; k--) u += alfabeto[prox(alfabeto.length)];
+            const motivo = eng._motivoUnidadeInvalida(u);
+            assert.equal(eng._unidadeSeparadorValida(u), motivo === "", JSON.stringify(u));
+            if (motivo !== "") { invalidas++; assert.equal(eng._montarSeparador(u, 36), "", JSON.stringify(u)); continue; }
+            validas++;
+            [1, 3, 18, 36, 5000].forEach(q => {
+                const linha = eng._montarSeparador(u, q);
+                assert.ok(linha.length > 0 && linha.length <= eng.LARGURA_SAIDA_MAXIMA, JSON.stringify([u, q]));
+                assert.equal(eng._ehLinhaSeparadora(linha), true, JSON.stringify([u, q, linha]));
+                assert.ok(!/^ | $/.test(linha), JSON.stringify([u, q]));
+            });
+        }
+        assert.ok(validas > 200 && invalidas > 200, "o alfabeto precisa gerar os dois tipos de unidade");
     });
     test("linha só de emoji no meio da lista continua sendo conteúdo (não vira separador nem some)", () => {
         const l = ["6 - VENDEDOR A:", "250,00" + T + "CREDITO" + T + "2770(R$9,79)", "\u{1F525}\u{1F525}", "30,00" + T + "PIX" + T + "1234(R$10,00)", "", ""];
@@ -965,10 +991,10 @@ describe("Modo Automático — separadores configuráveis", () => {
         assert.equal(a.indexOf("\u{1F525}\u{1F525}"), 2);
         assert.deepEqual(eng._comSeparadoresDePedidos(a, 36), a);
         assert.deepEqual(eng._juntarLinhasDaEntrada(l).filter(x => x === "\u{1F525}\u{1F525}"), ["\u{1F525}\u{1F525}"]);
-        // três emoji seguidos já são um separador (como "***") e saem da lista
+        // três emojis seguidos já são um separador (como "***") e saem da lista
         assert.ok(!eng._comSeparadoresDePedidos(l.map(x => x === "\u{1F525}\u{1F525}" ? "\u{1F525}\u{1F525}\u{1F525}" : x), 36).includes("\u{1F525}\u{1F525}\u{1F525}"));
     });
-    test("_normalizarSeparadores: unidade nova sem quantidade válida completa 36 caracteres", () => {
+    test("_normalizarSeparadores: unidade nova sem quantidade válida usa a menor quantidade que chega a 36 caracteres ou mais", () => {
         const n = eng._normalizarSeparadores({ pedidos: { unidade: "#" }, vendedor: { unidade: "-=", quantidade: "x" } });
         assert.equal(n.pedidos.quantidade, 36);
         assert.equal(n.vendedor.quantidade, 18);
