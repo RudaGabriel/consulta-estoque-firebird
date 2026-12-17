@@ -4,12 +4,12 @@
 
 ### Consulta do estoque disponível de um ERP com banco Firebird, com combinações de produtos que somam um valor em R$, Modo Automático e leitura de listas escritas à mão por foto
 
-<img alt="sistema: v5.75.0" src="https://img.shields.io/badge/sistema-v5.75.0-2563EB?style=flat">
+<img alt="sistema: v5.76.0" src="https://img.shields.io/badge/sistema-v5.76.0-2563EB?style=flat">
 <img alt="plataforma: Windows" src="https://img.shields.io/badge/plataforma-Windows%20%28servidor%29%20%C2%B7%20qualquer%20navegador-0078D4?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nd2hpdGUnPjxyZWN0IHg9JzMnIHk9JzMnIHdpZHRoPSc4JyBoZWlnaHQ9JzgnLz48cmVjdCB4PScxMycgeT0nMycgd2lkdGg9JzgnIGhlaWdodD0nOCcvPjxyZWN0IHg9JzMnIHk9JzEzJyB3aWR0aD0nOCcgaGVpZ2h0PSc4Jy8%2BPHJlY3QgeD0nMTMnIHk9JzEzJyB3aWR0aD0nOCcgaGVpZ2h0PSc4Jy8%2BPC9zdmc%2B&logoColor=white">
 <img alt="idioma: pt-BR" src="https://img.shields.io/badge/idioma-pt--BR-16A34A?style=flat">
 <img alt="banco: somente leitura" src="https://img.shields.io/badge/banco-somente%20leitura-DC2626?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTEyIDIyczgtNCA4LTEwVjVsLTgtMy04IDN2N2MwIDYgOCAxMCA4IDEweicvPjxwYXRoIGQ9J205IDEyIDIgMiA0LTQnLz48L3N2Zz4%3D&logoColor=white">
 <img alt="funciona: sem internet" src="https://img.shields.io/badge/funciona-sem%20internet-0891B2?style=flat">
-<img alt="testes: 234 passando" src="https://img.shields.io/badge/testes-234%20passando-22C55E?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTkgMnY2TDQgMTlhMiAyIDAgMCAwIDEuOCAzaDEyLjRhMiAyIDAgMCAwIDEuOC0zTDE1IDhWMicvPjxwYXRoIGQ9J004IDJoOCcvPjxwYXRoIGQ9J003IDE1aDEwJy8%2BPC9zdmc%2B&logoColor=white">
+<img alt="testes: 240 passando" src="https://img.shields.io/badge/testes-240%20passando-22C55E?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTkgMnY2TDQgMTlhMiAyIDAgMCAwIDEuOCAzaDEyLjRhMiAyIDAgMCAwIDEuOC0zTDE1IDhWMicvPjxwYXRoIGQ9J004IDJoOCcvPjxwYXRoIGQ9J003IDE1aDEwJy8%2BPC9zdmc%2B&logoColor=white">
 <img alt="licença: proprietária" src="https://img.shields.io/badge/licen%C3%A7a-propriet%C3%A1ria-6B7280?style=flat">
 
 <img alt="Node.js: 18+" src="https://img.shields.io/badge/Node.js-18%2B-339933?style=flat&logo=nodedotjs&logoColor=white">
@@ -40,7 +40,7 @@ Um sistema web que roda **num PC da loja** e é aberto **pelo navegador**, nesse
 |---|---|
 | 📊 **Estoque disponível** | Só itens com estoque real (> 0), sem inativos e sem os termos **proibidos** que você configurar. Colunas de código, descrição, estoque, código de barras, preço e última venda detectadas sozinhas. |
 | 🧮 **Agrupar e Combinar** | Pares e trios de itens diferentes, ou combinações repetindo o mesmo item, que somam o valor procurado (até + R$ 40), respeitando o estoque mínimo. |
-| ⚡ **Modo Automático** | Processa uma lista inteira de pedidos de uma vez, pelo preço de venda ou pelo **custo de compra + 10%**, descontando o que cada linha já usou. Confere listas já preenchidas e só refaz o que mudou. |
+| ⚡ **Modo Automático** | Processa uma lista inteira de pedidos de uma vez, pelo preço de venda ou pelo **custo de compra + acréscimo** (10% por padrão, configurável), descontando o que cada linha já usou. Confere listas já preenchidas e só refaz o que mudou. |
 | 📝 **Lista personalizada** | Códigos fixos com estoque de parada, guardados no servidor e iguais em todos os PCs, com alertas de código esgotado, inativo ou excluído. |
 | 📷 **Leitura por foto** | Fotografe uma ou várias folhas com códigos escritos à mão e a lista se preenche sozinha, com revisão na foto numerada, zoom e campo para digitar o que o leitor não achou. Grátis, sem internet, nenhuma foto sai do computador. |
 | ✅ **Controle de usados** | Item usado vai para o fim da fila e não é sugerido de novo até a fila ser limpa; o estado é compartilhado entre todos os PCs. |
@@ -103,7 +103,7 @@ Para trocar o ícone que aparece na aba do navegador, coloque um arquivo chamado
 | **Itens exibidos** | Limite de linhas na tabela. A tabela é desenhada aos poucos, conforme a rolagem, para não travar com milhares de itens. |
 | **Atualizar** | Recarrega o estoque do banco na hora. |
 | **Limpar itens usados** | Devolve todos os itens usados para o início da fila. Em telas estreitas, o texto do botão encolhe com reticências em vez de quebrar a barra. |
-| **Configurações (⚙)** | Host, porta, caminho do `.FDB`, usuário e senha do Firebird, porta HTTP, nome da aplicação, estoque mínimo, máximo de itens e palavras proibidas. Quase tudo é aplicado sem reiniciar o servidor. |
+| **Configurações (⚙)** | Host, porta, caminho do `.FDB`, usuário e senha do Firebird, porta HTTP, nome da aplicação, estoque mínimo, acréscimo sobre o custo de compra, máximo de itens e palavras proibidas. Quase tudo é aplicado sem reiniciar o servidor. |
 
 ---
 
@@ -114,18 +114,18 @@ Para trocar o ícone que aparece na aba do navegador, coloque um arquivo chamado
 Processa uma **lista inteira de valores** de uma vez. Cole linhas no formato:
 
 ```
-Pedido 1:
+Vendedor 1:
 139,00  CREDITO
-Pedido 2:
+Vendedor 2:
 177,00  CREDITO | 23,00  PIX
-Pedido 3:
+Vendedor 3:
 197,00  PIX  [NAO ENCONTRADO]
 ```
 
-- Cada pedido começa com o **valor** no início da linha. Linhas que **terminam com `:`** (como `Pedido 1:` ou `6 - VENDEDOR A:`) são títulos e ficam como estão, mesmo que comecem com número. As outras linhas que não começam com número também ficam como estão.
+- Cada pedido começa com o **valor** no início da linha. Linhas que **terminam com `:`** (como `Vendedor 1:` ou `6 - VENDEDOR A:`) são títulos e ficam como estão, mesmo que comecem com número. As outras linhas que não começam com número também ficam como estão.
 - Para **mais de uma forma de pagamento** no mesmo pedido, separe por `|` (ex.: `177,00 CREDITO | 23,00 PIX`). Cada valor recebe os seus códigos, e o resultado mantém o ` | ` entre eles (com a quebra de linha ligada, cada pagamento pode ocupar mais de uma linha; veja o formato abaixo).
 
-**Lista que já tem códigos (resultado anterior):** se você colar de volta uma lista já processada, o sistema **não refaz** as linhas. Ele só **confere no estoque atual**, na ordem da lista, se cada código ainda existe e se a quantidade usada cabe sem deixar o estoque negativo, somando o que as linhas anteriores já usaram. Com a lista personalizada ligada, também respeita o estoque de parada de cada código. A linha que passar sai igual. Só é refeita a linha com código que não existe mais, que está sem estoque suficiente ou cuja soma ficou abaixo do valor. Se a linha tiver mais de um resultado, fica o primeiro que passar. No fim, a mensagem mostra quantos pedidos foram mantidos e quantos foram refeitos, com o motivo.
+**Lista que já tem códigos (resultado anterior):** se você colar de volta uma lista já processada, o sistema **não refaz** as linhas. Ele só **confere no estoque atual**, na ordem da lista, se cada código ainda existe e se a quantidade usada cabe sem deixar o estoque negativo nem abaixo do estoque de parada (com a lista personalizada ligada e o estoque de parada configurado), somando o que as linhas anteriores já usaram. A linha que passar sai igual. Só é refeita a linha com código que não existe mais, que está sem estoque suficiente ou cuja soma ficou abaixo do valor. Se a linha tiver mais de um resultado, fica o primeiro que passar. No fim, a mensagem mostra quantos pedidos foram mantidos e quantos foram refeitos, com o motivo.
 
 Para cada linha nova (ou refeita), o sistema:
 
@@ -147,7 +147,7 @@ Para cada linha nova (ou refeita), o sistema:
    ↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓
    ```
 
-   - De fábrica, a linha de **`▒`** separa os pedidos do **mesmo vendedor**. A linha de **`↑↓`** fecha o bloco de cada vendedor, inclusive o último da lista, e separa um vendedor do próximo (no lugar da linha em branco). Cada título que termina com `:` (`6 - VENDEDOR A:` ou `Pedido 2:`) abre um bloco, e o bloco que tem pedido ganha o seu `↑↓`. As duas linhas têm **36 caracteres**, a mesma largura da quebra de linha.
+   - De fábrica, a linha de **`▒`** separa os pedidos do **mesmo vendedor**. A linha de **`↑↓`** fecha o bloco de cada vendedor, inclusive o último da lista, e separa um vendedor do próximo (no lugar da linha em branco). Cada título que termina com `:` (`6 - VENDEDOR A:` ou `Vendedor 2:`) abre um bloco, e o bloco que tem pedido ganha o seu `↑↓`. As duas linhas têm **36 caracteres**, a mesma largura da quebra de linha.
    - **Separadores configuráveis:** depois que o resultado aparece na tela, ao lado do título **Resultado** ficam a chave **"Separadores"** e o botão **"Configurar separadores"** (a chave, o botão e o painel só aparecem quando há um resultado na tela). O painel tem dois cartões, **"Após cada item"** (entre os pedidos do mesmo vendedor) e **"Após cada vendedor"**. Cada um tem a sua chave de ligar e desligar, o **modelo** (Sombreado, Setas, Sombreado claro, Bloco, Linha fina, Linha grossa, Linha dupla, Hífen, Igual, Asterisco, Cerquilha, Porcentagem, Pontos ou Til), o **texto** que se repete e a **quantidade** de repetições, com uma prévia da linha. Para usar o seu, digite no campo **Texto** (o modelo passa a **"Personalizado"**): de 1 a 10 caracteres (um emoji ocupa 2), só símbolos, sem letras, números, `|` ou `:`, sem tabulação nem espaços especiais. Cada emoji vale um símbolo; uma bandeira de país vale dois, e emojis ligados (como "família") não são aceitos no texto. O texto digitado mostra na hora o motivo, se não for aceito. A linha final tem de 3 símbolos a 200 caracteres; a quantidade é ajustada a essa faixa. **"Restaurar padrão"** volta aos separadores de fábrica (`▒` e `↑↓`, com 36 caracteres cada um) e também liga a chave **"Separadores"**. As chaves podem ser usadas pelo teclado (Tab e Espaço).
    - Com **"Após cada vendedor"** desligado, fica **uma linha em branco** entre um vendedor e o próximo. Com **"Após cada item"** desligado, não sai nada entre os pedidos. Com a chave **"Separadores"** desligada, a saída não leva separador nenhum e fica uma linha em branco entre os vendedores. A escolha fica guardada no navegador, e a lista que já está na tela é refeita na hora.
    - **Quebra de linha:** um pedido com muitos códigos continua nas linhas de baixo, que começam com `+ `, para caber em **36 colunas**. Um código com preço (como `2994(R$34,62)`) nunca é partido. Com mais de uma forma de pagamento (`|`), cada pagamento é quebrado sozinho, e o ` |` fica no fim de cada pagamento, exceto no último. Títulos e textos livres não são quebrados. Um pedido com espaços irregulares, campos vazios ou texto depois dos códigos fica numa linha só, para o conteúdo nunca mudar de lugar.
@@ -159,9 +159,9 @@ Para cada linha nova (ou refeita), o sistema:
 | Opção | O que soma para chegar ao valor pedido |
 |---|---|
 | **Normal** (padrão) | O **preço de venda** de cada produto, como sempre funcionou. |
-| **Custo de compra** | O **custo de compra + 10%** de cada produto. Junta vários produtos (e repete o mesmo, se o estoque permitir) até chegar ao **valor exato ou acima** — nunca abaixo. Até **R$ 3,00 acima** é aceito sozinho; mais que isso, o sistema **pergunta** se quer usar a combinação ou deixar a linha como não encontrada. Cada código sai com o valor usado: `268,00 DEBITO → 10014(R$149,05) 10011(R$99,00) 10002(R$20,02)`. Produtos sem custo de compra no banco ficam de fora. |
+| **Custo de compra** | O **custo de compra + acréscimo** de cada produto (10% por padrão; altere em **Configurações > Acréscimo sobre o custo (%)**). Junta vários produtos (e repete o mesmo, se o estoque permitir) até chegar ao **valor exato ou acima** — nunca abaixo. Até **R$ 3,00 acima** é aceito sozinho; mais que isso, o sistema **pergunta** se quer usar a combinação ou deixar a linha como não encontrada. Cada código sai com o valor usado: `268,00 DEBITO → 10014(R$149,05) 10011(R$99,00) 10002(R$20,02)`. Produtos sem custo de compra no banco ficam de fora. |
 
-**Custo de compra superior ao preço de venda:** no modo custo, se um produto escolhido tem o custo de compra maior que o preço de venda, aparece um aviso com o custo, o valor usado (+10%), o preço atual, a diferença e a margem. Você decide:
+**Custo de compra superior ao preço de venda:** no modo custo, se um produto escolhido tem o custo de compra maior que o preço de venda, aparece um aviso com o custo, o valor usado (com o acréscimo), o preço atual, a diferença e a margem. Você decide:
 
 - **Excluir o produto da composição** — *Somente nesta consulta*, *Até o fim do dia* ou *Até a correção do preço* (recomendado: o produto volta automaticamente quando o preço for corrigido no ERP).
 - **Manter o produto na composição** — *Somente nesta consulta* ou *Até alteração de custo ou preço* (não avisa de novo enquanto custo e preço forem os mesmos; se mudarem, o aviso volta).
@@ -271,6 +271,7 @@ O arquivo é **opcional**: sem ele, o sistema detecta o banco sozinho. Quase tod
   "fbPassword": "sua-senha",
   "portaEstoque": 7888,
   "estoqueMinimo": 5,
+  "margemCusto": 10,
   "maxItens": 2000,
   "proibidos": ["MARCA X", "PRODUTO Y"]
 }
@@ -286,6 +287,7 @@ O arquivo é **opcional**: sem ele, o sistema detecta o banco sozinho. Quase tod
 | `fbUser` / `fbPassword` | `SYSDBA` / padrão de instalação | Credenciais do Firebird. Sem senha configurada, o log mostra um aviso de segurança. |
 | `portaEstoque` | `7888` | Porta HTTP da interface, de 1024 a 65535 (mudar exige reiniciar). |
 | `estoqueMinimo` | `5` | Itens abaixo desse valor só entram para completar a lista. Nas sugestões (Agrupar, Combinar e Modo Automático), um item só é usado se, depois do uso, o estoque continuar maior ou igual a esse valor. |
+| `margemCusto` | `10` | Acréscimo, em %, somado ao custo de compra no Modo Automático com o valor de referência **Custo de compra**. De 0 a 100, com até 2 casas decimais (na tela, a vírgula também vale). Vale para todos os computadores e é aplicado na hora, inclusive nas telas que já estavam abertas. |
 | `maxItens` | `2000` | Itens enviados à interface, de 100 a 20.000. |
 | `proibidos` | `[]` | Termos a excluir das sugestões (a lista de fábrica é vazia). |
 
@@ -382,11 +384,11 @@ Uma única biblioteca no servidor (`node-firebird`); o resto é o próprio Node.
 | Banco | [node-firebird](https://www.npmjs.com/package/node-firebird) | mais recente (instalado pelo `.bat`) | Driver Firebird em JavaScript puro, em transações somente leitura |
 | Tela | HTML5, CSS e JavaScript sem framework | — | Leve, desenhada aos poucos para não travar com milhares de itens |
 | Tempo real | Server-Sent Events | — | Atualiza todas as abas abertas quando os dados mudam |
-| Motor de cálculo | `estoque-engine.js` | 1.14.0 | Agrupar, Combinar e Modo Automático (embutido no servidor) |
+| Motor de cálculo | `estoque-engine.js` | 1.15.0 | Agrupar, Combinar e Modo Automático (embutido no servidor) |
 | Leitura por foto | `ocr-digitos.js` + redes próprias | 1.3.1 | Separação dos números na foto e leitura dos dígitos no navegador, sem internet |
 | Treino das redes | [PyTorch](https://pytorch.org) + [MNIST](https://yann.lecun.com/exdb/mnist/) | — | Scripts de `ferramentas/ocr/` (fora do uso diário) |
 | Inicializador | `consulta-estoque.bat` (Windows) | 5.33.0 | Instala, verifica, inicia, reinicia sozinho e encerra sem perder dados |
-| Testes | `node:test` + `node:assert` | Node 18+ | 234 testes com Firebird simulado |
+| Testes | `node:test` + `node:assert` | Node 18+ | 240 testes com Firebird simulado |
 | Teste da tela | Playwright | — | Fluxos da interface, Modo Automático e leitura por foto |
 
 ---
@@ -399,7 +401,7 @@ node validar-client.js             # sintaxe do JavaScript da interface
 node --test consulta-estoque_test.js
 ```
 
-- **234 testes**, sem banco real: motor de cálculo, servidor (configuração, lista personalizada, SQL gerado, processamento do estoque, carga com um **Firebird simulado** e o registro dos códigos digitados na leitura por foto) e leitor por foto (redes, decisão e conferência com o banco).
+- **240 testes**, sem banco real: motor de cálculo, servidor (configuração, lista personalizada, SQL gerado, processamento do estoque, carga com um **Firebird simulado** e o registro dos códigos digitados na leitura por foto) e leitor por foto (redes, decisão e conferência com o banco).
 - A suíte **não conecta no banco, não abre porta e não grava arquivos**, por isso o `.bat` pode executá-la a cada inicialização.
 
 ---

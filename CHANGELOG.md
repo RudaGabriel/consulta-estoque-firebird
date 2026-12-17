@@ -9,10 +9,10 @@ Versões anteriores às listadas não estão no histórico deste repositório.
 
 ## Arquivos
 
-- [`consulta-estoque.js`](#consulta-estoquejs): Servidor e interface web. Versão atual **5.75.0**.
-- [`estoque-engine.js`](#estoque-enginejs): Motor de cálculo (Agrupar, Combinar, Modo Automático). Versão atual **1.14.0**.
+- [`consulta-estoque.js`](#consulta-estoquejs): Servidor e interface web. Versão atual **5.76.0**.
+- [`estoque-engine.js`](#estoque-enginejs): Motor de cálculo (Agrupar, Combinar, Modo Automático). Versão atual **1.15.0**.
 - [`consulta-estoque.bat`](#consulta-estoquebat): Inicializador para Windows. Versão atual **5.33.0**.
-- [`consulta-estoque_test.js`](#consulta-estoque_testjs): Suíte de testes. Versão atual **2.25.0**.
+- [`consulta-estoque_test.js`](#consulta-estoque_testjs): Suíte de testes. Versão atual **2.26.0**.
 - [`ocr-digitos.js`](#ocr-digitosjs): Leitor de códigos escritos à mão numa foto. Versão atual **1.3.1**.
 - [`ocr-digitos-modelos.js`](#ocr-digitos-modelosjs): Redes neurais treinadas do leitor. Versão atual **1.2.0**.
 - [`ferramentas/ocr/`](#ferramentasocr): Scripts de treino do leitor. Versão atual **1.2.0**.
@@ -30,6 +30,31 @@ Versões anteriores às listadas não estão no histórico deste repositório.
 ## consulta-estoque.js
 
 _Servidor e interface web_
+
+### 5.76.0 (2026-12-17)
+
+```text
+Acréscimo sobre o custo configurável, conferência com estoque de parada e exemplos.
+- O acréscimo sobre o custo de compra (padrão 10%) passa a ser configurável: novo
+  campo "Acréscimo sobre o custo (%)" em Configurações (0 a 100, até 2 casas
+  decimais, vírgula aceita) e chave "margemCusto" no config.json. Vale para todos
+  os computadores e é aplicado na hora, sem reiniciar. O rótulo "(+10%)", a dica da
+  opção "Custo de compra" e as mensagens do modo custo mostram o valor configurado.
+  O servidor recusa valor inválido (erro 400) e usa 10 se o config.json estiver
+  corrompido.
+- Lista que já tem códigos (resultado anterior): a conferência também respeita o
+  estoque de parada da lista personalizada (quando ligada e configurada), mesmo
+  que o código da lista tenha zeros à esquerda diferentes do banco ("02770" x
+  "2770") e para códigos que ficaram fora da busca (por exemplo, sem custo válido).
+  O que a linha mantida usa sai do saldo das linhas refeitas. A mensagem da tela
+  sobre listas já processadas cita o estoque de parada.
+- O exemplo da tela usa "Vendedor 1:", "Vendedor 2:" etc.
+- O acréscimo muda na hora em todas as telas abertas: o servidor avisa as telas e
+  elas buscam os dados de novo, inclusive durante o Modo Automático.
+- O campo "Acréscimo sobre o custo (%)" é de texto (aceita vírgula em qualquer
+  navegador); letras como em "1e1" são recusadas com aviso, em vez de gravar o padrão.
+- O cabeçalho do arquivo lista as chaves principais lidas do config.json.
+```
 
 ### 5.75.0 (2026-12-17)
 
@@ -927,6 +952,17 @@ BUG REAL corrigido: alerta "código não existe
 
 _Motor de cálculo (Agrupar, Combinar, Modo Automático)_
 
+### 1.15.0 (2026-12-17)
+
+```text
+Estoque de parada na conferência de lista já processada.
+- Novo _paradaParaConferencia(lista, buscarItem): o estoque de parada da lista
+  personalizada, indexado pelo código do item como a conferência o enxerga (a lista
+  pode dizer "2080" e o banco "02080"); a primeira ocorrência de cada produto vale;
+  código inexistente e valor inválido são ignorados.
+- Comentário do exemplo de cabeçalho com "Vendedor 1:".
+```
+
 ### 1.14.0 (2026-12-17)
 
 ```text
@@ -1253,6 +1289,19 @@ Passa a rodar as verificacoes de integridade
 ## consulta-estoque_test.js
 
 _Suíte de testes_
+
+### 2.26.0 (2026-12-17)
+
+```text
+Testes do estoque de parada na conferência e do acréscimo sobre o custo.
+- _paradaParaConferencia: chave pelo código do item (zeros à esquerda), primeira
+  ocorrência, valores inválidos, entradas inesperadas e nomes como "constructor".
+- _normalizarMargemCusto: 0 a 100, até 2 casas, vírgula, e os valores inválidos.
+- Cálculo do valor pelo custo (8,90 vira 9,79 com 10%; 0, 100 e 12,5 por cento;
+  valor inválido volta ao padrão), sincronização do acréscimo ao receber os dados
+  e rota de configuração (erro 400 para valor inválido, vírgula aceita).
+- Exemplos com "Vendedor N:". 240 testes.
+```
 
 ### 2.25.0 (2026-12-17)
 
