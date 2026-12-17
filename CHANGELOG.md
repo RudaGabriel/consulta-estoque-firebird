@@ -9,10 +9,10 @@ Versões anteriores às listadas não estão no histórico deste repositório.
 
 ## Arquivos
 
-- [`consulta-estoque.js`](#consulta-estoquejs): Servidor e interface web. Versão atual **5.73.0**.
-- [`estoque-engine.js`](#estoque-enginejs): Motor de cálculo (Agrupar, Combinar, Modo Automático). Versão atual **1.13.0**.
+- [`consulta-estoque.js`](#consulta-estoquejs): Servidor e interface web. Versão atual **5.74.0**.
+- [`estoque-engine.js`](#estoque-enginejs): Motor de cálculo (Agrupar, Combinar, Modo Automático). Versão atual **1.14.0**.
 - [`consulta-estoque.bat`](#consulta-estoquebat): Inicializador para Windows. Versão atual **5.33.0**.
-- [`consulta-estoque_test.js`](#consulta-estoque_testjs): Suíte de testes. Versão atual **2.23.0**.
+- [`consulta-estoque_test.js`](#consulta-estoque_testjs): Suíte de testes. Versão atual **2.24.0**.
 - [`ocr-digitos.js`](#ocr-digitosjs): Leitor de códigos escritos à mão numa foto. Versão atual **1.3.1**.
 - [`ocr-digitos-modelos.js`](#ocr-digitos-modelosjs): Redes neurais treinadas do leitor. Versão atual **1.2.0**.
 - [`ferramentas/ocr/`](#ferramentasocr): Scripts de treino do leitor. Versão atual **1.2.0**.
@@ -30,6 +30,42 @@ Versões anteriores às listadas não estão no histórico deste repositório.
 ## consulta-estoque.js
 
 _Servidor e interface web_
+
+### 5.74.0 (2026-12-17)
+
+```text
+Modo Automático: separadores configuráveis.
+- Nova chave "Separadores" e botão "Configurar separadores" ao lado do título
+  Resultado. O painel tem dois cartões, "Após cada item" (entre os pedidos do mesmo
+  vendedor) e "Após cada vendedor"; cada um tem chave própria, modelo pronto (ou
+  "Personalizado" para digitar o texto, de 1 a 10 caracteres), quantidade de
+  repetições e prévia. Botão "Restaurar padrão".
+- O padrão de fábrica continua igual ao anterior ("▒" x 36 entre os pedidos e
+  "↑↓" x 18 no fim de cada vendedor).
+- Vendedor desligado: fica uma linha em branco entre os vendedores. Item desligado:
+  nada entre os pedidos. Chave geral desligada: a saída não leva separadores e fica
+  uma linha em branco entre os vendedores. "Restaurar padrão" também liga a chave.
+- O texto do separador aceita emojis (cada um vale um símbolo e ocupa 2 dos 10
+  caracteres; a bandeira de país vale 2 símbolos). O motivo da
+  recusa aparece na hora: letras e números, tabulação, espaços especiais e
+  caracteres invisíveis, texto sem símbolo visível ou longo demais.
+- A faixa do campo Quantidade acompanha o texto (mínimo e máximo) e o campo mostra
+  o valor que realmente vale. Escolher "Personalizado" não move o foco. A mensagem
+  do cartão mostra os caracteres e, quando diferem, as colunas (um emoji ocupa 2).
+- Acessibilidade: as chaves (todas as da tela) são alcançadas pelo teclado, com anel
+  de foco, e as janelas fechadas (Modo Automático, lista personalizada, leitura por
+  foto e avisos) ficam fora do Tab e do leitor de tela; a janela de confirmação do
+  custo só recebe o foco depois de visível; o foco volta ao botão "Configurar
+  separadores" ao fechar o painel; os cartões são grupos rotulados e a mensagem de
+  cada cartão é uma região viva (a prévia fica fora da leitura de tela). Os títulos (dicas) repetem o rótulo
+  visível.
+- A escolha fica guardada no navegador (chave "est-auto-sep", validada ao ler;
+  dado corrompido ou navegador sem armazenamento volta ao padrão) e o resultado da
+  tela é refeito na hora.
+- Ao colar a saída de volta, qualquer linha só de símbolos (de qualquer modelo) é
+  ignorada e recolocada.
+Motor 1.14.0 embutido.
+```
 
 ### 5.73.0 (2026-12-16)
 
@@ -853,6 +889,42 @@ BUG REAL corrigido: alerta "código não existe
 
 _Motor de cálculo (Agrupar, Combinar, Modo Automático)_
 
+### 1.14.0 (2026-12-17)
+
+```text
+Modo Automático: separadores configuráveis.
+- Novos SEPARADORES_PADRAO (igual ao formato anterior) e SEPARADORES_MODELOS (14
+  modelos prontos: sombreado, setas, sombreado claro, bloco, linha fina, grossa e
+  dupla, hífen, igual, asterisco, cerquilha, porcentagem, pontos e til).
+- Novos _unidadeSeparadorValida (1 a 10 caracteres, só símbolos e espaços: sem
+  letras, números, "|", ":", tabulação, espaços especiais nem caracteres invisíveis)
+  e _motivoUnidadeInvalida (diz o porquê da recusa),
+  _limitesQuantidadeSeparador (a linha tem de 3 a 200 colunas), _montarSeparador,
+  _normalizarSeparadores (qualquer entrada vira uma configuração válida) e
+  _linhasSeparadoras.
+- _ehLinhaSeparadora passa a reconhecer qualquer linha de 3 ou mais símbolos, sem
+  letras, números, "|" nem ":" (antes: só uma lista fixa de traços e símbolos).
+- _comSeparadoresDePedidos(linhas, largura, separadores): separador indefinido =
+  padrão, "" = desligado; configuração inválida volta ao padrão. Vendedor desligado
+  deixa uma linha em branco entre os vendedores (sem acumular); item desligado não
+  põe nada entre os pedidos; "ativo: false" tira todos os separadores.
+- Trocar a configuração e formatar a própria saída de novo converge sem duplicar
+  linhas.
+- Novo _contarVisiveis: os símbolos de uma linha ou de um texto são contados por
+  caractere visível, não por unidade UTF-16. Um emoji vale 1 (também com tom de
+  pele, seletor de variação ou ligado por U+200D, como o emoji de família); espaços,
+  invisíveis e marcas combinantes não contam; letra, número, "|" ou ":" (inclusive
+  fora do plano básico, como dígitos matemáticos) invalidam. É a única medida usada
+  para reconhecer, validar e dimensionar separadores, então a linha montada é
+  sempre reconhecida ao ser colada de volta. Uma linha só de 2 emojis não é
+  separador (3 ou mais são). A bandeira de país vale 2 símbolos.
+- O mesmo conjunto de caracteres invisíveis e de direção (U+061C, U+1680, U+180E,
+  U+202A a U+202E, U+FFF9 a U+FFFB e os demais) é ignorado na contagem e recusado
+  no texto do separador.
+- Texto novo sem quantidade válida usa a menor quantidade que chega a 36 caracteres
+  ou mais (a unidade padrão de cada posição mantém a sua).
+```
+
 ### 1.13.0 (2026-12-16)
 
 ```text
@@ -1143,6 +1215,20 @@ Passa a rodar as verificacoes de integridade
 ## consulta-estoque_test.js
 
 _Suíte de testes_
+
+### 2.24.0 (2026-12-17)
+
+```text
+Modo Automático: testes dos separadores configuráveis. O padrão é igual ao anterior;
+unidades válidas e inválidas; modelos prontos; quantidade ajustada à faixa;
+configuração corrompida volta ao padrão; vendedor desligado (linha em branco, sem
+acumular), item desligado e chave geral desligada; títulos e textos livres
+intactos; convergência entre 8 configurações; teste aleatório de 1.500 casos com
+semente fixa; emojis (um símbolo cada, tom de pele, seletor de variação, família,
+bandeira), invisíveis, metades soltas de um emoji e a linha montada sempre
+reconhecida; teste aleatório de 4.000 unidades com semente fixa;
+_motivoUnidadeInvalida. 211 testes.
+```
 
 ### 2.23.0 (2026-12-16)
 
