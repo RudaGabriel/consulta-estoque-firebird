@@ -5,18 +5,14 @@
  *
  * @author Ruda Gabriel
  *
- * @version 2.23.0
+ * @version 2.24.0
  * @changelog
- *   2.23.0 - 2026-12-16 - Modo Automático: testes dos novos separadores (linha
- *     de "▒" entre os pedidos e linha de "↑↓" no fim de cada vendedor), da quebra
- *     de linha em 36 colunas com continuação "+ ", de desfazer a quebra ao colar a saída
- *     de volta, de largura 0 (sem quebra), da convergência com a saída antiga e
- *     da estabilidade (formatar de novo não muda nada), do limite exato de 36
- *     colunas, de pedido com mais de 30 códigos, de "A | B | C", de espaços
- *     irregulares, de largura acima de 200 e de um teste aleatório com semente
- *     fixa, e da leitura da entrada (_juntarLinhasDaEntrada). Os testes de linha
- *     em branco antes do cabeçalho foram substituídos pelos do fecho do vendedor.
- *     189 testes.
+ *   2.24.0 - 2026-12-17 - Modo Automático: testes dos separadores configuráveis
+ *     (padrão igual ao anterior, unidades válidas e inválidas, modelos prontos,
+ *     quantidade dentro da faixa, configuração estragada voltando ao padrão,
+ *     separador de vendedor desligado, de item desligado, chave geral desligada,
+ *     convergência entre configurações diferentes e um teste aleatório com
+ *     semente fixa). 204 testes.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * EXECUÇÃO:
@@ -806,6 +802,241 @@ describe("Modo Automático — conferência de linhas já preenchidas", () => {
 // inteiro e caía num força-bruta de no máximo 4 itens, que quase nunca fecha
 // somas grandes. Corrigido: teto do DP subiu pra R$1200 + fallback guloso
 // para valores ainda maiores (soma vários itens até fechar a faixa).
+describe("Modo Automático — separadores configuráveis", () => {
+    const eng = require("./estoque-engine.js");
+    const T = "\t";
+    const P = "▒".repeat(36), V = "↑↓".repeat(18);
+    const ENTRADA = [
+        "6 - VENDEDOR A:",
+        "250,00" + T + "CREDITO" + T + "2770(R$9,79) 2994(R$34,62) 8702(R$205,59)",
+        "30,00" + T + "PIX" + T + "1234(R$10,00)",
+        "",
+        "7 - VENDEDOR B:",
+        "10,00" + T + "PIX" + T + "1234(R$10,00)",
+        "5,00" + T + "PIX" + T + "5678(R$5,50)",
+        "",
+        ""
+    ];
+    const f = (l, c) => eng._comSeparadoresDePedidos(l, 36, eng._linhasSeparadoras(c));
+
+    test("o padrão da configuração gera os mesmos separadores de antes", () => {
+        const ls = eng._linhasSeparadoras(null);
+        assert.equal(ls.pedidos, P);
+        assert.equal(ls.vendedor, V);
+        assert.equal(ls.pedidos, eng.SEPARADOR_PEDIDOS);
+        assert.equal(ls.vendedor, eng.SEPARADOR_VENDEDOR);
+        assert.deepEqual(eng._normalizarSeparadores(null), eng.SEPARADORES_PADRAO);
+        // sem o 3º parâmetro, a saída é igual à do padrão
+        assert.deepEqual(eng._comSeparadoresDePedidos(ENTRADA), eng._comSeparadoresDePedidos(ENTRADA, 36, ls));
+    });
+    test("_unidadeSeparadorValida: só símbolos, de 1 a 10 caracteres", () => {
+        ["▒", "↑↓", "#", "%", "-", "=", "*", "•", "+", "~", "- ", " -", "░", "█", "─", "━", "═", "$", "@", "!", "?", "<>", "(", "⭐"].forEach(u => assert.equal(eng._unidadeSeparadorValida(u), true, JSON.stringify(u)));
+        ["", " ", "   ", "a", "A", "1", "x#", "#1", "ab", "R$", "|", "::", ":", "|-|", "\t", "-\t-", "\n", "\r", "-\u200b", "\u00a0", "###########", "çã", "٣", null, undefined, 5, {}, []]
+            .forEach(u => assert.equal(eng._unidadeSeparadorValida(u), false, JSON.stringify(u)));
+        assert.equal(eng.SEPARADOR_UNIDADE_MAXIMA, 10);
+        assert.equal(eng._unidadeSeparadorValida("#".repeat(10)), true);
+        assert.equal(eng._unidadeSeparadorValida("#".repeat(11)), false);
+    });
+    test("todos os modelos prontos são válidos, únicos e reconhecidos como separador", () => {
+        const ids = new Set(), unidades = new Set();
+        assert.ok(eng.SEPARADORES_MODELOS.length >= 10);
+        eng.SEPARADORES_MODELOS.forEach(m => {
+            assert.equal(eng._unidadeSeparadorValida(m.unidade), true, m.id);
+            assert.ok(m.rotulo && /^[A-ZÁÉÍÓÚÂÊÔÃÕÇ]/.test(m.rotulo), "rótulo: " + m.id);
+            ids.add(m.id); unidades.add(m.unidade);
+            const linha = eng._montarSeparador(m.unidade, Math.ceil(36 / m.unidade.length));
+            assert.equal(eng._ehLinhaSeparadora(linha), true, m.id);
+            assert.equal(eng._larguraVisual(linha), 36, m.id);
+        });
+        assert.equal(ids.size, eng.SEPARADORES_MODELOS.length);
+        assert.equal(unidades.size, eng.SEPARADORES_MODELOS.length);
+        // os modelos do primeiro exemplo do usuário estão entre os prontos
+        assert.ok(unidades.has("#") && unidades.has("%") && unidades.has("▒") && unidades.has("↑↓"));
+    });
+    test("_montarSeparador: repete o texto e ajusta a quantidade à faixa válida", () => {
+        assert.equal(eng._montarSeparador("#", 5), "#####");
+        assert.equal(eng._montarSeparador("#", 1), "###");                          // mínimo de 3 símbolos visíveis
+        assert.equal(eng._montarSeparador("↑↓", 1), "↑↓↑↓");                       // 2 por repetição → 2 repetições
+        assert.equal(eng._montarSeparador("#", 999).length, eng.LARGURA_SAIDA_MAXIMA);
+        assert.equal(eng._montarSeparador("↑↓", 999).length, eng.LARGURA_SAIDA_MAXIMA);
+        assert.equal(eng._montarSeparador("#", 3.9), "###");
+        assert.equal(eng._montarSeparador("#", NaN).length, 36);                    // inválida: usa 36
+        assert.equal(eng._montarSeparador("#", -4).length, 36);
+        assert.equal(eng._montarSeparador("#", "7"), "#######");
+        assert.equal(eng._montarSeparador("- ", 5), "- - - - -");                   // sem espaço na ponta
+        assert.equal(eng._montarSeparador(" -", 4), "- - - -");
+        ["", "a", "x|", "1", null, undefined].forEach(u => assert.equal(eng._montarSeparador(u, 10), "", String(u)));
+        assert.deepEqual(eng._limitesQuantidadeSeparador("#"), { min: 3, max: 200 });
+        assert.deepEqual(eng._limitesQuantidadeSeparador("↑↓"), { min: 2, max: 100 });
+        assert.deepEqual(eng._limitesQuantidadeSeparador("- "), { min: 3, max: 100 });
+    });
+    test("_normalizarSeparadores: o que faltar ou estiver errado volta ao padrão", () => {
+        const pad = eng.SEPARADORES_PADRAO;
+        [undefined, null, "", "x", 7, [], true, {}, { pedidos: 5, vendedor: "x" }].forEach(c => assert.deepEqual(eng._normalizarSeparadores(c), pad, JSON.stringify(c)));
+        const n = eng._normalizarSeparadores({ ativo: false, pedidos: { ligado: false, unidade: "#", quantidade: 20 }, vendedor: { unidade: "abc", quantidade: "x" } });
+        assert.deepEqual(n, {
+            ativo: false,
+            pedidos: { ligado: false, unidade: "#", quantidade: 20 },
+            vendedor: { ligado: true, unidade: "↑↓", quantidade: 18 }
+        });
+        // quantidade fora da faixa é ajustada; "ligado" que não é booleano volta ao padrão
+        const m = eng._normalizarSeparadores({ pedidos: { ligado: "sim", unidade: "#", quantidade: 5000 }, vendedor: { unidade: "↑↓", quantidade: 0 } });
+        assert.equal(m.pedidos.ligado, true);
+        assert.equal(m.pedidos.quantidade, 200);
+        assert.equal(m.vendedor.quantidade, 18);
+        // não altera o objeto recebido nem o padrão
+        const entrada = { pedidos: { unidade: "#", quantidade: 2 } };
+        const copia = JSON.stringify(entrada);
+        const r = eng._normalizarSeparadores(entrada);
+        assert.equal(JSON.stringify(entrada), copia);
+        assert.equal(r.pedidos.quantidade, 3);
+        r.pedidos.unidade = "X";
+        assert.equal(eng.SEPARADORES_PADRAO.pedidos.unidade, "▒");
+    });
+    test("_linhasSeparadoras: chave geral e liga/desliga de cada posição", () => {
+        assert.deepEqual(eng._linhasSeparadoras({ ativo: false }), { pedidos: "", vendedor: "" });
+        assert.deepEqual(eng._linhasSeparadoras({ pedidos: { ligado: false } }), { pedidos: "", vendedor: V });
+        assert.deepEqual(eng._linhasSeparadoras({ vendedor: { ligado: false } }), { pedidos: P, vendedor: "" });
+        assert.deepEqual(eng._linhasSeparadoras({ pedidos: { unidade: "#", quantidade: 4 }, vendedor: { unidade: "%", quantidade: 5 } }), { pedidos: "####", vendedor: "%%%%%" });
+    });
+    test("_ehLinhaSeparadora: qualquer linha de 3 ou mais símbolos, sem letras, números, | ou :", () => {
+        ["###", "%%%%", "$$$", "+ + +", "~~~~", "░░░", "██████", "⭐⭐⭐", "<<<>>>", "@@@", "# # #", "----", "- - -"].forEach(l => assert.equal(eng._ehLinhaSeparadora(l), true, l));
+        ["##", "#", "#1", "A:", "###:", "|||", ":::", "R$ 10", "+ 1234", "##a", "10,00 PIX", "", "   ", null, undefined].forEach(l => assert.equal(eng._ehLinhaSeparadora(l), false, String(l)));
+    });
+    test("exemplo com ### e %%%: formato, colar de volta e estabilidade", () => {
+        const cfg = { pedidos: { unidade: "#", quantidade: 36 }, vendedor: { unidade: "%", quantidade: 36 } };
+        const H = "#".repeat(36), Q = "%".repeat(36);
+        const esperado = [
+            "6 - VENDEDOR A:",
+            "250,00" + T + "CREDITO" + T + "2770(R$9,79)",
+            "+ 2994(R$34,62) 8702(R$205,59)",
+            H,
+            "30,00" + T + "PIX" + T + "1234(R$10,00)",
+            Q,
+            "7 - VENDEDOR B:",
+            "10,00" + T + "PIX" + T + "1234(R$10,00)",
+            H,
+            "5,00" + T + "PIX" + T + "5678(R$5,50)",
+            Q, "", ""
+        ];
+        const a = f(ENTRADA, cfg);
+        assert.deepEqual(a, esperado);
+        assert.deepEqual(f(a, cfg), a);                         // colar de volta
+        assert.deepEqual(f(f(a, cfg), cfg), a);
+    });
+    test("trocar de configuração sobre uma saída já formatada converge para a formatação direta", () => {
+        const cfgs = [
+            null,
+            { pedidos: { unidade: "#", quantidade: 36 }, vendedor: { unidade: "%", quantidade: 36 } },
+            { pedidos: { unidade: "=-", quantidade: 10 }, vendedor: { ligado: false } },
+            { pedidos: { ligado: false }, vendedor: { unidade: "━", quantidade: 30 } },
+            { pedidos: { ligado: false }, vendedor: { ligado: false } },
+            { ativo: false },
+            { pedidos: { unidade: "+ ", quantidade: 6 }, vendedor: { unidade: "~", quantidade: 3 } },
+            { pedidos: { unidade: "•", quantidade: 200 }, vendedor: { unidade: "█", quantidade: 1 } }
+        ];
+        cfgs.forEach((c1, i) => cfgs.forEach((c2, j) => {
+            const direto = f(ENTRADA, c2);
+            assert.deepEqual(f(f(ENTRADA, c1), c2), direto, "de " + i + " para " + j);
+            assert.deepEqual(f(direto, c2), direto, "estável " + j);
+        }));
+    });
+    test("separador do vendedor desligado: uma linha em branco entre os vendedores", () => {
+        const a = f(ENTRADA, { vendedor: { ligado: false } });
+        assert.deepEqual(a, [
+            "6 - VENDEDOR A:",
+            "250,00" + T + "CREDITO" + T + "2770(R$9,79)",
+            "+ 2994(R$34,62) 8702(R$205,59)",
+            P,
+            "30,00" + T + "PIX" + T + "1234(R$10,00)",
+            "",
+            "7 - VENDEDOR B:",
+            "10,00" + T + "PIX" + T + "1234(R$10,00)",
+            P,
+            "5,00" + T + "PIX" + T + "5678(R$5,50)",
+            "", ""
+        ]);
+        assert.deepEqual(f(a, { vendedor: { ligado: false } }), a);
+        // várias linhas em branco entre os vendedores viram uma só
+        const mais = ["A:", "10,00" + T + "PIX", "", "", "", "B:", "5,00" + T + "PIX"];
+        assert.deepEqual(f(mais, { vendedor: { ligado: false } }), ["A:", "10,00" + T + "PIX", "", "B:", "5,00" + T + "PIX"]);
+        // sem linha em branco na entrada, passa a haver uma
+        assert.deepEqual(f(["A:", "10,00" + T + "PIX", "B:", "5,00" + T + "PIX"], { vendedor: { ligado: false } }), ["A:", "10,00" + T + "PIX", "", "B:", "5,00" + T + "PIX"]);
+    });
+    test("separador de pedidos desligado: nada entre os pedidos; o do vendedor continua", () => {
+        const a = f(ENTRADA, { pedidos: { ligado: false } });
+        assert.equal(a.filter(l => l === P).length, 0);
+        assert.equal(a.filter(l => l === V).length, 2);
+        assert.deepEqual(f(a, { pedidos: { ligado: false } }), a);
+    });
+    test("chave geral desligada: sem separadores e com uma linha em branco entre os vendedores", () => {
+        const a = f(ENTRADA, { ativo: false });
+        assert.deepEqual(a, [
+            "6 - VENDEDOR A:",
+            "250,00" + T + "CREDITO" + T + "2770(R$9,79)",
+            "+ 2994(R$34,62) 8702(R$205,59)",
+            "30,00" + T + "PIX" + T + "1234(R$10,00)",
+            "",
+            "7 - VENDEDOR B:",
+            "10,00" + T + "PIX" + T + "1234(R$10,00)",
+            "5,00" + T + "PIX" + T + "5678(R$5,50)",
+            "", ""
+        ]);
+        assert.deepEqual(f(a, { ativo: false }), a);
+        // a saída com separadores, colada de volta com a chave desligada, perde as linhas separadoras
+        assert.deepEqual(f(f(ENTRADA, null), { ativo: false }), a);
+    });
+    test("separadores recebidos de fora que não valem como separador voltam ao padrão", () => {
+        const base = eng._comSeparadoresDePedidos(ENTRADA, 36);
+        [{ pedidos: "123", vendedor: "ab" }, { pedidos: "A:", vendedor: "10,00 PIX" }, { pedidos: "##", vendedor: "|||" }, {}, null, undefined, 5, "x"]
+            .forEach(sp => assert.deepEqual(eng._comSeparadoresDePedidos(ENTRADA, 36, sp), base, JSON.stringify(sp)));
+        // "" desliga; texto válido é usado (sem espaços nas pontas)
+        assert.equal(eng._comSeparadoresDePedidos(ENTRADA, 36, { pedidos: "" }).filter(l => l === P).length, 0);
+        assert.ok(eng._comSeparadoresDePedidos(ENTRADA, 36, { pedidos: "  ====  " }).includes("===="));
+    });
+    test("pedido com texto livre e títulos: a configuração não mexe no que não é pedido", () => {
+        const l = ["Pedido 1:", "10,00" + T + "PIX", "OBS: entregar hoje", "20,00" + T + "PIX", "Pedido 2:", "5,00" + T + "PIX"];
+        const cfg = { pedidos: { unidade: "#", quantidade: 5 }, vendedor: { unidade: "%", quantidade: 5 } };
+        const a = f(l, cfg);
+        assert.deepEqual(a, ["Pedido 1:", "10,00" + T + "PIX", "OBS: entregar hoje", "20,00" + T + "PIX", "%%%%%", "Pedido 2:", "5,00" + T + "PIX", "%%%%%"]);
+        assert.deepEqual(f(a, cfg), a);
+    });
+    test("aleatório: idempotência, convergência e conteúdo preservado com configurações válidas", () => {
+        let semente = 20261216;
+        const rnd = () => { semente = (semente + 0x6D2B79F5) | 0; let t = Math.imul(semente ^ (semente >>> 15), 1 | semente); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+        const pick = a => a[Math.floor(rnd() * a.length)];
+        const simbolos = ["#", "%", "▒", "↑↓", "-", "=", "*", "•", "~", "+ ", "<>", "░", "$", "@@"];
+        const cfgAleatoria = () => ({
+            ativo: rnd() < 0.85,
+            pedidos: { ligado: rnd() < 0.8, unidade: pick(simbolos), quantidade: 1 + Math.floor(rnd() * 60) },
+            vendedor: { ligado: rnd() < 0.8, unidade: pick(simbolos), quantidade: 1 + Math.floor(rnd() * 60) }
+        });
+        const linhaAleatoria = () => {
+            const r = rnd();
+            if (r < 0.15) return pick(["Pedido 1:", "6 - VENDEDOR A:", "CLIENTE B:"]);
+            if (r < 0.30) return "";
+            if (r < 0.38) return pick(["OBS: entregar hoje", "texto livre", "- - -"]);
+            const base = (1 + Math.floor(rnd() * 900)) + ",00" + T + pick(["PIX", "CREDITO"]);
+            if (rnd() < 0.5) return base;
+            const n = 1 + Math.floor(rnd() * 9), cods = [];
+            for (let i = 0; i < n; i++) cods.push((1000 + Math.floor(rnd() * 8000)) + "(R$" + (1 + Math.floor(rnd() * 99)) + ",50)");
+            return base + T + cods.join(" ");
+        };
+        const util = l => l.filter(x => x.trim() && !eng._ehLinhaSeparadora(x));
+        for (let it = 0; it < 1500; it++) {
+            const n = Math.floor(rnd() * 14), x = [];
+            for (let i = 0; i < n; i++) x.push(linhaAleatoria());
+            const c1 = cfgAleatoria(), c2 = cfgAleatoria();
+            const a = f(x, c1);
+            assert.deepEqual(f(a, c1), a, "idempotência " + it);
+            assert.deepEqual(f(a, c2), f(x, c2), "convergência " + it);
+            // as linhas de conteúdo (sem separadores e sem brancos) são as mesmas, na mesma ordem, depois de juntar as quebras
+            const junta = l => util(eng._juntarLinhasQuebradas(l).linhas);
+            assert.deepEqual(junta(a), junta(x), "conteúdo " + it);
+        }
+    });
+});
+
 describe("regressão — Combinar em valores altos (acima do antigo teto de R$600)", () => {
     test("valor de R$800 (acima do teto antigo, dentro do novo teto do DP) encontra combinação exata", () => {
         const pool = [item("A", 50, 20), item("B", 33.5, 20), item("C", 16.5, 20)];

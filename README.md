@@ -4,12 +4,12 @@
 
 ### Consulta do estoque disponível de um ERP com banco Firebird, com combinações de produtos que somam um valor em R$, Modo Automático e leitura de listas escritas à mão por foto
 
-<img alt="sistema: v5.73.0" src="https://img.shields.io/badge/sistema-v5.73.0-2563EB?style=flat">
+<img alt="sistema: v5.74.0" src="https://img.shields.io/badge/sistema-v5.74.0-2563EB?style=flat">
 <img alt="plataforma: Windows" src="https://img.shields.io/badge/plataforma-Windows%20%28servidor%29%20%C2%B7%20qualquer%20navegador-0078D4?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nd2hpdGUnPjxyZWN0IHg9JzMnIHk9JzMnIHdpZHRoPSc4JyBoZWlnaHQ9JzgnLz48cmVjdCB4PScxMycgeT0nMycgd2lkdGg9JzgnIGhlaWdodD0nOCcvPjxyZWN0IHg9JzMnIHk9JzEzJyB3aWR0aD0nOCcgaGVpZ2h0PSc4Jy8%2BPHJlY3QgeD0nMTMnIHk9JzEzJyB3aWR0aD0nOCcgaGVpZ2h0PSc4Jy8%2BPC9zdmc%2B&logoColor=white">
 <img alt="idioma: pt-BR" src="https://img.shields.io/badge/idioma-pt--BR-16A34A?style=flat">
 <img alt="banco: somente leitura" src="https://img.shields.io/badge/banco-somente%20leitura-DC2626?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTEyIDIyczgtNCA4LTEwVjVsLTgtMy04IDN2N2MwIDYgOCAxMCA4IDEweicvPjxwYXRoIGQ9J205IDEyIDIgMiA0LTQnLz48L3N2Zz4%3D&logoColor=white">
 <img alt="funciona: sem internet" src="https://img.shields.io/badge/funciona-sem%20internet-0891B2?style=flat">
-<img alt="testes: 189 passando" src="https://img.shields.io/badge/testes-189%20passando-22C55E?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTkgMnY2TDQgMTlhMiAyIDAgMCAwIDEuOCAzaDEyLjRhMiAyIDAgMCAwIDEuOC0zTDE1IDhWMicvPjxwYXRoIGQ9J004IDJoOCcvPjxwYXRoIGQ9J003IDE1aDEwJy8%2BPC9zdmc%2B&logoColor=white">
+<img alt="testes: 204 passando" src="https://img.shields.io/badge/testes-204%20passando-22C55E?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTkgMnY2TDQgMTlhMiAyIDAgMCAwIDEuOCAzaDEyLjRhMiAyIDAgMCAwIDEuOC0zTDE1IDhWMicvPjxwYXRoIGQ9J004IDJoOCcvPjxwYXRoIGQ9J003IDE1aDEwJy8%2BPC9zdmc%2B&logoColor=white">
 <img alt="licença: proprietária" src="https://img.shields.io/badge/licen%C3%A7a-propriet%C3%A1ria-6B7280?style=flat">
 
 <img alt="Node.js: 18+" src="https://img.shields.io/badge/Node.js-18%2B-339933?style=flat&logo=nodedotjs&logoColor=white">
@@ -147,10 +147,12 @@ Para cada linha nova (ou refeita), o sistema:
    ↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓
    ```
 
-   - A linha de **`▒`** separa os pedidos do **mesmo vendedor**. A linha de **`↑↓`** fecha o bloco de cada vendedor, inclusive o último da lista, e separa um vendedor do próximo (no lugar da linha em branco). Cada título que termina com `:` (`6 - VENDEDOR A:` ou `Pedido 2:`) abre um bloco, e o bloco que tem pedido ganha o seu `↑↓`. As duas linhas têm **36 caracteres**, a mesma largura da quebra de linha.
+   - De fábrica, a linha de **`▒`** separa os pedidos do **mesmo vendedor**. A linha de **`↑↓`** fecha o bloco de cada vendedor, inclusive o último da lista, e separa um vendedor do próximo (no lugar da linha em branco). Cada título que termina com `:` (`6 - VENDEDOR A:` ou `Pedido 2:`) abre um bloco, e o bloco que tem pedido ganha o seu `↑↓`. As duas linhas têm **36 caracteres**, a mesma largura da quebra de linha.
+   - **Separadores configuráveis:** ao lado do título **Resultado** ficam a chave **"Separadores"** e o botão **"Configurar separadores"**. O painel tem dois cartões, **"Após cada item"** (entre os pedidos do mesmo vendedor) e **"Após cada vendedor"**. Cada um tem a sua chave de ligar e desligar, o **modelo** (Sombreado, Setas, Sombreado claro, Bloco, Linha fina, Linha grossa, Linha dupla, Hífen, Igual, Asterisco, Cerquilha, Porcentagem, Pontos ou Til), o **texto** que se repete e a **quantidade** de repetições, com uma prévia da linha. Escolha **"Personalizado"** (ou digite no campo Texto) para usar o seu: de 1 a 10 símbolos, sem letras, números, `|` ou `:`. A linha final tem de 3 a 200 colunas; a quantidade é ajustada a essa faixa. **"Restaurar padrão"** volta aos separadores de fábrica (`▒` e `↑↓`, com 36 caracteres cada um).
+   - Com **"Após cada vendedor"** desligado, fica **uma linha em branco** entre um vendedor e o próximo. Com **"Após cada item"** desligado, não sai nada entre os pedidos. Com a chave **"Separadores"** desligada, a saída não leva separador nenhum. A escolha fica guardada no navegador, e a lista que já está na tela é refeita na hora.
    - **Quebra de linha:** um pedido com muitos códigos continua nas linhas de baixo, que começam com `+ `, para caber em **36 colunas**. Um código com preço (como `2994(R$34,62)`) nunca é partido. Com mais de uma forma de pagamento (`|`), cada pagamento é quebrado sozinho, e o ` |` fica no fim de cada pagamento, exceto no último. Títulos e textos livres não são quebrados. Um pedido com espaços irregulares, campos vazios ou texto depois dos códigos fica numa linha só, para o conteúdo nunca mudar de lugar.
    - A chave **"Quebrar linhas (36 colunas)"**, ao lado do título **Resultado**, vem **ligada** e fica guardada no navegador. Ao desligar, cada pedido sai em uma linha só (os separadores não mudam); a lista que já está na tela é refeita na hora.
-   - Se o resultado for colado de volta na entrada, as linhas quebradas voltam a ser lidas como uma só, e os separadores (`▒`, `↑↓`, `-----`, `=====` e semelhantes) são ignorados e recolocados, sem se repetir. Uma linha que começa com `+ ` e tem só códigos é sempre lida como continuação do pedido anterior, mesmo que você a tenha digitado.
+   - Se o resultado for colado de volta na entrada, as linhas quebradas voltam a ser lidas como uma só, e os separadores (qualquer linha de 3 ou mais símbolos, como `▒▒▒`, `↑↓↑↓↑↓`, `-----`, `=====` ou `%%%`, de qualquer modelo) são ignorados e recolocados, sem se repetir. Uma linha que começa com `+ ` e tem só códigos é sempre lida como continuação do pedido anterior, mesmo que você a tenha digitado. Uma anotação sua formada só por símbolos também seria tratada como separador.
 
 **Valor de referência** (escolha no topo do Modo Automático; fica guardada no navegador):
 
@@ -355,11 +357,11 @@ Uma única biblioteca no servidor (`node-firebird`); o resto é o próprio Node.
 | Banco | [node-firebird](https://www.npmjs.com/package/node-firebird) | mais recente (instalado pelo `.bat`) | Driver Firebird em JavaScript puro, em transações somente leitura |
 | Tela | HTML5, CSS e JavaScript sem framework | — | Leve, desenhada aos poucos para não travar com milhares de itens |
 | Tempo real | Server-Sent Events | — | Atualiza todas as abas abertas quando os dados mudam |
-| Motor de cálculo | `estoque-engine.js` | 1.13.0 | Agrupar, Combinar e Modo Automático (embutido no servidor) |
+| Motor de cálculo | `estoque-engine.js` | 1.14.0 | Agrupar, Combinar e Modo Automático (embutido no servidor) |
 | Leitura por foto | `ocr-digitos.js` + redes próprias | 1.3.1 | Separação dos números na foto e leitura dos dígitos no navegador, sem internet |
 | Treino das redes | [PyTorch](https://pytorch.org) + [MNIST](https://yann.lecun.com/exdb/mnist/) | — | Scripts de `ferramentas/ocr/` (fora do uso diário) |
 | Inicializador | `consulta-estoque.bat` (Windows) | 5.33.0 | Instala, verifica, inicia, reinicia sozinho e encerra sem perder dados |
-| Testes | `node:test` + `node:assert` | Node 18+ | 189 testes com Firebird simulado |
+| Testes | `node:test` + `node:assert` | Node 18+ | 204 testes com Firebird simulado |
 | Teste da tela | Playwright | — | Fluxos da interface, Modo Automático e leitura por foto |
 
 ---
@@ -372,7 +374,7 @@ node validar-client.js             # sintaxe do JavaScript da interface
 node --test consulta-estoque_test.js
 ```
 
-- **189 testes**, sem banco real: motor de cálculo, servidor (configuração, lista personalizada, SQL gerado, processamento do estoque e carga com um **Firebird simulado**) e leitor por foto (redes, decisão e conferência com o banco).
+- **204 testes**, sem banco real: motor de cálculo, servidor (configuração, lista personalizada, SQL gerado, processamento do estoque e carga com um **Firebird simulado**) e leitor por foto (redes, decisão e conferência com o banco).
 - A suíte **não conecta no banco, não abre porta e não grava arquivos**, por isso o `.bat` pode executá-la a cada inicialização.
 
 ---
