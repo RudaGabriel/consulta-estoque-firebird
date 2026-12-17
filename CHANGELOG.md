@@ -9,10 +9,10 @@ Versões anteriores às listadas não estão no histórico deste repositório.
 
 ## Arquivos
 
-- [`consulta-estoque.js`](#consulta-estoquejs): Servidor e interface web. Versão atual **5.74.0**.
+- [`consulta-estoque.js`](#consulta-estoquejs): Servidor e interface web. Versão atual **5.75.0**.
 - [`estoque-engine.js`](#estoque-enginejs): Motor de cálculo (Agrupar, Combinar, Modo Automático). Versão atual **1.14.0**.
 - [`consulta-estoque.bat`](#consulta-estoquebat): Inicializador para Windows. Versão atual **5.33.0**.
-- [`consulta-estoque_test.js`](#consulta-estoque_testjs): Suíte de testes. Versão atual **2.24.0**.
+- [`consulta-estoque_test.js`](#consulta-estoque_testjs): Suíte de testes. Versão atual **2.25.0**.
 - [`ocr-digitos.js`](#ocr-digitosjs): Leitor de códigos escritos à mão numa foto. Versão atual **1.3.1**.
 - [`ocr-digitos-modelos.js`](#ocr-digitos-modelosjs): Redes neurais treinadas do leitor. Versão atual **1.2.0**.
 - [`ferramentas/ocr/`](#ferramentasocr): Scripts de treino do leitor. Versão atual **1.2.0**.
@@ -30,6 +30,44 @@ Versões anteriores às listadas não estão no histórico deste repositório.
 ## consulta-estoque.js
 
 _Servidor e interface web_
+
+### 5.75.0 (2026-12-17)
+
+```text
+Leitura por foto: várias fotos, zoom e código digitado com registro.
+- Várias fotos de uma vez (até 20, até 30 MB cada), escolhendo, colando ou
+  arrastando. São lidas em fila, uma por vez; navegação "Anterior"/"Próxima" e
+  lista de fotos com a situação de cada uma; as edições de cada foto ficam
+  guardadas ao trocar de foto; "+ Fotos" acrescenta mais com a janela aberta.
+  Arquivos recusados (não é imagem, grande demais, repetido, acima do limite)
+  são avisados. "Adicionar à lista" espera todas as leituras e junta os códigos
+  de todas as fotos, sem repetir (limite de 1.000 códigos da lista, avisado).
+- Zoom na revisão: 100%, 150%, 200%, 300% e 400% (botões, Ctrl + roda ou pinça,
+  e arrastar a foto); a foto é redesenhada em resolução maior ao ampliar.
+- "+ Código manual": linha nova (class "ocr-inp ocr-manual", data-origem "manual")
+  para digitar um código que o leitor não achou; "Marcar" registra o lugar na foto.
+- Registro dos códigos corrigidos, não lidos e digitados em "ocr-manual.log"
+  (nova rota POST /api/ocr-log; só dados, nunca a imagem nem o endereço da
+  máquina; código e nome cortados em 20 dígitos e 80 caracteres; troca de
+  arquivo em 1 MB). Só é enviado ao clicar em "Adicionar à lista", em lotes de
+  50 ocorrências (até 1.000), com prazo de 5 s, e nunca atrapalha a adição. A
+  correção de um código que já estava na lista também é registrada.
+- Prazos de rede: 20 s para carregar o leitor e 15 s para o catálogo de códigos.
+- Soltar as fotos também vale no fundo escuro das janelas (antes o navegador
+  abriria a foto e a pessoa sairia do sistema); cancelar interrompe a leitura em
+  andamento; o foco volta ao campo da lista ao fechar; o arrasto da foto só
+  começa no desenho; ao redimensionar a janela com zoom, a foto é redesenhada;
+  a animação da marca para ao escolher um código sem marca; foto com erro
+  desativa os botões de zoom; o botão do painel passou a se chamar "Ler códigos
+  por foto".
+- O aviso final conta as fotos que não puderam ser lidas ("1 foto não foi lida
+  e ficou de fora"). Textos e dicas revisados: maiúscula no início das frases,
+  "Ficou/Ficaram de fora da leitura" no singular e no plural, "1.000", e a dica
+  dos botões começa pelo rótulo (que é cortado com reticências em janela estreita).
+- Corrigido o plural dos avisos ("2 não lidos ficaram de fora").
+- Na janela de revisão estreita, o conteúdo deixou de encolher por cima do
+  rodapé: a janela rola.
+```
 
 ### 5.74.0 (2026-12-17)
 
@@ -1215,6 +1253,23 @@ Passa a rodar as verificacoes de integridade
 ## consulta-estoque_test.js
 
 _Suíte de testes_
+
+### 2.25.0 (2026-12-17)
+
+```text
+Leitura por foto: testes do registro dos códigos digitados. Higienização dos
+eventos (só campos conhecidos, imagem descartada, código só com dígitos, nome da
+foto sem quebra de linha, posição, confiança e limites), gravação com sistema de
+arquivos falso (uma linha JSON por ocorrência, troca de arquivo em 1 MB, fila de
+gravações, falha de gravação, versões do leitor), rota POST /api/ocr-log com
+corpo inválido e verificação do que a tela envia. Também: o código real da tela
+que monta o registro roda num ambiente isolado com dados que nunca podem sair
+(imagem, recorte, canvas), tamanho do pior lote contra o limite de 48 KB (com
+nome de 3 bytes por caractere), chaves como __proto__ (inclusive o protótipo dos
+objetos devolvidos), a ordem das gravações com atrasos diferentes, o registro de
+um código que já estava na lista e a leitura recusada quando o aviso de
+progresso lança erro (cancelar). 234 testes.
+```
 
 ### 2.24.0 (2026-12-17)
 

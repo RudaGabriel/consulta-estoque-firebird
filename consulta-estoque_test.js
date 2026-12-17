@@ -5,14 +5,13 @@
  *
  * @author Ruda Gabriel
  *
- * @version 2.24.0
+ * @version 2.25.0
  * @changelog
- *   2.24.0 - 2026-12-17 - Modo Automático: testes dos separadores configuráveis
- *     (padrão igual ao anterior, unidades válidas e inválidas, modelos prontos,
- *     quantidade dentro da faixa, configuração corrompida voltando ao padrão,
- *     separador de vendedor desligado, de item desligado, chave geral desligada,
- *     convergência entre configurações diferentes e um teste aleatório com
- *     semente fixa), emojis e invisíveis nos separadores e _motivoUnidadeInvalida. 211 testes.
+ *   2.25.0 - 2026-12-17 - Leitura por foto: testes do registro dos códigos
+ *     digitados (ocr-manual.log): higienização dos eventos, gravação com sistema
+ *     de arquivos falso, troca de arquivo, fila de gravações e rota
+ *     POST /api/ocr-log; o código real da tela que monta o registro; tamanho do
+ *     pior lote; cancelar interrompe a leitura. 234 testes.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * EXECUÇÃO:
@@ -1545,6 +1544,312 @@ describe("leitura de códigos por foto (ocr-digitos.js)", () => {
         const r = await OCR.lerImagem({ width: W, height: H, data: d }, {});
         assert.equal(r.codigos.length, 0);
         await assert.rejects(OCR.lerImagem(null, {}));
+    });
+    test("lerImagem: se aoProgredir lançar erro (cancelar), a leitura é recusada e para", async () => {
+        const W = 200, H = 150, d = new Uint8ClampedArray(W * H * 4).fill(235);
+        let chamadas = 0;
+        await assert.rejects(
+            OCR.lerImagem({ width: W, height: H, data: d }, { aoProgredir() { chamadas++; throw new Error("Leitura cancelada."); } }),
+            /Leitura cancelada\./);
+        assert.equal(chamadas, 1, "depois do erro não há mais avisos de progresso");
+    });
+});
+
+describe("registro dos códigos digitados na leitura por foto (ocr-manual.log)", () => {
+    const fsT = require("node:fs");
+    const base = (extra) => Object.assign({ tipo: "manual", codigo: "4417" }, extra || {});
+
+    test("_higienizarEventosOcr: o que não é lista vira lista vazia", () => {
+        [undefined, null, "x", 5, {}, { 0: base() }].forEach(v => {
+            const h = srv._higienizarEventosOcr(v);
+            assert.deepEqual(h.eventos, []);
+            assert.equal(h.descartados, 0);
+        });
+    });
+    test("_higienizarEventosOcr: guarda só os campos conhecidos (imagem e extras são descartados)", () => {
+        const h = srv._higienizarEventosOcr([base({
+            imagem: "data:image/png;base64,AAAA", pixels: [1, 2, 3], extra: { a: 1 },
+            foto: { nome: "folha.jpg", tamanho: 1234, imagem: "data:image/png;base64,BBBB" }
+        })]);
+        assert.equal(h.eventos.length, 1);
+        const json = JSON.stringify(h.eventos);
+        assert.ok(!json.includes("data:image"));
+        assert.ok(!json.includes("pixels") && !json.includes("extra"));
+        assert.deepEqual(Object.keys(h.eventos[0]).sort(),
+            ["alternativas", "codigo", "confianca", "foto", "lido", "noEstoque", "origemPosicao", "posicao", "status", "tipo"]);
+        assert.deepEqual(Object.keys(h.eventos[0].foto).sort(),
+            ["altura", "alturaOriginal", "detectados", "indice", "largura", "larguraOriginal", "nome", "tamanho", "total"]);
+    });
+    test("_higienizarEventosOcr: tipo desconhecido, item inválido e código sem dígitos são descartados e contados", () => {
+        const h = srv._higienizarEventosOcr([
+            base(), base({ tipo: "apagar" }), base({ codigo: "abc" }), base({ codigo: "" }), null, 7, [], "x", base({ codigo: 4418 })
+        ]);
+        assert.deepEqual(h.eventos.map(e => e.codigo), ["4417", "4418"]);
+        assert.equal(h.descartados, 7);
+    });
+    test("_higienizarEventosOcr: códigos só com dígitos (até 20) e alternativas limitadas", () => {
+        const h = srv._higienizarEventosOcr([base({
+            codigo: "12a34-5", lido: "9 9", alternativas: ["1", "2x", "", "3", "4", "5", "6", 7, null]
+        }), base({ codigo: "1234567890123456789012345" })]);
+        assert.equal(h.eventos[0].codigo, "12345");
+        assert.equal(h.eventos[0].lido, "99");
+        assert.deepEqual(h.eventos[0].alternativas, ["1", "2", "3", "4"]);   // 5 primeiras, sem vazios
+        assert.equal(h.eventos[1].codigo.length, 20);
+    });
+    test("_higienizarEventosOcr: nome da foto sem quebras de linha nem controles, até 80 caracteres", () => {
+        const h = srv._higienizarEventosOcr([base({ foto: { nome: "a\nb\r\tc\u0000d" + "x".repeat(200) } })]);
+        const nome = h.eventos[0].foto.nome;
+        assert.ok(nome.length <= 80);
+        assert.ok(!/[\u0000-\u001f]/.test(nome));
+        assert.ok(nome.startsWith("a b c d"));
+    });
+    test("_higienizarEventosOcr: posição, confiança, status e noEstoque conferidos", () => {
+        const a = srv._higienizarEventosOcr([base({ posicao: { x: 10.6, y: 20, w: 30, h: 40 }, origemPosicao: "clique",
+            confianca: 0.123456, status: "duvida", noEstoque: false })]).eventos[0];
+        assert.deepEqual(a.posicao, { x: 11, y: 20, w: 30, h: 40 });
+        assert.equal(a.origemPosicao, "clique");
+        assert.equal(a.confianca, 0.123);
+        assert.equal(a.status, "duvida");
+        assert.equal(a.noEstoque, false);
+        const b = srv._higienizarEventosOcr([base({ posicao: { x: -1, y: 2, w: 3, h: 4 }, origemPosicao: "clique",
+            confianca: 7, status: "qualquer", noEstoque: "sim" })]).eventos[0];
+        assert.equal(b.posicao, null);
+        assert.equal(b.origemPosicao, "sem");                // sem posição válida, a origem não vale
+        assert.equal(b.confianca, null);
+        assert.equal(b.status, "");
+        assert.equal(b.noEstoque, null);
+        const c = srv._higienizarEventosOcr([base({ posicao: { x: 1, y: 2, w: 3 }, confianca: NaN, origemPosicao: "outra" })]).eventos[0];
+        assert.equal(c.posicao, null);
+        assert.equal(c.confianca, null);
+    });
+    test("_higienizarEventosOcr: no máximo 100 ocorrências por envio", () => {
+        const h = srv._higienizarEventosOcr(Array.from({ length: 130 }, (_, i) => base({ codigo: String(1000 + i) })));
+        assert.equal(h.eventos.length, 100);
+        assert.equal(h.descartados, 30);
+    });
+
+    test("_higienizarEventosOcr: chaves como __proto__ e constructor não passam nem contaminam objetos", () => {
+        const lixo = JSON.parse('{"tipo":"manual","codigo":"4417","__proto__":{"admin":true},"constructor":{"x":1},"foto":{"__proto__":{"y":1},"nome":"a"}}');
+        const h = srv._higienizarEventosOcr([lixo]);
+        assert.equal(h.eventos.length, 1);
+        assert.equal(Object.prototype.hasOwnProperty.call(h.eventos[0], "constructor"), false);
+        assert.equal(({}).admin, undefined);
+        assert.equal(({}).y, undefined);
+        assert.ok(!JSON.stringify(h.eventos[0]).includes("admin"));
+        // o protótipo dos próprios objetos devolvidos também não foi trocado
+        assert.equal(Object.getPrototypeOf(h.eventos[0]), Object.prototype);
+        assert.equal(Object.getPrototypeOf(h.eventos[0].foto), Object.prototype);
+        assert.equal(h.eventos[0].admin, undefined);
+        assert.equal(h.eventos[0].foto.y, undefined);
+    });
+
+    // fsp falso: guarda as chamadas e simula um arquivo com um tamanho
+    const fspFalso = (tamanho, opc) => {
+        opc = opc || {};
+        const chamadas = [];
+        return {
+            chamadas,
+            async stat(c) { chamadas.push(["stat", c]); if (tamanho == null) throw new Error("ENOENT"); return { size: tamanho }; },
+            async unlink(c) { chamadas.push(["unlink", c]); if (opc.semAnterior) throw new Error("ENOENT"); },
+            async rename(a, b) { chamadas.push(["rename", a, b]); },
+            simultaneas: 0, maximoSimultaneas: 0,
+            async appendFile(c, txt) {
+                this.simultaneas++;
+                this.maximoSimultaneas = Math.max(this.maximoSimultaneas, this.simultaneas);
+                try {
+                    const atraso = opc.atrasoPor ? opc.atrasoPor(txt) : (opc.atraso || 0);
+                    if (atraso) await new Promise(r => setTimeout(r, atraso));
+                    if (opc.falhaAppend) throw new Error("disco cheio");
+                    chamadas.push(["append", c, txt]);
+                } finally { this.simultaneas--; }
+            },
+            async readFile(c) { chamadas.push(["read", c]); return "/**\n * @version 9.8.7\n */"; }
+        };
+    };
+    const deps = (fsp, extra) => Object.assign({ fsp, agora: () => new Date("2026-12-17T10:00:00Z"), caminho: "/x/ocr-manual.log", anterior: "/x/ocr-manual.anterior.log", limite: 1000 }, extra || {});
+    const ev = (cod) => srv._higienizarEventosOcr([base({ codigo: cod })]).eventos[0];
+
+    test("_registrarEventosOcr: uma linha JSON por ocorrência, com data e versões do leitor (sem endereço da máquina)", async () => {
+        const fsp = fspFalso(10);
+        const n = await srv._registrarEventosOcr([ev("111"), ev("222")], deps(fsp));
+        assert.equal(n, 2);
+        const ap = fsp.chamadas.filter(c => c[0] === "append");
+        assert.equal(ap.length, 1);
+        const linhas = ap[0][2].split("\n");
+        assert.equal(linhas.pop(), "");                      // termina com quebra de linha
+        assert.equal(linhas.length, 2);
+        const o = JSON.parse(linhas[0]);
+        assert.equal(o.quando, "2026-12-17T10:00:00.000Z");
+        assert.ok(!("origem" in o));                          // nenhum dado da máquina que enviou
+        assert.deepEqual(Object.keys(o).slice(0, 3), ["quando", "leitor", "modelos"]);
+        assert.equal(o.leitor, "9.8.7");
+        assert.equal(o.modelos, "9.8.7");
+        assert.equal(o.codigo, "111");
+        assert.equal(JSON.parse(linhas[1]).codigo, "222");
+    });
+    test("_registrarEventosOcr: passou do limite, o arquivo antigo vai para .anterior antes de gravar", async () => {
+        const fsp = fspFalso(5000);
+        await srv._registrarEventosOcr([ev("111")], deps(fsp));
+        const ordem = fsp.chamadas.map(c => c[0]).filter(n => n !== "read");
+        assert.deepEqual(ordem, ["stat", "unlink", "rename", "append"]);
+        assert.deepEqual(fsp.chamadas.find(c => c[0] === "rename"), ["rename", "/x/ocr-manual.log", "/x/ocr-manual.anterior.log"]);
+    });
+    test("_registrarEventosOcr: sem arquivo anterior ou sem o arquivo atual, grava normalmente", async () => {
+        const a = fspFalso(5000, { semAnterior: true });
+        await srv._registrarEventosOcr([ev("111")], deps(a));
+        assert.ok(a.chamadas.some(c => c[0] === "append"));
+        const b = fspFalso(null);
+        await srv._registrarEventosOcr([ev("111")], deps(b));
+        assert.ok(!b.chamadas.some(c => c[0] === "rename"));
+        assert.ok(b.chamadas.some(c => c[0] === "append"));
+    });
+    test("_registrarEventosOcr: dentro do limite não gira o arquivo", async () => {
+        const fsp = fspFalso(1000);
+        await srv._registrarEventosOcr([ev("111")], deps(fsp));
+        assert.ok(!fsp.chamadas.some(c => c[0] === "rename" || c[0] === "unlink"));
+    });
+    test("_registrarEventosOcr: gravações seguidas saem na ordem, sem se misturar", async () => {
+        // A primeira gravação é a mais lenta: sem a fila, a última terminaria antes.
+        const atraso = { "111": 60, "222": 30, "333": 5 };
+        const fsp = fspFalso(10, { atrasoPor: txt => atraso[JSON.parse(txt.trim()).codigo] });
+        const ps = ["111", "222", "333"].map(c => srv._registrarEventosOcr([ev(c)], deps(fsp)));
+        await Promise.all(ps);
+        const cods = fsp.chamadas.filter(c => c[0] === "append").map(c => JSON.parse(c[2].trim()).codigo);
+        assert.deepEqual(cods, ["111", "222", "333"]);
+        assert.equal(fsp.maximoSimultaneas, 1);               // nunca duas gravações ao mesmo tempo
+    });
+    test("_registrarEventosOcr: falha ao gravar rejeita, mas a fila continua funcionando", async () => {
+        const ruim = fspFalso(10, { falhaAppend: true });
+        await assert.rejects(srv._registrarEventosOcr([ev("111")], deps(ruim)), /disco cheio/);
+        const bom = fspFalso(10);
+        await srv._registrarEventosOcr([ev("222")], deps(bom));
+        assert.ok(bom.chamadas.some(c => c[0] === "append"));
+    });
+    test("_versoesLeitorOcr: sem os arquivos, as versões ficam como \"?\" (nunca quebra)", async () => {
+        const fsp = { readFile: async () => { throw new Error("ENOENT"); } };
+        assert.deepEqual(await srv._versoesLeitorOcr(fsp), { leitor: "?", modelos: "?" });
+    });
+
+    // requisição falsa: um fluxo de leitura com o corpo
+    const { Readable } = require("node:stream");
+    const chamarRota = async (corpo) => {
+        const req = Readable.from([Buffer.from(corpo)]);
+        const r = {};
+        await srv.handlePostOcrLog(req, {}, o => { r.json = o; }, (m, s) => { r.erro = [m, s]; });
+        return r;
+    };
+    test("POST /api/ocr-log: corpo inválido ou sem lista é recusado com 400", async () => {
+        assert.equal((await chamarRota("não é json")).erro[1], 400);
+        assert.equal((await chamarRota("{}")).erro[1], 400);
+        assert.equal((await chamarRota(JSON.stringify({ eventos: "x" }))).erro[1], 400);
+        assert.equal((await chamarRota("x".repeat(1024 * 49))).erro[1], 400);   // passa de 48 KB
+    });
+    test("POST /api/ocr-log: lista só com lixo não grava nada e informa quantos foram descartados", async () => {
+        const r = await chamarRota(JSON.stringify({ eventos: [{ tipo: "apagar", codigo: "1" }, null, { tipo: "manual", codigo: "xx" }] }));
+        assert.deepEqual(r.json, { ok: true, gravados: 0, descartados: 3 });
+    });
+    test("rota registrada, arquivos de dados ignorados pelo git e leitura só por POST", () => {
+        const src = fsT.readFileSync(require("path").join(__dirname, "consulta-estoque.js"), "utf8");
+        assert.match(src, /"POST \/api\/ocr-log":\s+handlePostOcrLog/);
+        assert.ok(!/"GET \/api\/ocr-log"/.test(src));
+        // Numa cópia da pasta sem o .gitignore (instalação manual), só esta conferência é pulada.
+        const caminhoGi = require("path").join(__dirname, ".gitignore");
+        if (fsT.existsSync(caminhoGi)) assert.match(fsT.readFileSync(caminhoGi, "utf8"), /^\*\.log$/m);
+    });
+    // Roda o código REAL da tela que monta o registro, com um item cheio de dados
+    // que nunca podem sair (imagem, canvas) e de textos longos demais.
+    const montarEventoDaTela = () => {
+        const vm = require("node:vm");
+        const src = fsT.readFileSync(require("path").join(__dirname, "consulta-estoque.js"), "utf8");
+        const trecho = (ini, fim) => {
+            const a = src.indexOf(ini), b = src.indexOf(fim, a);
+            assert.ok(a > 0 && b > a, ini);
+            return src.slice(a, b);
+        };
+        const codigo = trecho("function _ocrSemZeros(", "function _ocrNomeFoto(") + trecho("function _ocrMontarEvento(", "function _ocrPostarLog(");
+        // O código vive dentro de um template literal: sem barra invertida, o texto bruto é igual ao que o navegador recebe.
+        assert.ok(!codigo.includes("\\"), "o trecho da tela não pode ter barra invertida");
+        const ctx = { _ocr: { bancoSet: { "4417": true }, fotos: [{}, {}] } };
+        vm.createContext(ctx);
+        vm.runInContext(codigo, ctx);
+        // O objeto nasce em outro contexto do vm; passar por JSON o traz para este (e confere que é serializável).
+        ctx.montar = (it, cod) => { const r = ctx._ocrMontarEvento(it, cod); return r === null ? null : JSON.parse(JSON.stringify(r)); };
+        return ctx;
+    };
+    test("tela: o registro monta só os campos permitidos, sem imagem, e corta textos longos", () => {
+        const ctx = montarEventoDaTela();
+        const longo = "9".repeat(60);
+        const it = {
+            fi: 1,
+            f: { nome: "á".repeat(200), tamanho: 123456, largAnalise: 2400, altAnalise: 1800, largura: 4000, altura: 3000,
+                 detectados: 12, imagem: "DADOS-DA-IMAGEM", dataUrl: "data:image/png;base64,AAAA", arquivo: { x: 1 } },
+            c: { manual: false, status: "ilegivel", _lido: longo, alternativas: [longo, "1x2", "", "55", "66", "77", "88"],
+                 caixa: { x: 10.4, y: 20.6, w: 30, h: 40 }, confianca: 0.42,
+                 imagem: "DADOS-DA-IMAGEM", recorte: "DADOS-DO-RECORTE", canvas: { toDataURL() { return "DADOS"; } } }
+        };
+        const e = ctx.montar(it, longo);
+        const json = JSON.stringify(e);
+        assert.ok(!/DADOS|data:image|base64/.test(json));
+        assert.equal(e.tipo, "ilegivel_digitado");
+        assert.equal(e.codigo.length, 20);
+        assert.equal(e.lido.length, 20);
+        assert.equal(e.foto.nome.length, 80);
+        assert.deepEqual(e.alternativas.map(a => a.length), [20, 2, 2, 2]);        // só as 5 primeiras, só dígitos, até 20 (a vazia some)
+        assert.deepEqual(e.posicao, { x: 10, y: 21, w: 30, h: 40 });
+        assert.equal(e.origemPosicao, "leitor");
+        assert.deepEqual(Object.keys(e.foto).sort(),
+            ["altura", "alturaOriginal", "detectados", "indice", "largura", "larguraOriginal", "nome", "tamanho", "total"]);
+        // o servidor aceita exatamente o que a tela monta
+        const h = srv._higienizarEventosOcr([e]);
+        assert.equal(h.eventos.length, 1);
+        assert.equal(h.eventos[0].foto.nome.length, 80);
+    });
+    test("tela: lido certo e confirmado não gera registro; correção e código digitado geram", () => {
+        const ctx = montarEventoDaTela();
+        const f = { nome: "a.jpg", tamanho: 1, largAnalise: 10, altAnalise: 10, largura: 10, altura: 10, detectados: 1 };
+        const base = { fi: 0, f };
+        assert.equal(ctx.montar(Object.assign({ c: { manual: false, status: "ok", _lido: "4417", alternativas: [], caixa: null } }, base), "4417"), null);
+        assert.equal(ctx.montar(Object.assign({ c: { manual: false, status: "duvida", _lido: "4417", alternativas: [], caixa: null } }, base), "4471").tipo, "correcao");
+        const m = ctx.montar(Object.assign({ c: { manual: true, status: "manual", _lido: "", alternativas: [], caixa: { x: 1, y: 2, w: 3, h: 4 } } }, base), "99");
+        assert.equal(m.tipo, "manual");
+        assert.equal(m.origemPosicao, "clique");
+    });
+    test("tela: um lote de registros, no pior caso, cabe no limite de 48 KB do servidor", () => {
+        const src = fsT.readFileSync(require("path").join(__dirname, "consulta-estoque.js"), "utf8");
+        const lote = Number(/var OCR_LOTE_LOG = (\d+);/.exec(src)[1]);
+        assert.ok(lote >= 1 && lote <= 100);                   // o servidor aceita até 100 por envio
+        const ctx = montarEventoDaTela();
+        const longo = "9".repeat(60);
+        const e = ctx.montar({
+            fi: 18,
+            f: { nome: "\u4e2d".repeat(100), tamanho: 2147483647, largAnalise: 99999, altAnalise: 99999, largura: 99999, altura: 99999, detectados: 99999 },
+            c: { manual: false, status: "ilegivel", _lido: longo, alternativas: [longo, longo, longo, longo, longo],
+                 caixa: { x: 99999, y: 99999, w: 99999, h: 99999 }, confianca: 0.123456789 }
+        }, longo);
+        // sem isto o teste media um lote de nulos e passava sempre
+        assert.ok(e && e.tipo === "ilegivel_digitado", "o item do pior caso precisa gerar um registro");
+        assert.equal(e.foto.nome.length, 80);
+        const bytes = Buffer.byteLength(JSON.stringify({ eventos: Array.from({ length: lote }, () => e) }), "utf8");
+        assert.ok(bytes < 1024 * 48 * 0.8, "lote de " + lote + " registros ocupa " + bytes + " bytes");
+    });
+    test("tela: várias fotos, zoom e código manual estão ligados no cliente", () => {
+        const src = fsT.readFileSync(require("path").join(__dirname, "consulta-estoque.js"), "utf8");
+        assert.match(src, /id="ocrArquivo" accept="image\/\*" multiple/);
+        ["ocrNav", "ocrFotoSel", "ocrManualBtn", "ocrMaisBtn", "ocrZoomMenos", "ocrZoomMais", "ocrZoomAjustar", "ocrZoomTxt"]
+            .forEach(id => assert.ok(src.includes('id="' + id + '"'), id));
+        assert.match(src, /OCR_ZOOMS = \[1, 1\.5, 2, 3, 4\]/);
+        assert.match(src, /OCR_MAX_FOTOS = 20/);
+        assert.match(src, /className = c\.manual \? 'ocr-inp ocr-manual' : 'ocr-inp'/);
+        assert.match(src, /apiFetch\('\/api\/ocr-log'/);
+        // o registro só sai ao adicionar à lista, nunca com a imagem
+        const i = src.indexOf("function _ocrEnviarLog("), f = src.indexOf("function _ocrAdicionarExecutar()");
+        assert.ok(i > 0 && f > i);
+        const corpoExec = src.slice(f, src.indexOf("function _ocrLigarEntradaDeFotos("));
+        assert.match(corpoExec, /_ocrEnviarLog\(eventos\)/);
+        // a correção de um código que já estava na lista também é registrada: o evento nasce antes da checagem de repetido
+        const iEv = corpoExec.indexOf("_ocrMontarEvento(it, cod)"), iRep = corpoExec.indexOf("if (existentes[k]) { repetidos++");
+        assert.ok(iEv > 0 && iRep > iEv, "o registro é montado antes de descartar o repetido");
+        assert.ok(!/toDataURL|toBlob|FormData/.test(src.slice(src.indexOf("function _ocrMontarEvento("), f)));
     });
 });
 
