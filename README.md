@@ -4,12 +4,12 @@
 
 ### Consulta do estoque disponível de um ERP com banco Firebird, com combinações de produtos que somam um valor em R$, Modo Automático e leitura de listas escritas à mão por foto
 
-<img alt="sistema: v5.70.0" src="https://img.shields.io/badge/sistema-v5.70.0-2563EB?style=flat">
+<img alt="sistema: v5.73.0" src="https://img.shields.io/badge/sistema-v5.73.0-2563EB?style=flat">
 <img alt="plataforma: Windows" src="https://img.shields.io/badge/plataforma-Windows%20%28servidor%29%20%C2%B7%20qualquer%20navegador-0078D4?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nd2hpdGUnPjxyZWN0IHg9JzMnIHk9JzMnIHdpZHRoPSc4JyBoZWlnaHQ9JzgnLz48cmVjdCB4PScxMycgeT0nMycgd2lkdGg9JzgnIGhlaWdodD0nOCcvPjxyZWN0IHg9JzMnIHk9JzEzJyB3aWR0aD0nOCcgaGVpZ2h0PSc4Jy8%2BPHJlY3QgeD0nMTMnIHk9JzEzJyB3aWR0aD0nOCcgaGVpZ2h0PSc4Jy8%2BPC9zdmc%2B&logoColor=white">
 <img alt="idioma: pt-BR" src="https://img.shields.io/badge/idioma-pt--BR-16A34A?style=flat">
 <img alt="banco: somente leitura" src="https://img.shields.io/badge/banco-somente%20leitura-DC2626?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTEyIDIyczgtNCA4LTEwVjVsLTgtMy04IDN2N2MwIDYgOCAxMCA4IDEweicvPjxwYXRoIGQ9J205IDEyIDIgMiA0LTQnLz48L3N2Zz4%3D&logoColor=white">
 <img alt="funciona: sem internet" src="https://img.shields.io/badge/funciona-sem%20internet-0891B2?style=flat">
-<img alt="testes: 174 passando" src="https://img.shields.io/badge/testes-174%20passando-22C55E?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTkgMnY2TDQgMTlhMiAyIDAgMCAwIDEuOCAzaDEyLjRhMiAyIDAgMCAwIDEuOC0zTDE1IDhWMicvPjxwYXRoIGQ9J004IDJoOCcvPjxwYXRoIGQ9J003IDE1aDEwJy8%2BPC9zdmc%2B&logoColor=white">
+<img alt="testes: 189 passando" src="https://img.shields.io/badge/testes-189%20passando-22C55E?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTkgMnY2TDQgMTlhMiAyIDAgMCAwIDEuOCAzaDEyLjRhMiAyIDAgMCAwIDEuOC0zTDE1IDhWMicvPjxwYXRoIGQ9J004IDJoOCcvPjxwYXRoIGQ9J003IDE1aDEwJy8%2BPC9zdmc%2B&logoColor=white">
 <img alt="licença: proprietária" src="https://img.shields.io/badge/licen%C3%A7a-propriet%C3%A1ria-6B7280?style=flat">
 
 <img alt="Node.js: 18+" src="https://img.shields.io/badge/Node.js-18%2B-339933?style=flat&logo=nodedotjs&logoColor=white">
@@ -122,8 +122,8 @@ Pedido 3:
 197,00  PIX  [NAO ENCONTRADO]
 ```
 
-- Cada pedido começa com o **valor** no início da linha. Linhas que **terminam com `:`** (como `Pedido 1:` ou `6 - Ruda:`) são títulos e ficam como estão, mesmo que comecem com número. As outras linhas que não começam com número também ficam como estão.
-- Para **mais de uma forma de pagamento** no mesmo pedido, separe por `|` (ex.: `177,00 CREDITO | 23,00 PIX`). Cada valor recebe os seus códigos, e o resultado volta na mesma linha, separado por ` | `.
+- Cada pedido começa com o **valor** no início da linha. Linhas que **terminam com `:`** (como `Pedido 1:` ou `6 - VENDEDOR A:`) são títulos e ficam como estão, mesmo que comecem com número. As outras linhas que não começam com número também ficam como estão.
+- Para **mais de uma forma de pagamento** no mesmo pedido, separe por `|` (ex.: `177,00 CREDITO | 23,00 PIX`). Cada valor recebe os seus códigos, e o resultado mantém o ` | ` entre eles (com a quebra de linha ligada, cada pagamento pode ocupar mais de uma linha; veja o formato abaixo).
 
 **Lista que já tem códigos (resultado anterior):** se você colar de volta uma lista já processada, o sistema **não refaz** as linhas. Ele só **confere no estoque atual**, na ordem da lista, se cada código ainda existe e se a quantidade usada cabe sem deixar o estoque negativo, somando o que as linhas anteriores já usaram. Com a lista personalizada ligada, também respeita o estoque de parada de cada código. A linha que passar sai igual. Só é refeita a linha com código que não existe mais, que está sem estoque suficiente ou cuja soma ficou abaixo do valor. Se a linha tiver mais de um resultado, fica o primeiro que passar. No fim, a mensagem mostra quantos pedidos foram mantidos e quantos foram refeitos, com o motivo.
 
@@ -133,7 +133,24 @@ Para cada linha nova (ou refeita), o sistema:
 2. Procura **a combinação de itens que mais se aproxima do valor**: primeiro o valor exato, depois dentro da tolerância de + R$ 40.
 3. **Desconta o que já foi usado nas linhas anteriores** da mesma lista, para não sugerir mais unidades do que existem.
 4. Se não achar nada, pode **ampliar a faixa** de tolerância e **buscar mais itens no catálogo completo** do banco (até 5 rodadas de 1.000 itens).
-5. Escreve o resultado ao lado de cada linha (`[NAO ENCONTRADO]` é substituído pelos códigos encontrados), com uma **linha separadora (`────────────────────`) entre os pedidos do mesmo vendedor** (não entra depois do último pedido de cada vendedor nem no fim da lista), com uma **linha em branco antes de cada novo cabeçalho** (como o próximo vendedor ou `Pedido 2:`) que vem depois de um pedido ou de um texto, quando ainda não houver uma, e **leva a tela até o botão "Copiar resultado"**. Se o resultado for colado de volta na entrada, os separadores são ignorados e recolocados, sem se repetir (linhas só de traços, como `-----` ou `=====`, também são ignoradas). Depois de copiar, os códigos podem ser marcados como usados.
+5. Escreve o resultado ao lado de cada linha (`[NAO ENCONTRADO]` é substituído pelos códigos encontrados) e **leva a tela até o botão "Copiar resultado"**. Depois de copiar, os códigos podem ser marcados como usados. A saída segue este formato:
+
+   ```
+   6 - VENDEDOR A:
+   250,00	CREDITO	2770(R$9,79)
+   + 2994(R$34,62) 8702(R$205,59)
+   ↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓
+   7 - VENDEDOR B:
+   10,00	PIX	1234(R$10,00)
+   ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
+   5,00	PIX	5678(R$5,50)
+   ↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓
+   ```
+
+   - A linha de **`▒`** separa os pedidos do **mesmo vendedor**. A linha de **`↑↓`** fecha o bloco de cada vendedor, inclusive o último da lista, e separa um vendedor do próximo (no lugar da linha em branco). Cada título que termina com `:` (`6 - VENDEDOR A:` ou `Pedido 2:`) abre um bloco, e o bloco que tem pedido ganha o seu `↑↓`. As duas linhas têm **36 caracteres**, a mesma largura da quebra de linha.
+   - **Quebra de linha:** um pedido com muitos códigos continua nas linhas de baixo, que começam com `+ `, para caber em **36 colunas**. Um código com preço (como `2994(R$34,62)`) nunca é partido. Com mais de uma forma de pagamento (`|`), cada pagamento é quebrado sozinho, e o ` |` fica no fim de cada pagamento, exceto no último. Títulos e textos livres não são quebrados. Um pedido com espaços irregulares, campos vazios ou texto depois dos códigos fica numa linha só, para o conteúdo nunca mudar de lugar.
+   - A chave **"Quebrar linhas (36 colunas)"**, ao lado do título **Resultado**, vem **ligada** e fica guardada no navegador. Ao desligar, cada pedido sai em uma linha só (os separadores não mudam); a lista que já está na tela é refeita na hora.
+   - Se o resultado for colado de volta na entrada, as linhas quebradas voltam a ser lidas como uma só, e os separadores (`▒`, `↑↓`, `-----`, `=====` e semelhantes) são ignorados e recolocados, sem se repetir. Uma linha que começa com `+ ` e tem só códigos é sempre lida como continuação do pedido anterior, mesmo que você a tenha digitado.
 
 **Valor de referência** (escolha no topo do Modo Automático; fica guardada no navegador):
 
@@ -338,11 +355,11 @@ Uma única biblioteca no servidor (`node-firebird`); o resto é o próprio Node.
 | Banco | [node-firebird](https://www.npmjs.com/package/node-firebird) | mais recente (instalado pelo `.bat`) | Driver Firebird em JavaScript puro, em transações somente leitura |
 | Tela | HTML5, CSS e JavaScript sem framework | — | Leve, desenhada aos poucos para não travar com milhares de itens |
 | Tempo real | Server-Sent Events | — | Atualiza todas as abas abertas quando os dados mudam |
-| Motor de cálculo | `estoque-engine.js` | 1.12.3 | Agrupar, Combinar e Modo Automático (embutido no servidor) |
+| Motor de cálculo | `estoque-engine.js` | 1.13.0 | Agrupar, Combinar e Modo Automático (embutido no servidor) |
 | Leitura por foto | `ocr-digitos.js` + redes próprias | 1.3.1 | Separação dos números na foto e leitura dos dígitos no navegador, sem internet |
 | Treino das redes | [PyTorch](https://pytorch.org) + [MNIST](https://yann.lecun.com/exdb/mnist/) | — | Scripts de `ferramentas/ocr/` (fora do uso diário) |
 | Inicializador | `consulta-estoque.bat` (Windows) | 5.33.0 | Instala, verifica, inicia, reinicia sozinho e encerra sem perder dados |
-| Testes | `node:test` + `node:assert` | Node 18+ | 174 testes com Firebird simulado |
+| Testes | `node:test` + `node:assert` | Node 18+ | 189 testes com Firebird simulado |
 | Teste da tela | Playwright | — | Fluxos da interface, Modo Automático e leitura por foto |
 
 ---
@@ -355,7 +372,7 @@ node validar-client.js             # sintaxe do JavaScript da interface
 node --test consulta-estoque_test.js
 ```
 
-- **174 testes**, sem banco real: motor de cálculo, servidor (configuração, lista personalizada, SQL gerado, processamento do estoque e carga com um **Firebird simulado**) e leitor por foto (redes, decisão e conferência com o banco).
+- **189 testes**, sem banco real: motor de cálculo, servidor (configuração, lista personalizada, SQL gerado, processamento do estoque e carga com um **Firebird simulado**) e leitor por foto (redes, decisão e conferência com o banco).
 - A suíte **não conecta no banco, não abre porta e não grava arquivos**, por isso o `.bat` pode executá-la a cada inicialização.
 
 ---

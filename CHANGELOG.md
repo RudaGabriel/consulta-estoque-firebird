@@ -9,10 +9,10 @@ Versões anteriores às listadas não estão no histórico deste repositório.
 
 ## Arquivos
 
-- [`consulta-estoque.js`](#consulta-estoquejs): Servidor e interface web. Versão atual **5.72.3**.
-- [`estoque-engine.js`](#estoque-enginejs): Motor de cálculo (Agrupar, Combinar, Modo Automático). Versão atual **1.12.3**.
+- [`consulta-estoque.js`](#consulta-estoquejs): Servidor e interface web. Versão atual **5.73.0**.
+- [`estoque-engine.js`](#estoque-enginejs): Motor de cálculo (Agrupar, Combinar, Modo Automático). Versão atual **1.13.0**.
 - [`consulta-estoque.bat`](#consulta-estoquebat): Inicializador para Windows. Versão atual **5.33.0**.
-- [`consulta-estoque_test.js`](#consulta-estoque_testjs): Suíte de testes. Versão atual **2.22.4**.
+- [`consulta-estoque_test.js`](#consulta-estoque_testjs): Suíte de testes. Versão atual **2.23.0**.
 - [`ocr-digitos.js`](#ocr-digitosjs): Leitor de códigos escritos à mão numa foto. Versão atual **1.3.1**.
 - [`ocr-digitos-modelos.js`](#ocr-digitos-modelosjs): Redes neurais treinadas do leitor. Versão atual **1.2.0**.
 - [`ferramentas/ocr/`](#ferramentasocr): Scripts de treino do leitor. Versão atual **1.2.0**.
@@ -31,6 +31,31 @@ Versões anteriores às listadas não estão no histórico deste repositório.
 
 _Servidor e interface web_
 
+### 5.73.0 (2026-12-16)
+
+```text
+Modo Automático: novo formato da saída.
+- Entre os pedidos do mesmo vendedor sai uma linha de "▒"; no fim de cada vendedor
+  (inclusive o último da lista) sai uma linha de "↑↓". As duas têm 36 caracteres,
+  a mesma largura da quebra de linha. A linha em branco antes do próximo vendedor
+  (5.72.3) deixou de existir: a linha de "↑↓" ocupa o lugar dela.
+- Pedido com muitos códigos é quebrado em linhas de até 36 colunas; a continuação
+  começa com "+ " e um código com preço nunca é partido.
+- Nova chave "Quebrar linhas (36 colunas)" ao lado do título Resultado: ligada por
+  padrão, lembrada no navegador (chave "est-auto-quebra"); ao alternar, o resultado
+  da tela é refeito na hora.
+- Ao colar a saída de volta, os separadores (novos ou antigos) são descartados e,
+  depois, as linhas quebradas voltam a formar uma só linha antes de a lista ser lida.
+  A formatação da saída usa a mesma ordem e a mesma função, então formatar a saída
+  de novo, com a mesma largura, não muda nada. Uma linha "+ ..." só com códigos é
+  sempre lida como continuação do pedido anterior.
+- A quebra só vale quando desfazê-la devolve exatamente o pedido original: pedido
+  com espaços irregulares, campos vazios ou texto depois dos códigos fica numa
+  linha só, em vez de ter o conteúdo reordenado.
+- Exemplos da documentação e dos comentários sem nomes de pessoas.
+Motor 1.13.0 embutido.
+```
+
 ### 5.72.3 (2026-11-30)
 
 ```text
@@ -42,7 +67,7 @@ Antes, a troca de vendedor saía colada ao último pedido. Motor 1.12.3 embutido
 ### 5.72.2 (2026-11-30)
 
 ```text
-Modo Automático: um cabeçalho de vendedor que começa com número (ex.: "6 - Ruda:")
+Modo Automático: um cabeçalho de vendedor que começa com número (ex.: "6 - VENDEDOR A:")
 deixou de ser lido como pedido. Antes, recebia códigos de R$ 6,00 e um separador
 antes do próximo vendedor. Agora é só título, e o separador fica só entre os
 pedidos do mesmo vendedor. Motor 1.12.2 embutido.
@@ -828,6 +853,30 @@ BUG REAL corrigido: alerta "código não existe
 
 _Motor de cálculo (Agrupar, Combinar, Modo Automático)_
 
+### 1.13.0 (2026-12-16)
+
+```text
+Modo Automático: formato da saída com novos separadores e quebra de linha.
+- Novos SEPARADOR_VENDEDOR ("↑↓" x 18) e LARGURA_SAIDA_PADRAO (36);
+  SEPARADOR_PEDIDOS passa a ser "▒" x 36 (os dois com o mesmo tamanho, igual à
+  largura da quebra). _ehLinhaSeparadora também reconhece linhas de "▒" e de "↑↓".
+- _comSeparadoresDePedidos(linhas, largura): SEPARADOR_PEDIDOS entre os pedidos do
+  mesmo vendedor, SEPARADOR_VENDEDOR no fim de cada vendedor que tenha pedido
+  (inclusive no fim da lista); a linha em branco antes do cabeçalho (1.12.3) foi
+  removida. Largura 0 = sem quebra; os separadores não dependem da largura.
+- Novos _larguraVisual (TAB até a próxima coluna múltipla de 8), _quebrarLinhaPedido
+  (continuação "+ ", código com preço nunca partido, "A | B" quebra cada parte) e
+  _juntarLinhasQuebradas (desfaz a quebra ao colar a saída de volta).
+- A quebra só vale quando _juntarLinhasQuebradas devolve exatamente o pedido
+  original (espaços irregulares, campos vazios e texto depois dos códigos deixam o
+  pedido numa linha só). Os separadores são descartados ANTES de desfazer a quebra,
+  então uma linha "+ ..." ou um pedido terminado em "|" separado do vizinho por um
+  separador é tratado como colado nele. A leitura da entrada e a formatação da saída
+  usam a mesma função (_juntarLinhasDaEntrada). Largura limitada a 200 colunas.
+- Formatar a própria saída de novo não muda nada, e a saída antiga (traços e linha
+  em branco) converge para o formato novo.
+```
+
 ### 1.12.3 (2026-11-30)
 
 ```text
@@ -840,7 +889,7 @@ não ganha linha em branco, e uma linha em branco já existente não é duplicad
 
 ```text
 Modo Automático: uma linha que termina com ":" não é mais pedido, mesmo quando
-começa com número ("6 - Ruda:"). Novo _ehCabecalhoSecao; _ehLinhaPedido usa essa
+começa com número ("6 - VENDEDOR A:"). Novo _ehCabecalhoSecao; _ehLinhaPedido usa essa
 regra. O separador entre os pedidos também passa a usar a mesma regra.
 ```
 
@@ -1094,6 +1143,21 @@ Passa a rodar as verificacoes de integridade
 ## consulta-estoque_test.js
 
 _Suíte de testes_
+
+### 2.23.0 (2026-12-16)
+
+```text
+Modo Automático: testes dos novos separadores (linha de "▒" entre os pedidos e linha
+de "↑↓" no fim de cada vendedor), da quebra de linha em 36 colunas com continuação
+"+ ", de desfazer a quebra ao colar a saída de volta, da largura 0 (sem quebra), da
+convergência com a saída antiga e da estabilidade (formatar de novo não muda nada).
+Também cobrem o limite exato de 36 colunas, pedido com mais de 30 códigos, "A | B"
+e "A | B | C" (inclusive com [NAO ENCONTRADO]), espaços irregulares, CR residual,
+texto depois dos códigos, largura acima de 200, troca de largura (36 → 20 → 36) e um
+teste aleatório de 2.000 casos com semente fixa. Os testes da linha em branco antes
+do cabeçalho foram substituídos pelos do fecho do vendedor. A função
+_juntarLinhasDaEntrada também é testada. 189 testes.
+```
 
 ### 2.22.4 (2026-11-30)
 

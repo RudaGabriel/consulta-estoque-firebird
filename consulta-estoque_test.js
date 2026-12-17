@@ -5,12 +5,18 @@
  *
  * @author Ruda Gabriel
  *
- * @version 2.22.4
+ * @version 2.23.0
  * @changelog
- *   2.22.4 - 2026-11-30 - Modo Automático: testes da linha em branco antes do
- *     próximo cabeçalho (estabilidade ao colar a saída de volta, sem duplicar,
- *     sem início nem fim, cabeçalho após cabeçalho, texto e "Pedido 2:").
- *     Expectativas do separador atualizadas. 174 testes.
+ *   2.23.0 - 2026-12-16 - Modo Automático: testes dos novos separadores (linha
+ *     de "▒" entre os pedidos e linha de "↑↓" no fim de cada vendedor), da quebra
+ *     de linha em 36 colunas com continuação "+ ", de desfazer a quebra ao colar a saída
+ *     de volta, de largura 0 (sem quebra), da convergência com a saída antiga e
+ *     da estabilidade (formatar de novo não muda nada), do limite exato de 36
+ *     colunas, de pedido com mais de 30 códigos, de "A | B | C", de espaços
+ *     irregulares, de largura acima de 200 e de um teste aleatório com semente
+ *     fixa, e da leitura da entrada (_juntarLinhasDaEntrada). Os testes de linha
+ *     em branco antes do cabeçalho foram substituídos pelos do fecho do vendedor.
+ *     189 testes.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * EXECUÇÃO:
@@ -418,69 +424,339 @@ describe("Modo Automático — conferência de linhas já preenchidas", () => {
         assert.equal(eng._lerTokenCodigo("CREDITO"), null);
         assert.equal(eng._lerTokenCodigo("222,00"), null);
     });
-    test("_comSeparadoresDePedidos põe o separador depois de cada pedido", () => {
-        const S = eng.SEPARADOR_PEDIDOS;
-        assert.ok(eng._ehLinhaSeparadora(S));
+    // ── Separadores, quebra de linha e formato da saída ────────────────────────────
+    const P = "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒";   // entre pedidos do mesmo vendedor (36 caracteres)
+    const V = "↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓";   // fecha o bloco de cada vendedor (36 caracteres)
+    const T = "\t";
+    test("separadores têm 36 caracteres cada um e são reconhecidos como separador", () => {
+        // os dois têm o mesmo tamanho, igual à largura da quebra
+        assert.equal(P.length, 36);
+        assert.equal(V.length, 36);
+        assert.equal(eng._larguraVisual(P), eng._larguraVisual(V));
+        assert.equal(eng._larguraVisual(P), eng.LARGURA_SAIDA_PADRAO);
+        assert.equal(eng.SEPARADOR_PEDIDOS, P);
+        assert.equal(eng.SEPARADOR_VENDEDOR, V);
+        assert.equal(eng.LARGURA_SAIDA_PADRAO, 36);
+        assert.ok(eng._ehLinhaSeparadora(P));
+        assert.ok(eng._ehLinhaSeparadora(V));
+    });
+    test("_ehLinhaSeparadora reconhece só linhas de traços, ▒ e ↑↓", () => {
+        ["-----", "=====", "- - - -", "______", "———", "  ───  ", "***", "...", "▒▒▒", "↑↓↑", "↑ ↓ ↑", P, V].forEach(l => assert.equal(eng._ehLinhaSeparadora(l), true, l));
+        ["", "--", "▒▒", "↑↓", "#1", "10,00 PIX", "CLIENTE A:", "-- a --", "1---", "% 10", "+ 1234", "↑ 10", null, undefined].forEach(l => assert.equal(eng._ehLinhaSeparadora(l), false, String(l)));
+    });
+    test("_larguraVisual: o TAB avança até a próxima coluna múltipla de 8", () => {
+        assert.equal(eng._larguraVisual(""), 0);
+        assert.equal(eng._larguraVisual(null), 0);
+        assert.equal(eng._larguraVisual("abc"), 3);
+        assert.equal(eng._larguraVisual("\t"), 8);
+        assert.equal(eng._larguraVisual("12345678\t"), 16);
+        assert.equal(eng._larguraVisual("250,00\tCREDITO\t2770(R$9,79)"), 28);
+    });
+    test("_quebrarLinhaPedido: continuação com '+ ', código com preço nunca é partido", () => {
+        assert.deepEqual(eng._quebrarLinhaPedido("250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)", 36),
+            ["250,00\tCREDITO\t2770(R$9,79)", "+ 2994(R$34,62) 8702(R$205,59)"]);
+        // linha que cabe fica exatamente como está
+        assert.deepEqual(eng._quebrarLinhaPedido("10,00\tPIX\t1234(R$10,00)", 36), ["10,00\tPIX\t1234(R$10,00)"]);
+        // código sem preço: preenche a linha e o resto vai para a continuação
+        assert.deepEqual(eng._quebrarLinhaPedido("1500,00\tCREDITO\t1234 5678 9999 4444 5555 6666", 36),
+            ["1500,00\tCREDITO\t1234 5678 9999 4444", "+ 5555 6666"]);
+        // sem TAB: a base e o primeiro código continuam separados por espaço
+        assert.deepEqual(eng._quebrarLinhaPedido("250,00 CREDITO 2770(R$9,79) 2994(R$34,62) 8702(R$205,59)", 36),
+            ["250,00 CREDITO 2770(R$9,79)", "+ 2994(R$34,62) 8702(R$205,59)"]);
+        // sempre ao menos um código na primeira linha, mesmo que passe da largura
+        assert.deepEqual(eng._quebrarLinhaPedido("250,00\tCREDITO\t123456789012(R$1.234,56) 7(R$1,00)", 20),
+            ["250,00\tCREDITO\t123456789012(R$1.234,56)", "+ 7(R$1,00)"]);
+        // várias continuações
+        assert.deepEqual(eng._quebrarLinhaPedido("5,00\tPIX\t111(R$1,00) 222(R$2,00) 333(R$3,00) 444(R$4,00) 555(R$5,00)", 30),
+            ["5,00\tPIX\t111(R$1,00)", "+ 222(R$2,00) 333(R$3,00)", "+ 444(R$4,00) 555(R$5,00)"]);
+    });
+    test("_quebrarLinhaPedido: 'A | B' quebra cada parte e deixa o ' |' no fim da parte", () => {
+        assert.deepEqual(eng._quebrarLinhaPedido("177,00\tCREDITO\t8415(R$33,00) 2*1234(R$20,00) | 23,00\tPIX\t5678(R$5,50)", 36),
+            ["177,00\tCREDITO\t8415(R$33,00)", "+ 2*1234(R$20,00) |", "23,00\tPIX\t5678(R$5,50)"]);
+        // cabe inteiro: fica em uma linha só
+        assert.deepEqual(eng._quebrarLinhaPedido("177,00 CREDITO | 23,00 PIX", 36), ["177,00 CREDITO | 23,00 PIX"]);
+        // cada parte cabe, mas a linha toda não: uma parte por linha
+        assert.deepEqual(eng._quebrarLinhaPedido("177,00\tCREDITO\t8415(R$33,00) | 23,00\tPIX\t5678(R$5,50)", 36),
+            ["177,00\tCREDITO\t8415(R$33,00) |", "23,00\tPIX\t5678(R$5,50)"]);
+    });
+    test("_quebrarLinhaPedido: não mexe em título, texto, pedido sem código, [NAO ENCONTRADO], vários grupos nem largura 0", () => {
+        const longos = [
+            "CLIENTE COM NOME MUITO LONGO PARA CABER NA LINHA:",
+            "Entregar amanhã na loja do centro, falar com o gerente",
+            "1234567890,00 PIX descrição muito longa do pedido sem nenhum código",
+            "250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)\t[NAO ENCONTRADO]",
+            "222,00\tCREDITO\t2080(R$15,32) 2*11149(R$33,97)\t472(R$74,00)",
+            "",
+        ];
+        longos.forEach(l => assert.deepEqual(eng._quebrarLinhaPedido(l, 36), [l], l));
+        assert.deepEqual(eng._quebrarLinhaPedido("250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)", 0),
+            ["250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)"]);
+        assert.deepEqual(eng._quebrarLinhaPedido(null, 36), [""]);
+    });
+    test("_juntarLinhasQuebradas desfaz a quebra e informa a linha de origem", () => {
+        assert.deepEqual(eng._juntarLinhasQuebradas([
+            "250,00\tCREDITO\t2770(R$9,79)", "+ 2994(R$34,62) 8702(R$205,59)", "7 - VENDEDOR B:", "10,00\tPIX\t1234(R$10,00)"
+        ]), {
+            linhas: ["250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)", "7 - VENDEDOR B:", "10,00\tPIX\t1234(R$10,00)"],
+            origem: [0, 2, 3],
+        });
+        // várias continuações seguidas
+        assert.deepEqual(eng._juntarLinhasQuebradas(["5,00\tPIX\t111", "+ 222 333", "+ 444"]).linhas, ["5,00\tPIX\t111 222 333 444"]);
+        // "|" no fim da parte: junta com o pedido seguinte
+        assert.deepEqual(eng._juntarLinhasQuebradas([
+            "177,00\tCREDITO\t8415(R$33,00)", "+ 2*1234(R$20,00) |", "23,00\tPIX\t5678(R$5,50)"
+        ]), { linhas: ["177,00\tCREDITO\t8415(R$33,00) 2*1234(R$20,00) | 23,00\tPIX\t5678(R$5,50)"], origem: [0] });
+        assert.deepEqual(eng._juntarLinhasQuebradas(null), { linhas: [], origem: [] });
+        assert.deepEqual(eng._juntarLinhasQuebradas([null, undefined]), { linhas: ["", ""], origem: [0, 1] });
+    });
+    test("_juntarLinhasQuebradas só junta o que é claramente continuação", () => {
+        const sem = (entrada) => assert.deepEqual(eng._juntarLinhasQuebradas(entrada).linhas, entrada, JSON.stringify(entrada));
+        sem(["250,00 CREDITO", "+ 2994"]);                       // pedido sem código antes
+        sem(["Entregar amanhã", "+ 2994"]);                      // anterior não é pedido
+        sem(["250,00\tPIX\t1234", "+ observação"]);              // resto não são códigos
+        sem(["250,00\tPIX\t1234", "2994"]);                      // sem o marcador "+ "
+        sem(["250,00\tPIX\t1234", "+2994"]);                     // marcador sem espaço
+        sem(["+ 2994", "250,00\tPIX\t1234"]);                    // continuação no início
+        sem(["Cliente |", "10,00 PIX"]);                         // "|" depois de texto
+        sem(["10,00 PIX |", "Entregar amanhã"]);                 // "|" seguido de texto
+        sem(["10,00 PIX |", "VENDEDOR A:"]);                     // "|" seguido de cabeçalho
+        sem(["10,00\tPIX\t1234 |", "+ 5678"]);                   // continuação depois de "|"
+        sem(["250,00\tPIX\t1234", "", "+ 2994"]);                // linha em branco no meio
+    });
+    test("exemplo do Modo Automático: cabeçalho, quebra, linha de ▒ entre pedidos e de ↑↓ no fim de cada vendedor", () => {
+        // saída completa: cabeçalho, quebra, ▒ entre pedidos e ↑↓ no fim de cada vendedor
+        assert.equal(eng._comSeparadoresDePedidos([
+            "6 - VENDEDOR A:", "250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)",
+            "7 - VENDEDOR B:", "10,00\tPIX\t1234(R$10,00)", "5,00\tPIX\t5678(R$5,50)"
+        ]).join("\n"), [
+            "6 - VENDEDOR A:",
+            "250,00\tCREDITO\t2770(R$9,79)",
+            "+ 2994(R$34,62) 8702(R$205,59)",
+            "↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓",
+            "7 - VENDEDOR B:",
+            "10,00\tPIX\t1234(R$10,00)",
+            "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒",
+            "5,00\tPIX\t5678(R$5,50)",
+            "↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓"
+        ].join("\n"));
+        assert.deepEqual(eng._comSeparadoresDePedidos([
+            "6 - VENDEDOR A:", "250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)",
+            "7 - VENDEDOR B:", "10,00\tPIX\t1234(R$10,00)", "5,00\tPIX\t5678(R$5,50)"
+        ]), [
+            "6 - VENDEDOR A:", "250,00\tCREDITO\t2770(R$9,79)", "+ 2994(R$34,62) 8702(R$205,59)", V,
+            "7 - VENDEDOR B:", "10,00\tPIX\t1234(R$10,00)", P, "5,00\tPIX\t5678(R$5,50)", V
+        ]);
+        // nenhuma linha passa de 36 colunas
+        eng._comSeparadoresDePedidos(["6 - VENDEDOR A:", "250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)"])
+            .forEach(l => assert.ok(eng._larguraVisual(l) <= 36, l));
+    });
+    test("largura 0 não quebra as linhas (os separadores não mudam)", () => {
+        assert.deepEqual(eng._comSeparadoresDePedidos([
+            "6 - VENDEDOR A:", "250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)", "5,00 PIX"
+        ], 0), [
+            "6 - VENDEDOR A:", "250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)", P, "5,00 PIX", V
+        ]);
+        // largura inválida equivale a "sem quebra"
+        assert.deepEqual(eng._comSeparadoresDePedidos(["1,00 PIX"], -5), ["1,00 PIX", V]);
+        assert.deepEqual(eng._comSeparadoresDePedidos(["1,00 PIX"], "abc"), ["1,00 PIX", V]);
+        // outra largura muda só a quebra; os separadores são sempre os mesmos
+        assert.deepEqual(eng._comSeparadoresDePedidos(["1,00 PIX", "2,00 PIX"], 20), ["1,00 PIX", P, "2,00 PIX", V]);
+        assert.deepEqual(eng._comSeparadoresDePedidos(["5,00\tPIX\t111(R$1,00) 222(R$2,00)"], 20), ["5,00\tPIX\t111(R$1,00)", "+ 222(R$2,00)", V]);
+    });
+    test("saída de 'Pedido N:' e de 'A | B': a linha de ↑↓ fecha cada bloco", () => {
+        assert.deepEqual(eng._comSeparadoresDePedidos(["Pedido 1:", "139,00 CREDITO", "Pedido 2:", "177,00 CREDITO | 23,00 PIX"]),
+            ["Pedido 1:", "139,00 CREDITO", V, "Pedido 2:", "177,00 CREDITO | 23,00 PIX", V]);
         assert.deepEqual(eng._comSeparadoresDePedidos([
             "CLIENTE A:", "333,00\tCREDITO\t8415(R$33,00)", "381,42 PIX [NAO ENCONTRADO]", "", "CLIENTE B:", "50,00 PIX | 20,00 CREDITO"
-        ]), ["CLIENTE A:", "333,00\tCREDITO\t8415(R$33,00)", S, "381,42 PIX [NAO ENCONTRADO]", "", "CLIENTE B:", "50,00 PIX | 20,00 CREDITO"]);
+        ]), ["CLIENTE A:", "333,00\tCREDITO\t8415(R$33,00)", P, "381,42 PIX [NAO ENCONTRADO]", V, "CLIENTE B:", "50,00 PIX | 20,00 CREDITO", V]);
+    });
+    test("saída antiga (traços e linha em branco) converge para o formato novo", () => {
+        const S = "─".repeat(20);
+        assert.deepEqual(eng._comSeparadoresDePedidos([
+            "6 - VENDEDOR A:", "1,00 PIX", S, "2,00 PIX", "", "7 - VENDEDOR B:", "3,00 PIX"
+        ]), ["6 - VENDEDOR A:", "1,00 PIX", P, "2,00 PIX", V, "7 - VENDEDOR B:", "3,00 PIX", V]);
+        assert.deepEqual(eng._comSeparadoresDePedidos(["10,00 PIX", "-----", "=====", "20,00 PIX"]), ["10,00 PIX", P, "20,00 PIX", V]);
+    });
+    test("casos de borda: sem cabeçalho, pedido único, cabeçalho sozinho, texto, brancos", () => {
+        assert.deepEqual(eng._comSeparadoresDePedidos(["10,00 PIX", "20,00 PIX"]), ["10,00 PIX", P, "20,00 PIX", V]);
+        assert.deepEqual(eng._comSeparadoresDePedidos(["10,00 PIX"]), ["10,00 PIX", V]);
+        assert.deepEqual(eng._comSeparadoresDePedidos(["VENDEDOR A:"]), ["VENDEDOR A:"]);
+        assert.deepEqual(eng._comSeparadoresDePedidos(["Observação geral"]), ["Observação geral"]);
         assert.deepEqual(eng._comSeparadoresDePedidos([]), []);
         assert.deepEqual(eng._comSeparadoresDePedidos(null), []);
+        assert.deepEqual(eng._comSeparadoresDePedidos(undefined), []);
+        assert.deepEqual(eng._comSeparadoresDePedidos(["", ""]), ["", ""]);
+        // vendedor sem pedidos não ganha a linha de ↑↓; o seguinte ganha
+        assert.deepEqual(eng._comSeparadoresDePedidos(["VENDEDOR A:", "VENDEDOR B:", "10,00 PIX"]), ["VENDEDOR A:", "VENDEDOR B:", "10,00 PIX", V]);
+        // texto depois do último pedido: a linha de ↑↓ vem depois do texto
+        assert.deepEqual(eng._comSeparadoresDePedidos(["VENDEDOR A:", "1,00 PIX", "Entregar amanhã", "VENDEDOR B:", "2,00 PIX"]),
+            ["VENDEDOR A:", "1,00 PIX", "Entregar amanhã", V, "VENDEDOR B:", "2,00 PIX", V]);
+        // texto entre dois pedidos: sem a linha de ▒ (o próximo não é pedido)
+        assert.deepEqual(eng._comSeparadoresDePedidos(["1,00 PIX", "Entregar amanhã", "2,00 PIX"]), ["1,00 PIX", "Entregar amanhã", "2,00 PIX", V]);
+        // linha em branco entre pedidos é mantida; a do fim da lista fica depois da linha de ↑↓; a antes do cabeçalho some
+        assert.deepEqual(eng._comSeparadoresDePedidos(["1,00 PIX", "", "2,00 PIX", ""]), ["1,00 PIX", P, "", "2,00 PIX", V, ""]);
+        assert.deepEqual(eng._comSeparadoresDePedidos(["VENDEDOR A:", "1,00 PIX", "", "VENDEDOR B:", "2,00 PIX"]),
+            ["VENDEDOR A:", "1,00 PIX", V, "VENDEDOR B:", "2,00 PIX", V]);
+        // linha em branco no começo é mantida
+        assert.deepEqual(eng._comSeparadoresDePedidos(["", "VENDEDOR A:", "1,00 PIX"]), ["", "VENDEDOR A:", "1,00 PIX", V]);
     });
-    test("saída colada de volta: separadores antigos não se repetem", () => {
-        const S = eng.SEPARADOR_PEDIDOS;
-        const uma = eng._comSeparadoresDePedidos(["CLIENTE A:", "10,00 PIX", "20,00 PIX"]);
-        assert.deepEqual(eng._comSeparadoresDePedidos(uma), uma);
-        assert.deepEqual(eng._comSeparadoresDePedidos(["10,00 PIX", "-----", "=====", "20,00 PIX"]), ["10,00 PIX", S, "20,00 PIX"]);
+    test("saída colada de volta: formatar de novo não muda nada (com e sem quebra, com preços e com '|')", () => {
+        const listas = [
+            ["CLIENTE A:", "10,00 PIX", "20,00 PIX"],
+            ["6 - VENDEDOR A:", "250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)", "7 - VENDEDOR B:", "10,00\tPIX\t1234(R$10,00)", "5,00\tPIX\t5678(R$5,50)"],
+            ["177,00\tCREDITO\t8415(R$33,00) 2*1234(R$20,00) | 23,00\tPIX\t5678(R$5,50) 9999(R$1,00) 8888(R$2,00) 7777(R$3,00)"],
+            ["1500,00\tCREDITO\t1234 5678 9999 4444 5555 6666", "", "Pedido 2:", "1,00 PIX", "Entregar amanhã", "", ""],
+            ["250,00 CREDITO 2770(R$9,79) 2994(R$34,62) 8702(R$205,59)", "197,00 PIX [NAO ENCONTRADO]"],
+            [],
+        ];
+        listas.forEach(lista => [undefined, 0, 36, 20, 60].forEach(larg => {
+            const uma = eng._comSeparadoresDePedidos(lista, larg);
+            assert.deepEqual(eng._comSeparadoresDePedidos(uma, larg), uma, JSON.stringify([lista, larg]));
+            if (larg === 36 || larg === undefined) {
+                // ligar e desligar a quebra: o resultado é o mesmo que formatar direto
+                assert.deepEqual(eng._comSeparadoresDePedidos(uma, 0), eng._comSeparadoresDePedidos(lista, 0), "36→0 " + JSON.stringify(lista));
+                assert.deepEqual(eng._comSeparadoresDePedidos(eng._comSeparadoresDePedidos(lista, 0), 36), uma, "0→36 " + JSON.stringify(lista));
+            }
+        }));
     });
-    test("separador só entre pedidos do mesmo vendedor (não antes do próximo vendedor nem no fim)", () => {
-        const S = eng.SEPARADOR_PEDIDOS;
-        assert.deepEqual(eng._comSeparadoresDePedidos([
-            "Vendedor A:", "1,00 PIX", "2,00 PIX", "3,00 PIX", "Vendedor B:", "4,00 PIX", "5,00 PIX"
-        ]), ["Vendedor A:", "1,00 PIX", S, "2,00 PIX", S, "3,00 PIX", "", "Vendedor B:", "4,00 PIX", S, "5,00 PIX"]);
-        assert.deepEqual(eng._comSeparadoresDePedidos(["1,00 PIX", "", "2,00 PIX", ""]), ["1,00 PIX", S, "", "2,00 PIX", ""]);
-        assert.deepEqual(eng._comSeparadoresDePedidos(["Vendedor A:", "1,00 PIX"]), ["Vendedor A:", "1,00 PIX"]);
+    test("saída quebrada colada de volta volta a ser lida como as linhas de origem", () => {
+        const lista = ["6 - VENDEDOR A:", "250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)"];
+        const saida = eng._comSeparadoresDePedidos(lista);
+        assert.ok(saida.length > lista.length);
+        assert.deepEqual(eng._juntarLinhasQuebradas(saida).linhas.filter(l => !eng._ehLinhaSeparadora(l)), lista);
+    });
+    test("quebra: limite exato de 36 colunas (36 cabe, 37 quebra)", () => {
+        const base = "250,00\tCREDITO\t";   // 16 colunas
+        assert.equal(eng._larguraVisual(base + "11111 2222 3333 4444"), 36);
+        assert.deepEqual(eng._quebrarLinhaPedido(base + "11111 2222 3333 4444", 36), [base + "11111 2222 3333 4444"]);
+        assert.equal(eng._larguraVisual(base + "11111 2222 3333 44444"), 37);
+        assert.deepEqual(eng._quebrarLinhaPedido(base + "11111 2222 3333 44444", 36), [base + "11111 2222 3333", "+ 44444"]);
+    });
+    test("pedido com mais de 30 códigos: nenhuma linha passa de 36 e juntar de volta devolve o pedido", () => {
+        const cods = Array.from({ length: 35 }, (_, i) => String(10000 + i * 7) + "(R$" + (i + 1) + ",50)");
+        const pedido = "5000,00\tCREDITO\t" + cods.join(" ");
+        const saida = eng._comSeparadoresDePedidos(["VENDEDOR A:", pedido]);
+        saida.forEach(l => assert.ok(eng._larguraVisual(l) <= 36, l));
+        assert.ok(saida.length > 5);
+        const volta = eng._juntarLinhasQuebradas(saida.filter(l => !eng._ehLinhaSeparadora(l))).linhas;
+        assert.deepEqual(volta, ["VENDEDOR A:", pedido]);
+        // os mesmos códigos, na mesma ordem, nas linhas quebradas
+        const lidos = saida.filter(l => l.charAt(0) === "+" || /^\d/.test(l)).join(" ").match(/\d+\(R\$\d+,50\)/g);
+        assert.deepEqual(lidos, cods);
+    });
+    test("os separadores são ignorados ao desfazer a quebra (a saída formatada de novo não muda)", () => {
+        // "+ ..." logo depois da linha de ↑↓ é continuação do pedido anterior, como se o separador não existisse
+        const a = eng._comSeparadoresDePedidos(["1,00\tPIX\t111", V, "+ 222"]);
+        assert.deepEqual(a, ["1,00\tPIX\t111 222", V]);
+        assert.deepEqual(eng._comSeparadoresDePedidos(a), a);
+        // pedido terminado em "|" e separador no meio: junta com o pedido seguinte
+        const b = eng._comSeparadoresDePedidos(["10,00 PIX |", P, "20,00 PIX"]);
+        assert.deepEqual(b, ["10,00 PIX | 20,00 PIX", V]);
+        assert.deepEqual(eng._comSeparadoresDePedidos(b), b);
+        // um cabeçalho no meio impede a junção
+        const c = eng._comSeparadoresDePedidos(["VENDEDOR A:", "1,00\tPIX\t111", V, "VENDEDOR B:", "+ 222"]);
+        assert.deepEqual(c, ["VENDEDOR A:", "1,00\tPIX\t111", V, "VENDEDOR B:", "+ 222"]);
+        assert.deepEqual(eng._comSeparadoresDePedidos(c), c);
+    });
+    test("_juntarLinhasDaEntrada: descarta os separadores e desfaz a quebra, nessa ordem (entrada e formatação usam a mesma função)", () => {
+        assert.deepEqual(eng._juntarLinhasDaEntrada(["1,00\tPIX\t111", V, "+ 222"]), ["1,00\tPIX\t111 222"]);
+        assert.deepEqual(eng._juntarLinhasDaEntrada(["10,00 PIX |", P, "20,00 PIX"]), ["10,00 PIX | 20,00 PIX"]);
+        // um título no meio impede a junção
+        assert.deepEqual(eng._juntarLinhasDaEntrada(["VENDEDOR A:", "1,00\tPIX\t111", V, "VENDEDOR B:", "+ 222"]),
+            ["VENDEDOR A:", "1,00\tPIX\t111", "VENDEDOR B:", "+ 222"]);
+        // sem separadores, é igual a _juntarLinhasQuebradas
+        const lista = ["250,00\tCREDITO\t2770(R$9,79)", "+ 2994(R$34,62) 8702(R$205,59)", "7 - VENDEDOR B:", "10,00 PIX |", "5,00 PIX"];
+        assert.deepEqual(eng._juntarLinhasDaEntrada(lista), eng._juntarLinhasQuebradas(lista).linhas);
+        // entradas inválidas
+        assert.deepEqual(eng._juntarLinhasDaEntrada(null), []);
+        assert.deepEqual(eng._juntarLinhasDaEntrada([null, undefined, "-----"]), ["", ""]);
+        // a formatação parte da mesma leitura: nenhuma linha "+ ..." sobra solta depois de um separador
+        const f = eng._comSeparadoresDePedidos(["1,00\tPIX\t111", V, "+ 222"]);
+        assert.deepEqual(f.filter(l => !eng._ehLinhaSeparadora(l)), eng._juntarLinhasDaEntrada(["1,00\tPIX\t111", V, "+ 222"]));
+    });
+    test("'A | B' com [NAO ENCONTRADO] em uma parte e 'A | B | C': quebra por parte e junta de volta", () => {
+        const um = "177,00\tCREDITO\t8415(R$33,00) 2*1234(R$20,00) | 23,00\tPIX\t5678(R$5,50)\t[NAO ENCONTRADO]";
+        const s1 = eng._comSeparadoresDePedidos([um]);
+        assert.deepEqual(s1, ["177,00\tCREDITO\t8415(R$33,00)", "+ 2*1234(R$20,00) |", "23,00\tPIX\t5678(R$5,50)\t[NAO ENCONTRADO]", V]);
+        assert.deepEqual(eng._juntarLinhasQuebradas(s1.slice(0, 3)).linhas, [um]);
+        assert.deepEqual(eng._comSeparadoresDePedidos(s1), s1);
+        const tres = "10,00\tPIX\t111(R$1,00) 222(R$2,00) | 20,00\tPIX\t333(R$3,00) 444(R$4,00) | 30,00\tPIX\t555(R$5,00) 666(R$6,00)";
+        const s3 = eng._comSeparadoresDePedidos([tres]);
+        assert.deepEqual(s3, [
+            "10,00\tPIX\t111(R$1,00)", "+ 222(R$2,00) |", "20,00\tPIX\t333(R$3,00)", "+ 444(R$4,00) |",
+            "30,00\tPIX\t555(R$5,00)", "+ 666(R$6,00)", V
+        ]);
+        assert.deepEqual(eng._juntarLinhasQuebradas(s3.slice(0, 6)).linhas, [tres]);
+        assert.deepEqual(eng._comSeparadoresDePedidos(s3), s3);
+    });
+    test("pedido que não volta igual depois de quebrado fica numa linha só (espaços irregulares, texto depois dos códigos)", () => {
+        const irregular = "250,00  CREDITO  2770(R$9,79)   2994(R$34,62)   8702(R$205,59)";
+        assert.deepEqual(eng._comSeparadoresDePedidos([irregular]), [irregular, V]);
+        const comCampo = "250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)\tOBS";
+        assert.deepEqual(eng._comSeparadoresDePedidos([comCampo]), [comCampo, V]);
+        // CR residual de arquivo do Windows: o fim da linha é descartado e a quebra segue normal
+        assert.deepEqual(eng._comSeparadoresDePedidos(["250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)\r"]),
+            ["250,00\tCREDITO\t2770(R$9,79)", "+ 2994(R$34,62) 8702(R$205,59)", V]);
+        [irregular, comCampo].forEach(l => {
+            const s = eng._comSeparadoresDePedidos([l]);
+            assert.deepEqual(eng._comSeparadoresDePedidos(s), s);
+        });
+    });
+    test("largura muito grande é limitada a 200 colunas (500, Infinity e 1e9 dão o mesmo que 200)", () => {
+        const longo = "9,00\tPIX\t" + Array.from({ length: 60 }, (_, i) => String(10000 + i)).join(" ");
+        const a200 = eng._comSeparadoresDePedidos([longo], 200);
+        assert.ok(a200.length > 2);
+        a200.forEach(l => assert.ok(eng._larguraVisual(l) <= 200, l));
+        [500, Infinity, 1e9, "500"].forEach(w => assert.deepEqual(eng._comSeparadoresDePedidos([longo], w), a200, String(w)));
+    });
+    test("trocar a largura (36 → 20 → 36) não perde nem duplica nada", () => {
+        const lista = ["6 - VENDEDOR A:", "250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)", "7 - VENDEDOR B:", "10,00 PIX | 5,00 PIX"];
+        const x36 = eng._comSeparadoresDePedidos(lista, 36);
+        const x20 = eng._comSeparadoresDePedidos(x36, 20);
+        assert.notDeepEqual(x20, x36);
+        assert.deepEqual(eng._comSeparadoresDePedidos(x20, 36), x36);
+        assert.deepEqual(eng._comSeparadoresDePedidos(x20, 0), eng._comSeparadoresDePedidos(lista, 0));
+    });
+    test("teste aleatório (fixo): idempotente, sem perder conteúdo, e voltar a 0 colunas dá a saída sem quebra", () => {
+        let semente = 20261216;
+        const rnd = () => (semente = (semente * 1664525 + 1013904223) >>> 0) / 4294967296;
+        const pick = a => a[Math.floor(rnd() * a.length)];
+        const tok = () => (rnd() < 0.2 ? (2 + Math.floor(rnd() * 3)) + "*" : "") + String(Math.floor(rnd() * 99999)) + (rnd() < 0.7 ? "(R$" + Math.floor(rnd() * 900) + ",50)" : "");
+        const grupo = () => Array.from({ length: 1 + Math.floor(rnd() * 9) }, tok).join(pick([" ", " ", " ", "  "]));
+        const pedido = () => {
+            const sep = pick(["\t", " "]);
+            let l = (1 + Math.floor(rnd() * 999)) + ",00" + sep + pick(["CREDITO", "PIX"]) + sep + grupo();
+            const k = rnd();
+            if (k < 0.2) l += pick(["\tOBS", " OBS", "\t"]);
+            else if (k < 0.45) l += " | " + (5 + Math.floor(rnd() * 99)) + ",00\tPIX\t" + grupo();
+            else if (k < 0.5) l += "\t[NAO ENCONTRADO]";
+            return l;
+        };
+        const linha = () => {
+            const k = rnd();
+            if (k < 0.6) return pedido();
+            if (k < 0.72) return pick(["6 - VENDEDOR A:", "Pedido 2:"]);
+            if (k < 0.82) return "";
+            if (k < 0.9) return pick(["+ 5", "+ observação", "texto livre", "10,00 PIX |"]);
+            return pick(["-----", V, P]);
+        };
+        const semFim = ls => ls.map(l => l.replace(/\s+$/, ""));
+        for (let i = 0; i < 400; i++) {
+            const lista = Array.from({ length: Math.floor(rnd() * 12) }, linha);
+            [undefined, 0, 20, 36, 60].forEach(w => {
+                const a = eng._comSeparadoresDePedidos(lista, w);
+                assert.deepEqual(eng._comSeparadoresDePedidos(a, w), a, "idempotência " + JSON.stringify([lista, w]));
+                assert.deepEqual(semFim(eng._comSeparadoresDePedidos(a, 0)), semFim(eng._comSeparadoresDePedidos(lista, 0)), "→0 " + JSON.stringify([lista, w]));
+            });
+        }
     });
     test("_ehCabecalhoSecao: termina com ':', mesmo começando com número", () => {
-        ["Pedido 1:", "CLIENTE A:", "6 - Ruda:", "  7 - Ana:  "].forEach(l => assert.equal(eng._ehCabecalhoSecao(l), true, l));
-        ["", "   ", "250,00 CREDITO", "6 - Ruda", "Entregar amanhã", null].forEach(l => assert.equal(eng._ehCabecalhoSecao(l), false, String(l)));
+        ["Pedido 1:", "CLIENTE A:", "6 - VENDEDOR A:", "  7 - VENDEDOR B:  "].forEach(l => assert.equal(eng._ehCabecalhoSecao(l), true, l));
+        ["", "   ", "250,00 CREDITO", "6 - VENDEDOR A", "Entregar amanhã", null].forEach(l => assert.equal(eng._ehCabecalhoSecao(l), false, String(l)));
     });
     test("_ehLinhaPedido: começa com valor e não é cabeçalho", () => {
         ["250,00\tCREDITO", "  139,00  CREDITO  ", "23,00 PIX"].forEach(l => assert.equal(eng._ehLinhaPedido(l), true, l));
-        ["6 - Ruda:", "Pedido 1:", "10,00 PIX:", "CLIENTE A:", "", null].forEach(l => assert.equal(eng._ehLinhaPedido(l), false, String(l)));
-    });
-    test("cabeçalho de vendedor com número não vira pedido nem põe separador antes do próximo", () => {
-        const S = eng.SEPARADOR_PEDIDOS;
-        assert.deepEqual(eng._comSeparadoresDePedidos([
-            "6 - Ruda:", "250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)", "7 - Ana:", "10,00 PIX\t1234(R$10,00)", "5,00 PIX\t5678(R$5,00)"
-        ]), [
-            "6 - Ruda:", "250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)", "", "7 - Ana:", "10,00 PIX\t1234(R$10,00)", S, "5,00 PIX\t5678(R$5,00)"
-        ]);
-        assert.deepEqual(eng._comSeparadoresDePedidos(["6 - Ruda:", "250,00 CREDITO"]), ["6 - Ruda:", "250,00 CREDITO"]);
-    });
-    test("saída do Modo Automático é estável: aplicar a formatação duas vezes dá o mesmo resultado", () => {
-        const lista = ["6 - Ruda:", "250,00 CREDITO", "7 - Ana:", "10,00 PIX", "5,00 PIX", "", "Pedido 2:", "1,00 PIX"];
-        const uma = eng._comSeparadoresDePedidos(lista);
-        assert.deepEqual(eng._comSeparadoresDePedidos(uma), uma);
-    });
-    test("linha em branco que já existe não é duplicada; nada entra no início nem no fim da lista", () => {
-        assert.deepEqual(eng._comSeparadoresDePedidos(["6 - Ruda:", "250,00 CREDITO", "", "7 - Ana:", "10,00 PIX"]),
-            ["6 - Ruda:", "250,00 CREDITO", "", "7 - Ana:", "10,00 PIX"]);
-        assert.deepEqual(eng._comSeparadoresDePedidos(["10,00 PIX"]), ["10,00 PIX"]);
-        assert.deepEqual(eng._comSeparadoresDePedidos(["6 - Ruda:", "250,00 CREDITO"]), ["6 - Ruda:", "250,00 CREDITO"]);
-    });
-    test("cabeçalho seguido de cabeçalho (vendedor sem pedidos) não ganha linha em branco", () => {
-        assert.deepEqual(eng._comSeparadoresDePedidos(["6 - Ruda:", "7 - Ana:", "10,00 PIX"]), ["6 - Ruda:", "7 - Ana:", "10,00 PIX"]);
-    });
-    test("texto livre e 'Pedido 2:' também recebem a linha em branco antes do cabeçalho", () => {
-        assert.deepEqual(eng._comSeparadoresDePedidos(["6 - Ruda:", "250,00 CREDITO", "Entregar amanhã", "7 - Ana:", "10,00 PIX"]),
-            ["6 - Ruda:", "250,00 CREDITO", "Entregar amanhã", "", "7 - Ana:", "10,00 PIX"]);
-        assert.deepEqual(eng._comSeparadoresDePedidos(["Pedido 1:", "139,00 CREDITO", "Pedido 2:", "177,00 CREDITO | 23,00 PIX"]),
-            ["Pedido 1:", "139,00 CREDITO", "", "Pedido 2:", "177,00 CREDITO | 23,00 PIX"]);
-    });
-    test("_ehLinhaSeparadora reconhece só linhas de traços", () => {
-        ["-----", "=====", "- - - -", "______", "\u2014\u2014\u2014", "  \u2500\u2500\u2500  ", "***", "..."].forEach(l => assert.equal(eng._ehLinhaSeparadora(l), true, l));
-        ["", "--", "10,00 PIX", "CLIENTE A:", "-- a --", "1---", null, undefined].forEach(l => assert.equal(eng._ehLinhaSeparadora(l), false, String(l)));
+        ["6 - VENDEDOR A:", "Pedido 1:", "10,00 PIX:", "CLIENTE A:", "+ 2994(R$34,62)", "", null].forEach(l => assert.equal(eng._ehLinhaPedido(l), false, String(l)));
     });
     test("_dividirPedidosDaLinha separa por | só quando cada parte começa com valor", () => {
         assert.deepEqual(eng._dividirPedidosDaLinha("177,00  CREDITO | 23,00 PIX"), ["177,00  CREDITO", "23,00 PIX"]);
