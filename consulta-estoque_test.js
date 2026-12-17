@@ -5,13 +5,13 @@
  *
  * @author Ruda Gabriel
  *
- * @version 2.25.0
+ * @version 2.26.0
  * @changelog
- *   2.25.0 - 2026-12-17 - Leitura por foto: testes do registro dos códigos
- *     digitados (ocr-manual.log): higienização dos eventos, gravação com sistema
- *     de arquivos falso, troca de arquivo, fila de gravações e rota
- *     POST /api/ocr-log; o código real da tela que monta o registro; tamanho do
- *     pior lote; cancelar interrompe a leitura. 234 testes.
+ *   2.26.0 - 2026-12-17 - Testes de _paradaParaConferencia (estoque de parada na
+ *     conferência, com zeros à esquerda), de _normalizarMargemCusto, do cálculo
+ *     do valor pelo custo, da sincronização do acréscimo na tela e da rota de
+ *     configuração (acréscimo sobre o custo de compra). Exemplos com
+ *     "Vendedor N:". 240 testes.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * EXECUÇÃO:
@@ -558,9 +558,9 @@ describe("Modo Automático — conferência de linhas já preenchidas", () => {
         assert.deepEqual(eng._comSeparadoresDePedidos(["1,00 PIX", "2,00 PIX"], 20), ["1,00 PIX", P, "2,00 PIX", V]);
         assert.deepEqual(eng._comSeparadoresDePedidos(["5,00\tPIX\t111(R$1,00) 222(R$2,00)"], 20), ["5,00\tPIX\t111(R$1,00)", "+ 222(R$2,00)", V]);
     });
-    test("saída de 'Pedido N:' e de 'A | B': a linha de ↑↓ fecha cada bloco", () => {
-        assert.deepEqual(eng._comSeparadoresDePedidos(["Pedido 1:", "139,00 CREDITO", "Pedido 2:", "177,00 CREDITO | 23,00 PIX"]),
-            ["Pedido 1:", "139,00 CREDITO", V, "Pedido 2:", "177,00 CREDITO | 23,00 PIX", V]);
+    test("saída de 'Vendedor N:' e de 'A | B': a linha de ↑↓ fecha cada bloco", () => {
+        assert.deepEqual(eng._comSeparadoresDePedidos(["Vendedor 1:", "139,00 CREDITO", "Vendedor 2:", "177,00 CREDITO | 23,00 PIX"]),
+            ["Vendedor 1:", "139,00 CREDITO", V, "Vendedor 2:", "177,00 CREDITO | 23,00 PIX", V]);
         assert.deepEqual(eng._comSeparadoresDePedidos([
             "CLIENTE A:", "333,00\tCREDITO\t8415(R$33,00)", "381,42 PIX [NAO ENCONTRADO]", "", "CLIENTE B:", "50,00 PIX | 20,00 CREDITO"
         ]), ["CLIENTE A:", "333,00\tCREDITO\t8415(R$33,00)", P, "381,42 PIX [NAO ENCONTRADO]", V, "CLIENTE B:", "50,00 PIX | 20,00 CREDITO", V]);
@@ -600,7 +600,7 @@ describe("Modo Automático — conferência de linhas já preenchidas", () => {
             ["CLIENTE A:", "10,00 PIX", "20,00 PIX"],
             ["6 - VENDEDOR A:", "250,00\tCREDITO\t2770(R$9,79) 2994(R$34,62) 8702(R$205,59)", "7 - VENDEDOR B:", "10,00\tPIX\t1234(R$10,00)", "5,00\tPIX\t5678(R$5,50)"],
             ["177,00\tCREDITO\t8415(R$33,00) 2*1234(R$20,00) | 23,00\tPIX\t5678(R$5,50) 9999(R$1,00) 8888(R$2,00) 7777(R$3,00)"],
-            ["1500,00\tCREDITO\t1234 5678 9999 4444 5555 6666", "", "Pedido 2:", "1,00 PIX", "Entregar amanhã", "", ""],
+            ["1500,00\tCREDITO\t1234 5678 9999 4444 5555 6666", "", "Vendedor 2:", "1,00 PIX", "Entregar amanhã", "", ""],
             ["250,00 CREDITO 2770(R$9,79) 2994(R$34,62) 8702(R$205,59)", "197,00 PIX [NAO ENCONTRADO]"],
             [],
         ];
@@ -730,7 +730,7 @@ describe("Modo Automático — conferência de linhas já preenchidas", () => {
         const linha = () => {
             const k = rnd();
             if (k < 0.6) return pedido();
-            if (k < 0.72) return pick(["6 - VENDEDOR A:", "Pedido 2:"]);
+            if (k < 0.72) return pick(["6 - VENDEDOR A:", "Vendedor 2:"]);
             if (k < 0.82) return "";
             if (k < 0.9) return pick(["+ 5", "+ observação", "texto livre", "10,00 PIX |"]);
             return pick(["-----", V, P]);
@@ -746,12 +746,12 @@ describe("Modo Automático — conferência de linhas já preenchidas", () => {
         }
     });
     test("_ehCabecalhoSecao: termina com ':', mesmo começando com número", () => {
-        ["Pedido 1:", "CLIENTE A:", "6 - VENDEDOR A:", "  7 - VENDEDOR B:  "].forEach(l => assert.equal(eng._ehCabecalhoSecao(l), true, l));
+        ["Vendedor 1:", "CLIENTE A:", "6 - VENDEDOR A:", "  7 - VENDEDOR B:  "].forEach(l => assert.equal(eng._ehCabecalhoSecao(l), true, l));
         ["", "   ", "250,00 CREDITO", "6 - VENDEDOR A", "Entregar amanhã", null].forEach(l => assert.equal(eng._ehCabecalhoSecao(l), false, String(l)));
     });
     test("_ehLinhaPedido: começa com valor e não é cabeçalho", () => {
         ["250,00\tCREDITO", "  139,00  CREDITO  ", "23,00 PIX"].forEach(l => assert.equal(eng._ehLinhaPedido(l), true, l));
-        ["6 - VENDEDOR A:", "Pedido 1:", "10,00 PIX:", "CLIENTE A:", "+ 2994(R$34,62)", "", null].forEach(l => assert.equal(eng._ehLinhaPedido(l), false, String(l)));
+        ["6 - VENDEDOR A:", "Vendedor 1:", "10,00 PIX:", "CLIENTE A:", "+ 2994(R$34,62)", "", null].forEach(l => assert.equal(eng._ehLinhaPedido(l), false, String(l)));
     });
     test("_dividirPedidosDaLinha separa por | só quando cada parte começa com valor", () => {
         assert.deepEqual(eng._dividirPedidosDaLinha("177,00  CREDITO | 23,00 PIX"), ["177,00  CREDITO", "23,00 PIX"]);
@@ -792,6 +792,36 @@ describe("Modo Automático — conferência de linhas já preenchidas", () => {
     test("_conferirGrupoNoEstoque respeita o estoque de parada da lista personalizada", () => {
         const r = eng._conferirGrupoNoEstoque([{ cod: "02080", qtd: 8, preco: null }], buscar, {}, { "02080": 3 }, 0);
         assert.equal(r.ok, false);
+    });
+    test("_paradaParaConferencia: o estoque de parada vale pelo código do item, mesmo com zeros à esquerda diferentes", () => {
+        // a lista diz "2080", mas o item do banco é "02080": a chave tem de ser a do item
+        const lista = [{ codigo: "2080", estoqueParada: 3 }];
+        const parada = eng._paradaParaConferencia(lista, buscar);
+        assert.equal(parada["02080"], 3);
+        assert.equal(parada["2080"], undefined);
+        const r = eng._conferirGrupoNoEstoque([{ cod: "2080", qtd: 8, preco: null }], buscar, {}, parada, 0);
+        assert.equal(r.ok, false);
+        assert.equal(r.motivo, "estoque");
+        assert.equal(eng._conferirGrupoNoEstoque([{ cod: "2080", qtd: 7, preco: null }], buscar, {}, parada, 0).ok, true);
+        // sem o mapa pelo código do item (chave da lista), a parada era ignorada: 8 unidades passavam
+        assert.equal(eng._conferirGrupoNoEstoque([{ cod: "2080", qtd: 8, preco: null }], buscar, {}, { "2080": 3 }, 0).ok, true);
+    });
+    test("_paradaParaConferencia: primeira ocorrência do produto vale; inexistente e valor inválido são ignorados", () => {
+        // a 1ª ocorrência não tem parada: o produto fica sem parada, como no pool da busca
+        assert.deepEqual({ ...eng._paradaParaConferencia([{ codigo: "2080", estoqueParada: null }, { codigo: "02080", estoqueParada: 3 }], buscar) }, {});
+        assert.deepEqual({ ...eng._paradaParaConferencia([{ codigo: "02080", estoqueParada: 3 }, { codigo: "2080", estoqueParada: 5 }], buscar) }, { "02080": 3 });
+        assert.deepEqual({ ...eng._paradaParaConferencia([{ codigo: "472", estoqueParada: 3 }], buscar) }, {});                  // não existe
+        ["", null, undefined, -1, "x", NaN, Infinity].forEach(p => assert.deepEqual({ ...eng._paradaParaConferencia([{ codigo: "02080", estoqueParada: p }], buscar) }, {}, String(p)));
+        assert.deepEqual({ ...eng._paradaParaConferencia([{ codigo: "11962", estoqueParada: 0 }, { codigo: "02080", estoqueParada: "4" }], buscar) }, { "11962": 0, "02080": 4 });
+        // entradas inesperadas não quebram
+        [undefined, null, {}, "x", 5, [null, undefined, 7]].forEach(l => assert.deepEqual({ ...eng._paradaParaConferencia(l, buscar) }, {}, JSON.stringify(l)));
+        assert.deepEqual({ ...eng._paradaParaConferencia([{ codigo: "11962", estoqueParada: 1 }], null) }, {});
+        // código com nome de propriedade do objeto não confunde o mapa
+        const b2 = c => ({ codigo: c, estoque: 5 });
+        const p2 = eng._paradaParaConferencia([{ codigo: "constructor", estoqueParada: 2 }, { codigo: "__proto__", estoqueParada: 1 }], b2);
+        assert.equal(Object.getPrototypeOf({ ...p2 }), Object.prototype);
+        assert.equal(p2["constructor"], 2);
+        assert.equal(eng._qtdMaximaDisponivel(b2("x"), {}, p2, 0), 5);
     });
 });
 
@@ -1105,10 +1135,10 @@ describe("Modo Automático — separadores configuráveis", () => {
         assert.ok(eng._comSeparadoresDePedidos(ENTRADA, 36, { pedidos: "  ====  " }).includes("===="));
     });
     test("pedido com texto livre e títulos: a configuração não mexe no que não é pedido", () => {
-        const l = ["Pedido 1:", "10,00" + T + "PIX", "OBS: entregar hoje", "20,00" + T + "PIX", "Pedido 2:", "5,00" + T + "PIX"];
+        const l = ["Vendedor 1:", "10,00" + T + "PIX", "OBS: entregar hoje", "20,00" + T + "PIX", "Vendedor 2:", "5,00" + T + "PIX"];
         const cfg = { pedidos: { unidade: "#", quantidade: 5 }, vendedor: { unidade: "%", quantidade: 5 } };
         const a = f(l, cfg);
-        assert.deepEqual(a, ["Pedido 1:", "10,00" + T + "PIX", "OBS: entregar hoje", "20,00" + T + "PIX", "%%%%%", "Pedido 2:", "5,00" + T + "PIX", "%%%%%"]);
+        assert.deepEqual(a, ["Vendedor 1:", "10,00" + T + "PIX", "OBS: entregar hoje", "20,00" + T + "PIX", "%%%%%", "Vendedor 2:", "5,00" + T + "PIX", "%%%%%"]);
         assert.deepEqual(f(a, cfg), a);
     });
     test("aleatório: idempotência, convergência e conteúdo preservado com configurações válidas", () => {
@@ -1123,7 +1153,7 @@ describe("Modo Automático — separadores configuráveis", () => {
         });
         const linhaAleatoria = () => {
             const r = rnd();
-            if (r < 0.15) return pick(["Pedido 1:", "6 - VENDEDOR A:", "CLIENTE B:"]);
+            if (r < 0.15) return pick(["Vendedor 1:", "6 - VENDEDOR A:", "CLIENTE B:"]);
             if (r < 0.30) return "";
             if (r < 0.38) return pick(["OBS: entregar hoje", "texto livre", "- - -"]);
             const base = (1 + Math.floor(rnd() * 900)) + ",00" + T + pick(["PIX", "CREDITO"]);
@@ -1993,6 +2023,94 @@ describe("servidor — helpers puros", () => {
         assert.equal(srv._portaValida(65535, 1024), true);
         assert.equal(srv._portaValida(1023, 1024), false);
         assert.equal(srv._portaValida(3050.5, 1), false);
+    });
+
+    test("_normalizarMargemCusto: acréscimo sobre o custo de 0 a 100, com até 2 casas, aceitando vírgula", () => {
+        const n = srv._normalizarMargemCusto;
+        // válidos (o padrão de fábrica é 10)
+        [[10, 10], [0, 0], [100, 100], [12.5, 12.5], ["10", 10], [" 7,5 ", 7.5], ["12.345", 12.35], ["0", 0], ["100", 100], [10.004, 10], [33.335, 33.34]]
+            .forEach(([entrada, esperado]) => assert.equal(n(entrada), esperado, JSON.stringify(entrada)));
+        // inválidos: vazio, letra, sinal, notação científica, hexadecimal, fora da faixa, não finitos e outros tipos
+        ["", "  ", "abc", "10%", "-1", "+5", "1e1", "0x10", "100,01", "101", "1000", "10,", ",5", "1,2,3", "10 20", -0.5, -1, 100.01, 101, NaN, Infinity, -Infinity,
+         null, undefined, true, false, {}, [], [10], () => 10]
+            .forEach(entrada => assert.equal(n(entrada), null, String(typeof entrada === "function" ? "função" : JSON.stringify(entrada))));
+    });
+
+    // Código REAL da tela (extraído do arquivo, sem barra invertida) rodando num contexto isolado.
+    const telaDoAcrescimo = () => {
+        const vm = require("node:vm");
+        const src = fs.readFileSync(path.join(__dirname, "consulta-estoque.js"), "utf8");
+        const trecho = (ini, fim) => {
+            const a = src.indexOf(ini), b = src.indexOf(fim, a);
+            assert.ok(a > 0 && b > a, ini);
+            return src.slice(a, b);
+        };
+        const codigo = trecho("function _margemCustoPct(", "function _aplicarMargemNaTela(") +
+            trecho("function _valorCustoAuto(", "\n}\n") + "\n}\n" +
+            trecho("function _aplicarDadosItensFrescos(", "\n}\n") + "\n}\n";
+        assert.ok(!codigo.includes("\\"), "o trecho da tela não pode ter barra invertida");
+        const ctx = { _S: { margemCusto: 10 }, _limiteItens: 2000, _lpEstoquesReais: null, _lpConfiavel: true, aplicadas: 0 };
+        ctx._aplicarMargemNaTela = () => { ctx.aplicadas++; };
+        vm.createContext(ctx);
+        vm.runInContext(codigo, ctx);
+        return ctx;
+    };
+
+    test("tela: valor pelo custo usa o acréscimo configurado (padrão 10%) e o inválido volta ao padrão", () => {
+        const ctx = telaDoAcrescimo();
+        const v = (c, m) => { ctx._S.margemCusto = m; return ctx._valorCustoAuto({ custo: c }); };
+        assert.equal(v(8.90, 10), 9.79);
+        assert.equal(v(31.47, 10), 34.62);
+        assert.equal(v(8.90, 0), 8.9);
+        assert.equal(v(8.90, 100), 17.8);
+        assert.equal(v(8.90, 12.5), 10.01);
+        assert.equal(v(8.90, "12,5"), 9.79);                        // texto com vírgula não vale: cai no padrão
+        [undefined, null, "", "abc", -1, 101, NaN, Infinity].forEach(m => assert.equal(v(8.90, m), 9.79, String(m)));
+        // item sem custo válido
+        ctx._S.margemCusto = 10;
+        [0, -1, "x", null, undefined].forEach(c => assert.equal(ctx._valorCustoAuto({ custo: c }), null, String(c)));
+        assert.equal(ctx._valorCustoAuto(null), null);
+        // o texto do rótulo usa vírgula
+        ctx._S.margemCusto = 12.5; assert.equal(ctx._margemCustoTxt(), "12,5");
+        ctx._S.margemCusto = 10;   assert.equal(ctx._margemCustoTxt(), "10");
+    });
+
+    test("tela: ao receber os dados, o acréscimo novo é aplicado antes de qualquer outra coisa (outras telas e Modo Automático)", () => {
+        const ctx = telaDoAcrescimo();
+        ctx._aplicarDadosItensFrescos({ itens: [], margemCusto: 15 });
+        assert.equal(ctx._S.margemCusto, 15);
+        assert.equal(ctx.aplicadas, 1);
+        ctx._aplicarDadosItensFrescos({ itens: [], margemCusto: 15 });   // igual: não refaz a tela
+        assert.equal(ctx.aplicadas, 1);
+        ctx._aplicarDadosItensFrescos({ itens: [] });                    // servidor antigo, sem o campo: mantém
+        ctx._aplicarDadosItensFrescos({ itens: [], margemCusto: null });
+        assert.equal(ctx._S.margemCusto, 15);
+        assert.equal(ctx.aplicadas, 1);
+        ctx._aplicarDadosItensFrescos({ itens: [], margemCusto: 0 });    // zero é valor válido
+        assert.equal(ctx._S.margemCusto, 0);
+        assert.equal(ctx.aplicadas, 2);
+    });
+
+    test("POST /api/config: acréscimo inválido é recusado com 400; vírgula é aceita e a chave ausente mantém o atual", async () => {
+        const { Readable } = require("node:stream");
+        const chamar = async (corpo) => {
+            const r = {};
+            r.novo = await srv._lerEValidarPayloadConfig(Readable.from([Buffer.from(corpo)]), (m, s) => { r.erro = [m, s]; });
+            return r;
+        };
+        for (const ruim of ["abc", "101", "-1", "", "1e1", "0x10", "10%"]) {
+            const r = await chamar(JSON.stringify({ margemCusto: ruim }));
+            assert.equal(r.novo, null, ruim);
+            assert.equal(r.erro[1], 400, ruim);
+            assert.match(r.erro[0], /Acr\u00e9scimo sobre o custo/, ruim);
+        }
+        assert.equal((await chamar(JSON.stringify({ margemCusto: 101 }))).erro[1], 400);   // número fora da faixa
+        assert.equal((await chamar(JSON.stringify({ margemCusto: -1 }))).erro[1], 400);
+        assert.equal((await chamar(JSON.stringify({ margemCusto: "12,5" }))).novo.margemCusto, 12.5);
+        assert.equal((await chamar(JSON.stringify({ margemCusto: 0 }))).novo.margemCusto, 0);
+        assert.equal((await chamar(JSON.stringify({ margemCusto: 100 }))).novo.margemCusto, 100);
+        const ausente = (await chamar(JSON.stringify({}))).novo.margemCusto;              // sem a chave: fica o valor atual
+        assert.ok(Number.isFinite(ausente) && ausente >= 0 && ausente <= 100);
     });
 
     test("cópia embutida do engine (_ENGINE_SRC) é idêntica a estoque-engine.js", () => {

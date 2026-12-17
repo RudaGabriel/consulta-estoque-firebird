@@ -3,17 +3,12 @@
  *
  * @author Ruda Gabriel
  *
- * @version 1.14.0
+ * @version 1.15.0
  * @changelog
- *   1.14.0 - 2026-12-17 - Modo Automático: separadores configuráveis. Os dois
- *     separadores (após cada item e após cada vendedor) podem ser desligados e
- *     ter modelo, texto e quantidade escolhidos (SEPARADORES_PADRAO,
- *     SEPARADORES_MODELOS, _normalizarSeparadores, _montarSeparador,
- *     _linhasSeparadoras). _ehLinhaSeparadora reconhece qualquer linha só de
- *     símbolos, e _comSeparadoresDePedidos recebe a configuração. Os símbolos
- *     são contados por caractere visível (_contarVisiveis: um emoji vale 1, com
- *     tom de pele ou seletor de variação também), e _motivoUnidadeInvalida diz
- *     por que um texto não serve de separador.
+ *   1.15.0 - 2026-12-17 - Novo _paradaParaConferencia: o estoque de parada da
+ *     lista personalizada indexado pelo código do item como a conferência o
+ *     enxerga (zeros à esquerda diferentes do digitado na lista). Comentário do
+ *     exemplo com "Vendedor 1:".
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * ARQUITETURA:
@@ -844,7 +839,7 @@
         if (t === "") return "";
         return _ehLinhaSeparadora(t) ? t : padrao;
     }
-    // Cabeçalho de seção: termina com ":" ("Pedido 1:", "CLIENTE A:" ou
+    // Cabeçalho de seção: termina com ":" ("Vendedor 1:", "CLIENTE A:" ou
     // "6 - VENDEDOR A:"). Vale mesmo quando começa com número: o número do
     // cabeçalho não é o valor de um pedido.
     function _ehCabecalhoSecao(linha) {
@@ -1111,6 +1106,33 @@
             return { ok: false, motivo: "soma", cod: null };
         }
         return { ok: true, consumo: ordem.map(function(k2) { return porCod[k2]; }) };
+    }
+
+    // ── _paradaParaConferencia ────────────────────────────────────────────────
+    // Estoque de parada da lista personalizada indexado pelo código do item COMO
+    // A CONFERÊNCIA O ENXERGA: buscarItem(codigo) devolve o item do catálogo ou do
+    // pool, cujo código pode ter zeros à esquerda diferentes do digitado na lista
+    // ("2080" x "02080"). _qtdMaximaDisponivel procura o limite pelo código do
+    // item; com a chave errada o estoque de parada era ignorado. A primeira
+    // ocorrência de cada produto vale, inclusive a que não tem estoque de parada
+    // (mesma regra do pool da busca). Código que não existe é ignorado.
+    function _paradaParaConferencia(lista, buscarItem) {
+        var saida = Object.create(null), vistos = Object.create(null);
+        if (!Array.isArray(lista) || typeof buscarItem !== "function") return saida;
+        for (var i = 0; i < lista.length; i++) {
+            var lp = lista[i];
+            if (!lp) continue;
+            var item = buscarItem(lp.codigo);
+            if (!item) continue;
+            var chave = String(item.codigo);
+            if (vistos[chave]) continue;
+            vistos[chave] = true;
+            var p = lp.estoqueParada;
+            if (p == null || p === "") continue;
+            p = Number(p);
+            if (Number.isFinite(p) && p >= 0) saida[chave] = p;
+        }
+        return saida;
     }
 
     // ── _diffTermosFaltantes ──────────────────────────────────────────────────
@@ -1476,6 +1498,7 @@
         _ehLinhaPedido                     : _ehLinhaPedido,
         _ehCabecalhoSecao                  : _ehCabecalhoSecao,
         _conferirGrupoNoEstoque            : _conferirGrupoNoEstoque,
+        _paradaParaConferencia             : _paradaParaConferencia,
         // Funções assíncronas de busca
         encontrarGruposAsync                        : encontrarGruposAsync,
         encontrarCombinacoesComRepeticaoAsync        : encontrarCombinacoesComRepeticaoAsync
