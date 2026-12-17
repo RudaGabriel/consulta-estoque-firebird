@@ -4,12 +4,12 @@
 
 ### Consulta do estoque disponível de um ERP com banco Firebird, com combinações de produtos que somam um valor em R$, Modo Automático e leitura de listas escritas à mão por foto
 
-<img alt="sistema: v5.76.0" src="https://img.shields.io/badge/sistema-v5.76.0-2563EB?style=flat">
+<img alt="sistema: v5.77.0" src="https://img.shields.io/badge/sistema-v5.77.0-2563EB?style=flat">
 <img alt="plataforma: Windows" src="https://img.shields.io/badge/plataforma-Windows%20%28servidor%29%20%C2%B7%20qualquer%20navegador-0078D4?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nd2hpdGUnPjxyZWN0IHg9JzMnIHk9JzMnIHdpZHRoPSc4JyBoZWlnaHQ9JzgnLz48cmVjdCB4PScxMycgeT0nMycgd2lkdGg9JzgnIGhlaWdodD0nOCcvPjxyZWN0IHg9JzMnIHk9JzEzJyB3aWR0aD0nOCcgaGVpZ2h0PSc4Jy8%2BPHJlY3QgeD0nMTMnIHk9JzEzJyB3aWR0aD0nOCcgaGVpZ2h0PSc4Jy8%2BPC9zdmc%2B&logoColor=white">
 <img alt="idioma: pt-BR" src="https://img.shields.io/badge/idioma-pt--BR-16A34A?style=flat">
 <img alt="banco: somente leitura" src="https://img.shields.io/badge/banco-somente%20leitura-DC2626?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTEyIDIyczgtNCA4LTEwVjVsLTgtMy04IDN2N2MwIDYgOCAxMCA4IDEweicvPjxwYXRoIGQ9J205IDEyIDIgMiA0LTQnLz48L3N2Zz4%3D&logoColor=white">
 <img alt="funciona: sem internet" src="https://img.shields.io/badge/funciona-sem%20internet-0891B2?style=flat">
-<img alt="testes: 240 passando" src="https://img.shields.io/badge/testes-240%20passando-22C55E?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTkgMnY2TDQgMTlhMiAyIDAgMCAwIDEuOCAzaDEyLjRhMiAyIDAgMCAwIDEuOC0zTDE1IDhWMicvPjxwYXRoIGQ9J004IDJoOCcvPjxwYXRoIGQ9J003IDE1aDEwJy8%2BPC9zdmc%2B&logoColor=white">
+<img alt="testes: 265 passando" src="https://img.shields.io/badge/testes-265%20passando-22C55E?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTkgMnY2TDQgMTlhMiAyIDAgMCAwIDEuOCAzaDEyLjRhMiAyIDAgMCAwIDEuOC0zTDE1IDhWMicvPjxwYXRoIGQ9J004IDJoOCcvPjxwYXRoIGQ9J003IDE1aDEwJy8%2BPC9zdmc%2B&logoColor=white">
 <img alt="licença: proprietária" src="https://img.shields.io/badge/licen%C3%A7a-propriet%C3%A1ria-6B7280?style=flat">
 
 <img alt="Node.js: 18+" src="https://img.shields.io/badge/Node.js-18%2B-339933?style=flat&logo=nodedotjs&logoColor=white">
@@ -248,7 +248,13 @@ Por que não usar um leitor de texto pronto: testado nas mesmas folhas, ele acer
 - **Somente leitura:** as consultas usam transações `READ UNCOMMITTED`, que são sempre desfeitas (rollback) no final, sem bloquear o ERP.
 - **Itens exibidos:** estoque **> 0** (arredondado em 3 casas), descrição preenchida, código único, sem proibidos e sem inativos.
 - **Inativos:** a coluna `ATIVO`/`ATIVADO`/`SITUACAO`/`STATUS` é comparada com `N`, `I`, `X` e `F`. Qualquer outro valor conta como ativo.
-- **Banco encontrado automaticamente:** se o banco configurado não abrir, o sistema procura sozinho onde ele está e **atualiza a configuração**. A meta é ler o banco **pela rede**: (1) a configuração do próprio ERP (`.ini`/`.cfg` desta máquina, das unidades de rede mapeadas e do compartilhamento `\\SERVIDOR\ERP`, e os atalhos do ERP na Área de Trabalho/Menu Iniciar); (2) os servidores da rede, pelo nome (que não muda quando o IP muda), o configurado, o nome `SERVIDOR` e a varredura (LAN, Tailscale e cabo direto `169.254`), testando caminhos nas unidades `C:` a `H:`; (3) **só por último** o Firebird desta máquina (`127.0.0.1`). Só aceita arquivos chamados `SMALL.FDB` e só conecta num banco que abre **e** tem a tabela de produtos do ERP. O `.FDB` nunca é aberto por compartilhamento (só o `.ini` é lido). Para travar o host, use `"fbHostFixo": true`.
+- **Banco encontrado automaticamente:** se o banco configurado não abrir, o sistema procura sozinho onde ele está e **atualiza a configuração**. **O nome do arquivo não importa:** qualquer arquivo `.fdb` serve, e o sistema só conecta num banco que abre **e** tem a tabela de produtos do ERP (os bancos do próprio Firebird são ignorados na busca pelo disco). Para travar o servidor e impedir que a busca o troque, use `"fbHostFixo": true` (preencha também o caminho do banco).
+  - **Onde procura, nesta ordem (sempre pela rede primeiro):**
+    1. a configuração do próprio ERP: os arquivos `.ini`, `.cfg` e `.conf` que citam um arquivo `.fdb`, lidos neste computador, nas unidades de rede mapeadas, nos compartilhamentos dos servidores conhecidos e nas pastas dos atalhos que apontam para a rede (Área de Trabalho e Menu Iniciar). O `desktop.ini` do Windows não conta;
+    2. os servidores da rede, pelo nome (que não muda quando o IP muda): o configurado, o de nome `SERVIDOR`, os citados nesses arquivos e nos atalhos e os achados pela varredura da rede (rede local, Tailscale e cabo direto). Em cada um, testa os caminhos achados e os mesmos caminhos nas unidades `C:` a `H:`;
+    3. **só por último**, o Firebird deste computador, apenas com caminhos do disco local.
+  - **Havendo vários arquivos `.fdb` neste computador:** tenta primeiro os que não parecem cópia (palavra inteira no caminho, como backup, cópia, antigo, offline, teste ou temp), depois os que têm um `.ini` na mesma pasta e, por fim, o alterado mais recentemente. Os que parecem cópia são testados por último e ainda valem se forem o único banco que abre; na busca pelo disco, no máximo 20 deles entram na lista.
+  - **Cuidados:** os compartilhamentos só são lidos nos servidores que respondem na porta de arquivos (445 ou 139). Em cada etapa da busca, o servidor que não responde na porta do Firebird ou que recusa o usuário e a senha não é testado de novo. O arquivo `.FDB` nunca é aberto por compartilhamento: só os arquivos de configuração e os nomes das pastas são lidos.
 - **Estoque mínimo:** os itens acima do mínimo vêm primeiro. Se faltar item para completar a lista, entram os que estão abaixo do mínimo, mas nunca os zerados.
 - **Proibidos:** no padrão de fábrica a lista vem **vazia**. Cadastre os termos da sua loja em **Configurações > Palavras Proibidas** (ou na chave `proibidos` do `config.json`). A comparação é por trecho da descrição, sem diferenciar maiúsculas e minúsculas. O campo aceita um termo por linha; se você colar a lista separada por vírgula, ponto e vírgula, `|` ou como JSON, ela é **convertida automaticamente** (maiúsculas, sem repetidos). Vírgula entre números, como em `1,5KG`, é mantida.
 - **Proteções:** cada carga tem tempo máximo de 60 s. Duas cargas nunca rodam ao mesmo tempo. Pedidos feitos durante uma carga ficam na fila e rodam assim que ela termina.
@@ -266,7 +272,7 @@ O arquivo é **opcional**: sem ele, o sistema detecta o banco sozinho. Quase tod
   "appName": "Consulta de Estoque",
   "fbHost": "192.168.0.10",
   "fbPort": 3050,
-  "fdbPath": "C:\\Dados\\SMALL.FDB",
+  "fdbPath": "C:\\Dados\\BANCO.FDB",
   "fbUser": "SYSDBA",
   "fbPassword": "sua-senha",
   "portaEstoque": 7888,
@@ -280,10 +286,10 @@ O arquivo é **opcional**: sem ele, o sistema detecta o banco sozinho. Quase tod
 | Campo | Padrão | Descrição |
 |---|---|---|
 | `appName` | `Consulta de Estoque` | Nome exibido na interface (mudar exige reiniciar). |
-| `fbHost` | detectado | IP ou nome do servidor Firebird. A busca automática procura **primeiro o servidor da rede** (pelas unidades mapeadas, pelos `.ini` e atalhos do ERP, pelo nome `SERVIDOR` e pela varredura da rede) e só por último o Firebird desta máquina (`127.0.0.1`). |
+| `fbHost` | detectado | IP ou nome do servidor Firebird. A busca automática procura **primeiro o servidor da rede** (pelas unidades mapeadas, pelos `.ini` do ERP e pelos atalhos que apontam para a rede, pelo nome `SERVIDOR` e pela varredura da rede) e só por último o Firebird desta máquina (`127.0.0.1`). |
 | `fbPort` | `3050` | Porta do Firebird, de 1 a 65535. |
-| `fdbPath` | detectado | Caminho do `SMALL.FDB` **no servidor do banco**. A busca automática só aceita arquivos chamados `SMALL.FDB`. |
-| `fbHostFixo` | `false` | `true` impede a busca automática de trocar o servidor e o caminho configurados. |
+| `fdbPath` | detectado | Caminho do arquivo `.fdb` **no servidor do banco**, como o servidor o enxerga (por exemplo, `C:\Dados\BANCO.FDB`). O nome do arquivo é livre: a busca automática aceita qualquer `.fdb` que abra e tenha a tabela de produtos do ERP. Sem este campo, vale `C:\Dados\BANCO.FDB`. |
+| `fbHostFixo` | `false` | `true` impede a busca automática de trocar o servidor e o caminho configurados. Com ele, preencha também o caminho do banco. |
 | `fbUser` / `fbPassword` | `SYSDBA` / padrão de instalação | Credenciais do Firebird. Sem senha configurada, o log mostra um aviso de segurança. |
 | `portaEstoque` | `7888` | Porta HTTP da interface, de 1024 a 65535 (mudar exige reiniciar). |
 | `estoqueMinimo` | `5` | Itens abaixo desse valor só entram para completar a lista. Nas sugestões (Agrupar, Combinar e Modo Automático), um item só é usado se, depois do uso, o estoque continuar maior ou igual a esse valor. |
@@ -388,7 +394,7 @@ Uma única biblioteca no servidor (`node-firebird`); o resto é o próprio Node.
 | Leitura por foto | `ocr-digitos.js` + redes próprias | 1.3.1 | Separação dos números na foto e leitura dos dígitos no navegador, sem internet |
 | Treino das redes | [PyTorch](https://pytorch.org) + [MNIST](https://yann.lecun.com/exdb/mnist/) | — | Scripts de `ferramentas/ocr/` (fora do uso diário) |
 | Inicializador | `consulta-estoque.bat` (Windows) | 5.33.0 | Instala, verifica, inicia, reinicia sozinho e encerra sem perder dados |
-| Testes | `node:test` + `node:assert` | Node 18+ | 240 testes com Firebird simulado |
+| Testes | `node:test` + `node:assert` | Node 18+ | 265 testes com Firebird simulado |
 | Teste da tela | Playwright | — | Fluxos da interface, Modo Automático e leitura por foto |
 
 ---
@@ -401,8 +407,8 @@ node validar-client.js             # sintaxe do JavaScript da interface
 node --test consulta-estoque_test.js
 ```
 
-- **240 testes**, sem banco real: motor de cálculo, servidor (configuração, lista personalizada, SQL gerado, processamento do estoque, carga com um **Firebird simulado** e o registro dos códigos digitados na leitura por foto) e leitor por foto (redes, decisão e conferência com o banco).
-- A suíte **não conecta no banco, não abre porta e não grava arquivos**, por isso o `.bat` pode executá-la a cada inicialização.
+- **265 testes**, sem banco real: motor de cálculo, servidor (configuração, lista personalizada, SQL gerado, processamento do estoque, carga com um **Firebird simulado** e o registro dos códigos digitados na leitura por foto) e leitor por foto (redes, decisão e conferência com o banco).
+- A suíte **não conecta no banco, não abre porta e não grava nada na pasta do sistema** (só cria pastas temporárias do computador e as apaga ao final), por isso o `.bat` pode executá-la a cada inicialização.
 
 ---
 
@@ -411,6 +417,7 @@ node --test consulta-estoque_test.js
 ## 🔒 Segurança
 
 - O servidor fica acessível **na rede local** (`0.0.0.0`) de propósito, para os outros PCs da loja usarem. **Não exponha a porta na internet:** não há login.
+- Na busca automática, o usuário e a senha do Firebird configurados são testados nos servidores que a busca encontra, e só nos que respondem na porta do Firebird. A busca lê apenas nomes de pastas e de compartilhamentos, os atalhos da Área de Trabalho e do Menu Iniciar e os arquivos `.ini`, `.cfg` e `.conf` (o `.FDB` nunca é aberto por compartilhamento) e nunca grava no ERP.
 - A senha do Firebird fica em texto no `config.json`. Proteja a pasta do servidor e troque a senha padrão `masterkey`.
 - A interface trata todo texto vindo do banco antes de exibir, para impedir a injeção de HTML (XSS). Os valores enviados ao banco usam parâmetros, e os nomes de tabela e coluna são validados.
 
@@ -426,6 +433,8 @@ node --test consulta-estoque_test.js
 | "Timeout ao carregar dados" | Banco ou rede lentos. O servidor tenta de novo quando você clica em **Atualizar**. |
 | "Porta 7888 já está em uso" | Se for um servidor antigo deste sistema, o `.bat` encerra sozinho, sem perder dados. Se for outro programa, mude `portaEstoque`. |
 | Nenhum item aparece | Veja no log a linha `Colunas:`, que mostra a tabela e as colunas detectadas. |
+| O sistema não acha o banco sozinho | O aviso no log diz o motivo: servidor sem resposta, usuário ou senha do Firebird recusados, ou banco não encontrado. Informe o servidor e o caminho do banco em **Configurações (⚙)**. No primeiro início, sem `config.json`, a busca demora mais e a tela mostra "Falha de conexão" até ela terminar. |
+| O sistema lê um banco parado (uma cópia) | Informe o servidor e o caminho certos em **Configurações (⚙)** e marque `"fbHostFixo": true` no `config.json` para a busca não trocar. Apagar o `config.json` também força uma nova busca, mas apaga as outras configurações. |
 | A leitura por foto mostra "Falha na leitura" | Confira se `ocr-digitos.js` e `ocr-digitos-modelos.js` estão na pasta do sistema. Fotos HEIC do iPhone precisam ser convertidas para JPG ou PNG. |
 | Clicar na janela do `.bat` trava o sistema | Já resolvido: o `.bat` desativa o "Modo de Edição Rápida" do console logo ao abrir, antes de qualquer verificação. Não é preciso apertar nenhuma tecla em nenhum momento. |
 

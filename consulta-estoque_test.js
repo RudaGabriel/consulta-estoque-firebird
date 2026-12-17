@@ -5,13 +5,16 @@
  *
  * @author Ruda Gabriel
  *
- * @version 2.26.0
+ * @version 2.27.0
  * @changelog
- *   2.26.0 - 2026-12-17 - Testes de _paradaParaConferencia (estoque de parada na
- *     conferência, com zeros à esquerda), de _normalizarMargemCusto, do cálculo
- *     do valor pelo custo, da sincronização do acréscimo na tela e da rota de
- *     configuração (acréscimo sobre o custo de compra). Exemplos com
- *     "Vendedor N:". 240 testes.
+ *   2.27.0 - 2026-12-17 - Testes da descoberta do banco sem preferência de nome
+ *     (_ehArquivoFdb, _pareceCopia, _compararLocais, _copiasPorUltimo,
+ *     _caminhosConhecidos, _buscarArquivosFdbLocais, _expandirPastas,
+ *     _extrairCompartilhamentos, _extrairBancosDeIni, _hostValidoParaRede,
+ *     _primeiraCombinacaoQueAbre, _textoCitaBanco, _lerInisDoErp,
+ *     _ehFalhaDeAutenticacao, _extrairUncDeAtalho e _bancoAutoSuspeito), com
+ *     nomes neutros. As pastas temporárias dos testes são apagadas ao final.
+ *     265 testes.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * EXECUÇÃO:
@@ -1388,6 +1391,21 @@ const Module = require("node:module");
 const fs     = require("node:fs");
 const path   = require("node:path");
 
+// Pasta temporária de um teste, removida ao final dele (a suíte não deixa arquivos para trás).
+// O sufixo aleatório do sistema pode, por acaso, formar um termo de cópia (ex.: "tmp1"):
+// nesse caso a pasta é apagada e sorteada de novo, para não afetar os testes da ordem.
+function pastaTemp(t, prefixo) {
+    const srv = require("./consulta-estoque.js");
+    let dir = null;
+    for (let i = 0; i < 20; i++) {
+        dir = fs.mkdtempSync(path.join(require("os").tmpdir(), prefixo));
+        if (!srv._pareceCopia(path.join(dir, "BANCO.FDB"))) break;
+        try { fs.rmSync(dir, { recursive: true, force: true }); } catch (_) {}
+    }
+    t.after(() => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch (_) {} });
+    return dir;
+}
+
 // Banco falso, configurável por teste.
 const bancoFalso = {
     linhas: [],          // linhas da tabela ESTOQUE
@@ -2319,24 +2337,95 @@ describe("descoberta automática do banco", () => {
         assert.deepEqual(srvMod._classificarRedes(null), []);
     });
 
-    test("_buscarArquivosFdbLocais acha SMALL.FDB e ignora bancos do Firebird", async () => {
-        const raiz = fs.mkdtempSync(path.join(require("os").tmpdir(), "fdb-"));
+    test("_buscarArquivosFdbLocais aceita qualquer nome de .fdb e ignora bancos do Firebird", async (t) => {
+        const raiz = pastaTemp(t, "fdb-");
         const mk = (rel) => { const f = path.join(raiz, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, "x"); return f; };
         mk("Firebird/security3.fdb");
         mk("Firebird/examples/employee.fdb");
-        mk("Outros/backup/VELHO.FDB");
-        const alvo = mk("Clientes/SmallSoft/Small Commerce/SMALL.FDB");
+        const velho = mk("Outros/backup/VELHO.FDB");
+        const alvo = mk("Clientes/ERP/Dados/BANCO.FDB");
+        const outro = mk("Clientes/qualquer nome.fdb");
         const achados = await srvMod._buscarArquivosFdbLocais([raiz], { prazoMs: 5000 });
-        assert.equal(achados[0], alvo, "SMALL.FDB vem primeiro");
-        assert.ok(!achados.some(a => /security3|employee/i.test(a)), "bancos do Firebird são ignorados");
-        assert.ok(!achados.some(a => /VELHO\.FDB$/.test(a)), "5.52: só SMALL.FDB entra (outros .FDB nunca)");
+        assert.ok(achados.includes(alvo), "o banco com qualquer nome entra");
+        assert.ok(achados.includes(outro), "nome com espaço também entra");
+        assert.ok(achados.includes(velho), "5.77: nenhum .fdb é excluído pelo nome (só ordenado)");
+        assert.ok(!achados.some(a => /security3|employee/i.test(a)), "bancos do próprio Firebird são ignorados");
     });
 
-    test("_buscarArquivosFdbLocais respeita a profundidade máxima", async () => {
-        const raiz = fs.mkdtempSync(path.join(require("os").tmpdir(), "fdb-"));
+    test("_buscarArquivosFdbLocais ordena: .ini ao lado primeiro, depois o mais recente", async (t) => {
+        const raiz = pastaTemp(t, "fdb-");
+        const mk = (rel, mtimeSeg) => {
+            const f = path.join(raiz, rel);
+            fs.mkdirSync(path.dirname(f), { recursive: true });
+            fs.writeFileSync(f, rel.endsWith(".ini") ? "Database=C:\\x\\BANCO.FDB" : "x");
+            if (mtimeSeg) fs.utimesSync(f, mtimeSeg, mtimeSeg);
+            return f;
+        };
+        const antigoComIni = mk("a/BANCO.FDB", 1000000);
+        mk("a/erp.ini", 1000000);
+        const recente = mk("b/OUTRO.FDB", 2000000);
+        const meio = mk("c/TERCEIRO.FDB", 1500000);
+        const achados = await srvMod._buscarArquivosFdbLocais([raiz], { prazoMs: 5000 });
+        assert.deepEqual(achados, [antigoComIni, recente, meio]);
+    });
+
+    test("_buscarArquivosFdbLocais anota em pastasIni só as pastas cujo .ini cita um .fdb", async (t) => {
+        const raiz = pastaTemp(t, "fdb-");
+        const mk = (rel, txt) => { const f = path.join(raiz, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, txt); return f; };
+        mk("erp/BANCO.FDB", "x");
+        mk("erp/config.ini", "[Banco]\nDatabase=C:\\ERP\\BANCO.FDB\n");
+        mk("outro/leia.ini", "[Geral]\nNome=Loja\n");
+        mk("sem/dado.txt", "x");
+        const pastasIni = [];
+        await srvMod._buscarArquivosFdbLocais([raiz], { prazoMs: 5000, pastasIni });
+        assert.deepEqual(pastasIni, [path.join(raiz, "erp")]);
+    });
+
+    test("_buscarArquivosFdbLocais respeita o teto de arquivos (padrão 60)", async (t) => {
+        const raiz = pastaTemp(t, "fdb-");
+        for (let i = 0; i < 70; i++) fs.writeFileSync(path.join(raiz, "b" + i + ".fdb"), "x");
+        assert.equal((await srvMod._buscarArquivosFdbLocais([raiz], { prazoMs: 5000 })).length, 60);
+        assert.equal((await srvMod._buscarArquivosFdbLocais([raiz], { prazoMs: 5000, maxArquivos: 5 })).length, 5);
+    });
+
+    test("_buscarArquivosFdbLocais: desktop.ini não conta como .ini ao lado e as cópias não ocupam o teto", async (t) => {
+        const raiz = pastaTemp(t, "fdb-");
+        const mk = (rel, txt, mtimeSeg) => {
+            const f = path.join(raiz, rel);
+            fs.mkdirSync(path.dirname(f), { recursive: true });
+            fs.writeFileSync(f, txt);
+            if (mtimeSeg) fs.utimesSync(f, mtimeSeg, mtimeSeg);
+            return f;
+        };
+        // "a" tem só um desktop.ini; "b" tem um .ini de verdade (e é mais antigo): "b" vence.
+        const a = mk("a/BANCO.FDB", "x", 2000000);
+        mk("a/desktop.ini", "[.ShellClassInfo]", 2000000);
+        const b = mk("b/OUTRO.FDB", "x", 1000000);
+        mk("b/erp.ini", "Database=C:\\x\\BANCO.FDB", 1000000);
+        const achados = await srvMod._buscarArquivosFdbLocais([raiz], { prazoMs: 5000 });
+        assert.deepEqual(achados, [b, a]);
+        // 40 cópias datadas não impedem de achar os bancos normais (no máximo 20 cópias são anotadas).
+        const raiz2 = pastaTemp(t, "fdb-");
+        fs.mkdirSync(path.join(raiz2, "Backup"));
+        for (let i = 0; i < 40; i++) fs.writeFileSync(path.join(raiz2, "Backup", "b" + i + ".fdb"), "x");
+        fs.mkdirSync(path.join(raiz2, "Dados"));
+        fs.writeFileSync(path.join(raiz2, "Dados", "BANCO.FDB"), "x");
+        const r2 = await srvMod._buscarArquivosFdbLocais([raiz2], { prazoMs: 5000, maxArquivos: 25 });
+        assert.equal(r2[0], path.join(raiz2, "Dados", "BANCO.FDB"), "o banco normal vem antes das cópias");
+        assert.equal(r2.length, 21, "1 normal + 20 cópias");
+    });
+
+    test("_buscarArquivosFdbLocais tolera pasta inexistente e lista vazia", async () => {
+        assert.deepEqual(await srvMod._buscarArquivosFdbLocais(["/nao/existe/mesmo"], { prazoMs: 2000 }), []);
+        assert.deepEqual(await srvMod._buscarArquivosFdbLocais([], { prazoMs: 2000 }), []);
+        assert.deepEqual(await srvMod._buscarArquivosFdbLocais(null, { prazoMs: 2000 }), []);
+    });
+
+    test("_buscarArquivosFdbLocais respeita a profundidade máxima", async (t) => {
+        const raiz = pastaTemp(t, "fdb-");
         const fundo = path.join(raiz, "a", "b", "c", "d");
         fs.mkdirSync(fundo, { recursive: true });
-        fs.writeFileSync(path.join(fundo, "SMALL.FDB"), "x");
+        fs.writeFileSync(path.join(fundo, "BANCO.FDB"), "x");
         assert.deepEqual(await srvMod._buscarArquivosFdbLocais([raiz], { maxProf: 2 }), []);
         assert.equal((await srvMod._buscarArquivosFdbLocais([raiz], { maxProf: 6 })).length, 1);
     });
@@ -2344,13 +2433,37 @@ describe("descoberta automática do banco", () => {
     test("_primeiraCombinacaoQueAbre devolve o par host+caminho que abre", async () => {
         const combos = [
             { host: "127.0.0.1", caminho: "C:\\errado.FDB" },
-            { host: "127.0.0.1", caminho: "D:\\Dados\\SMALL.FDB" },
-            { host: "192.168.1.3", caminho: "SMALL" }
+            { host: "127.0.0.1", caminho: "D:\\Dados\\BANCO.FDB" },
+            { host: "192.168.1.3", caminho: "E:\\Dados\\BANCO.FDB" }
         ];
         const r = await srvMod._primeiraCombinacaoQueAbre(combos,
-            (h, c) => Promise.resolve(c === "D:\\Dados\\SMALL.FDB" ? { ok: true } : { ok: false, motivo: "I/O error" }));
+            (h, c) => Promise.resolve(c === "D:\\Dados\\BANCO.FDB" ? { ok: true } : { ok: false, motivo: "I/O error" }));
         assert.deepEqual(r.combo, combos[1]);
         assert.equal(r.falhas.length, 1);
+    });
+
+    test("_primeiraCombinacaoQueAbre: servidor que recusa o usuário/senha não é testado de novo, e os outros seguem", async () => {
+        const vistos = [];
+        const sonda = (host, caminho) => {
+            vistos.push(host + "|" + caminho);
+            if (host === "PC-LOJA") return Promise.resolve({ ok: false, auth: true, motivo: "Your user name and password are not defined" });
+            return Promise.resolve({ ok: caminho === "C:\\ERP\\BANCO.FDB" });
+        };
+        const combos = [
+            { host: "PC-LOJA", caminho: "C:\\a.FDB" }, { host: "PC-LOJA", caminho: "C:\\b.FDB" }, { host: "PC-LOJA", caminho: "D:\\c.FDB" },
+            { host: "SERVIDOR", caminho: "C:\\erro.FDB" }, { host: "SERVIDOR", caminho: "C:\\ERP\\BANCO.FDB" }
+        ];
+        const r = await srvMod._primeiraCombinacaoQueAbre(combos, sonda, 5000);
+        assert.deepEqual(r.combo, { host: "SERVIDOR", caminho: "C:\\ERP\\BANCO.FDB" });
+        assert.deepEqual(vistos, ["PC-LOJA|C:\\a.FDB", "SERVIDOR|C:\\erro.FDB", "SERVIDOR|C:\\ERP\\BANCO.FDB"], "só uma tentativa no PC que recusou a senha");
+        assert.equal(r.falhas.filter(f => f.auth).length, 1);
+    });
+
+    test("_hostValidoParaRede só aceita nome de servidor seguro", () => {
+        for (const bom of ["SERVIDOR", "srv-01", "srv_01.loja.local", "10.0.0.7", "A"]) assert.equal(srvMod._hostValidoParaRede(bom), true, bom);
+        for (const ruim of ["a b", "a&calc", "-x", "x;y", "x\ny", "\\\\x", "", null, undefined, 7, ".x", "x|y", "x\"y"]) {
+            assert.equal(srvMod._hostValidoParaRede(ruim), false, String(ruim));
+        }
     });
 
     test("_primeiraCombinacaoQueAbre registra falha de senha (auth) e não adota nada", async () => {
@@ -2361,12 +2474,28 @@ describe("descoberta automática do banco", () => {
         assert.equal(r.falhas[0].auth, true);
     });
 
-    test("_caminhosConhecidos não repete caminhos e só tem SMALL.FDB (sem aliases)", () => {
-        const lista = srvMod._caminhosConhecidos(["C:\\Small Commerce\\padrao.fdb"]);
-        assert.equal(new Set(lista.map(c => c.toUpperCase())).size, lista.length);
-        assert.ok(!lista.includes("SMALL"));
-        assert.ok(lista.every(c => /\\SMALL\.FDB$/i.test(c)), "padrao.fdb e aliases ficam de fora");
-        assert.ok(lista.some(c => /Program Files \(x86\)\\SmallSoft\\Small Commerce\\SMALL\.FDB$/i.test(c)));
+    test("_caminhosConhecidos não repete caminhos e só tem arquivos .fdb (sem aliases)", () => {
+        const lista = srvMod._caminhosConhecidos(["C:\\ERP\\padrao.fdb", "c:\\erp\\PADRAO.FDB", "ALIAS", "", null, "C:\\ERP\\LEIAME.txt"]);
+        assert.equal(new Set(lista.map(c => c.toUpperCase())).size, lista.length, "sem repetidos (maiúsc./minúsc.)");
+        assert.ok(!lista.includes("ALIAS"));
+        assert.ok(lista.every(c => /\.fdb$/i.test(c)), "alias e arquivos de outro tipo ficam de fora");
+        assert.ok(lista.includes("C:\\ERP\\padrao.fdb"), "qualquer nome de .fdb vale");
+        assert.ok(lista.includes("D:\\ERP\\padrao.fdb"), "a unidade é replicada");
+    });
+
+    test("_caminhosConhecidos: sem extras devolve só o configurado; UNC não replica unidade", () => {
+        const base = srvMod._caminhosConhecidos([]);
+        assert.ok(base.length <= 1, "só o banco configurado");
+        assert.deepEqual(srvMod._caminhosConhecidos(null), base);
+        const unc = srvMod._caminhosConhecidos(["\\\\servidor\\ERP\\BANCO.FDB"]);
+        assert.ok(unc.includes("\\\\servidor\\ERP\\BANCO.FDB"));
+        assert.ok(!unc.some(c => /^[A-H]:\\ERP\\BANCO\.FDB$/i.test(c)), "UNC não ganha letra de unidade");
+    });
+
+    test("_caminhosConhecidos tem teto de 300 caminhos", () => {
+        const muitos = [];
+        for (let i = 0; i < 100; i++) muitos.push("C:\\p" + i + "\\BANCO.FDB");
+        assert.equal(srvMod._caminhosConhecidos(muitos).length, 300);
     });
 });
 
@@ -2378,7 +2507,7 @@ describe("descoberta: servidor fora do ar e cópias de backup", () => {
         const combos = [
             { host: "192.168.1.50", caminho: "C:\\a.FDB" },
             { host: "192.168.1.50", caminho: "C:\\b.FDB" },
-            { host: "192.168.1.50", caminho: "SMALL" },
+            { host: "192.168.1.50", caminho: "D:\\c.FDB" },
             { host: "192.168.1.60", caminho: "C:\\a.FDB" }
         ];
         const r = await srvMod._primeiraCombinacaoQueAbre(combos, (h, c) => {
@@ -2395,21 +2524,21 @@ describe("descoberta: servidor fora do ar e cópias de backup", () => {
         const agora = 1_000_000_000;
         const min = 60 * 1000;
         const det = [
-            { caminho: "H:\\cd2024_\\SMALL.FDB", mtime: agora - 300 * 24 * 60 * min },
-            { caminho: "H:\\Small Commerce\\SMALL.FDB", mtime: agora - 2 * min },
-            { caminho: "H:\\CUPOM ATUAL\\SMALL.FDB", mtime: agora - 5 * 60 * min },
-            { caminho: "C:\\Dados\\SMALL.FDB", mtime: agora - 10 * min }
+            { caminho: "H:\\Antigo\\BANCO.FDB", mtime: agora - 300 * 24 * 60 * min },
+            { caminho: "H:\\ERP\\BANCO.FDB", mtime: agora - 2 * min },
+            { caminho: "H:\\Outros\\BANCO.FDB", mtime: agora - 5 * 60 * min },
+            { caminho: "C:\\Dados\\BANCO.FDB", mtime: agora - 10 * min }
         ];
         const r = srvMod._locaisEmUso(det, agora, 30 * min);
-        assert.deepEqual(r.map(d => d.caminho), ["H:\\Small Commerce\\SMALL.FDB", "C:\\Dados\\SMALL.FDB"]);
+        assert.deepEqual(r.map(d => d.caminho), ["H:\\ERP\\BANCO.FDB", "C:\\Dados\\BANCO.FDB"]);
         assert.deepEqual(srvMod._locaisEmUso([], agora, 30 * min), []);
         assert.deepEqual(srvMod._locaisEmUso(null, agora, 30 * min), []);
         assert.deepEqual(srvMod._locaisEmUso([{ caminho: "x", mtime: NaN }], agora, 30 * min), []);
     });
 
-    test("_buscarArquivosFdbLocais com comDetalhes devolve caminho e data de alteração", async () => {
-        const raiz = fs.mkdtempSync(path.join(require("os").tmpdir(), "fdb-"));
-        const f = path.join(raiz, "SMALL.FDB");
+    test("_buscarArquivosFdbLocais com comDetalhes devolve caminho e data de alteração", async (t) => {
+        const raiz = pastaTemp(t, "fdb-");
+        const f = path.join(raiz, "BANCO.FDB");
         fs.writeFileSync(f, "x");
         const r = await srvMod._buscarArquivosFdbLocais([raiz], { comDetalhes: true });
         assert.equal(r.length, 1);
@@ -2424,91 +2553,270 @@ describe("descoberta 5.51: .ini do ERP, pasta de instalação e caminhos", () =>
     test("_extrairBancosDeIni lê caminho puro, host:caminho, host/porta:caminho e chave Servidor=", () => {
         const ini = [
             "[Banco]",
-            "Database=C:\\Program Files (x86)\\SmallSoft\\Small Commerce\\SMALL.FDB",
-            "Remoto=192.168.0.10:H:\\Small Commerce\\SMALL.FDB",
-            "Outro=SERVIDOR-LOJA/3050:D:\\Dados\\SMALL.FDB",
+            "Database=C:\\Program Files (x86)\\ERP\\BANCO.FDB",
+            "Remoto=192.168.0.10:H:\\ERP\\BANCO.FDB",
+            "Outro=SERVIDOR-LOJA/3050:D:\\Dados\\BANCO.FDB",
             "Servidor=192.168.0.10",
             "Host = srv-caixa"
         ].join("\r\n");
         const r = srvMod._extrairBancosDeIni(ini);
         assert.deepEqual(r.bancos, [
-            { host: null, caminho: "C:\\Program Files (x86)\\SmallSoft\\Small Commerce\\SMALL.FDB" },
-            { host: "192.168.0.10", caminho: "H:\\Small Commerce\\SMALL.FDB" },
-            { host: "SERVIDOR-LOJA", caminho: "D:\\Dados\\SMALL.FDB" }
+            { host: null, caminho: "C:\\Program Files (x86)\\ERP\\BANCO.FDB" },
+            { host: "192.168.0.10", caminho: "H:\\ERP\\BANCO.FDB" },
+            { host: "SERVIDOR-LOJA", caminho: "D:\\Dados\\BANCO.FDB" }
         ]);
         assert.deepEqual(r.hosts, ["192.168.0.10", "srv-caixa"]);
+    });
+
+    test("_extrairBancosDeIni ignora linha gigante (imagem em hexadecimal) e responde na hora", () => {
+        const gigante = "A".repeat(200000);
+        const ini = "[Logo]\nImagem=" + gigante + "\n[Banco]\nDatabase=C:\\ERP\\BANCO.FDB\n";
+        const t0 = Date.now();
+        const r = srvMod._extrairBancosDeIni(ini);
+        assert.ok(Date.now() - t0 < 2000, "não pode ficar lento");
+        assert.deepEqual(r.bancos, [{ host: null, caminho: "C:\\ERP\\BANCO.FDB" }]);
+        assert.deepEqual(srvMod._extrairBancosDeIni(gigante + ".fdb").bancos, []);
     });
 
     test("_extrairBancosDeIni tolera texto vazio, sem banco e repetido", () => {
         assert.deepEqual(srvMod._extrairBancosDeIni(""), { bancos: [], hosts: [] });
         assert.deepEqual(srvMod._extrairBancosDeIni(null), { bancos: [], hosts: [] });
-        const r = srvMod._extrairBancosDeIni("A=C:\\x\\SMALL.FDB\nB=C:\\x\\small.fdb");
+        const r = srvMod._extrairBancosDeIni("A=C:\\x\\BANCO.FDB\nB=C:\\x\\banco.fdb");
         assert.equal(r.bancos.length, 1, "mesmo caminho (maiúsc./minúsc.) não repete");
     });
 
-    test("_compararLocais: pasta de instalação antes das cópias; depois o mais recente", () => {
+    test("_compararLocais: sem cara de cópia, depois com .ini, por fim o mais recente", () => {
         const lista = [
-            { caminho: "H:\\CUPOM ATUAL\\SMALL.FDB", mtime: 300 },
-            { caminho: "H:\\cd2024_\\SMALL.FDB", mtime: 100 },
-            { caminho: "H:\\Small Commerce\\SMALL.FDB", mtime: 200 },
-            { caminho: "H:\\outros\\OUTRO.FDB", mtime: 999 }
+            { caminho: "H:\\Outros\\BANCO.FDB", mtime: 300 },
+            { caminho: "H:\\Backup\\BANCO.FDB", mtime: 999, comIni: true },
+            { caminho: "H:\\ERP\\BANCO.FDB", mtime: 100, comIni: true },
+            { caminho: "H:\\Dados\\OUTRO.FDB", mtime: 200 }
         ];
         lista.sort(srvMod._compararLocais);
         assert.deepEqual(lista.map(d => d.caminho), [
-            "H:\\Small Commerce\\SMALL.FDB",
-            "H:\\CUPOM ATUAL\\SMALL.FDB",
-            "H:\\cd2024_\\SMALL.FDB",
-            "H:\\outros\\OUTRO.FDB"
+            "H:\\ERP\\BANCO.FDB",
+            "H:\\Outros\\BANCO.FDB",
+            "H:\\Dados\\OUTRO.FDB",
+            "H:\\Backup\\BANCO.FDB"
         ]);
     });
 
+    test("_compararLocais tolera itens sem data e sem a marca de .ini", () => {
+        const lista = [{ caminho: "C:\\a\\A.FDB" }, { caminho: "C:\\b\\B.FDB", mtime: 5 }, { caminho: "C:\\c\\C.FDB", mtime: NaN }];
+        assert.doesNotThrow(() => lista.sort(srvMod._compararLocais));
+        assert.equal(lista[0].caminho, "C:\\b\\B.FDB", "o que tem data vem antes dos sem data");
+    });
+
     test("_caminhosConhecidos inclui os extras logo no início e as unidades C: a H:", () => {
-        const lista = srvMod._caminhosConhecidos(["H:\\Small Commerce\\SMALL.FDB"]);
-        assert.ok(lista.indexOf("H:\\Small Commerce\\SMALL.FDB") <= 1, "extra entre os primeiros");
-        assert.ok(lista.includes("E:\\Small Commerce\\SMALL.FDB"));
-        assert.ok(lista.includes("C:\\Program Files (x86)\\SmallSoft\\Small Commerce\\SMALL.FDB"));
+        const lista = srvMod._caminhosConhecidos(["H:\\ERP\\BANCO.FDB"]);
+        assert.ok(lista.indexOf("H:\\ERP\\BANCO.FDB") <= 1, "extra entre os primeiros");
+        assert.ok(lista.includes("E:\\ERP\\BANCO.FDB"));
+        assert.ok(lista.includes("C:\\ERP\\BANCO.FDB"));
         assert.equal(new Set(lista.map(c => c.toUpperCase())).size, lista.length, "sem repetidos");
     });
 });
 
-describe("descoberta 5.52: rede primeiro e só SMALL.FDB", () => {
+describe("descoberta 5.77: rede primeiro e qualquer arquivo .fdb", () => {
     const srvMod = require("./consulta-estoque.js");
 
-    test("_ehArquivoSmall aceita só SMALL.FDB (qualquer caixa)", () => {
-        for (const ok of ["SMALL.FDB", "small.fdb", "C:\\Program Files (x86)\\SmallSoft\\Small Commerce\\small.fdb", "H:/x/Small.Fdb"]) {
-            assert.equal(srvMod._ehArquivoSmall(ok), true, ok);
+    test("_ehArquivoFdb aceita qualquer nome de .fdb (qualquer caixa) e recusa aliases", () => {
+        for (const ok of ["BANCO.FDB", "banco.fdb", "C:\\Dados\\padrao.fdb", "H:/x/Banco.Fdb", "SERVIDOR:C:\\Dados\\BANCO.FDB",
+                          "\\\\servidor\\ERP\\qualquer nome.fdb", " C:\\Dados\\BANCO.FDB "]) {
+            assert.equal(srvMod._ehArquivoFdb(ok), true, ok);
         }
-        for (const nao of ["C:\\Small Commerce\\padrao.fdb", "exemplo.fdb", "off.fdb", "monitor.fdb",
-                           "C:\\ProgramData\\X\\copias\\SMALL_OFFLINE_20261109_174214.FDB", "NOVOSMALL.FDB", "SMALL", "", null]) {
-            assert.equal(srvMod._ehArquivoSmall(nao), false, String(nao));
+        for (const nao of ["ALIAS", "C:\\Dados\\BANCO.FDB.bak", "C:\\Dados\\", "C:\\Dados\\banco.fbk", ".fdb", "", null, undefined, 123]) {
+            assert.equal(srvMod._ehArquivoFdb(nao), false, String(nao));
         }
+    });
+
+    test("_pareceCopia só vale para a palavra inteira: não acerta Restaurante, Tempero, Copyright nem Contemporâneo", () => {
+        for (const nao of ["D:\\Restaurante\\Dados\\BANCO.FDB", "C:\\Tempero Bom\\x.fdb", "C:\\Copyright\\x.fdb",
+                           "C:\\Contempor\u00e2neo\\x.fdb", "C:\\Oldman\\x.fdb", "C:\\Atestado de Vendas\\x.fdb",
+                           "C:\\Subcopyx\\x.fdb"]) {
+            assert.equal(srvMod._pareceCopia(nao), false, nao);
+        }
+        for (const sim of ["D:\\Backups\\2026\\BANCO.FDB", "C:\\Dados\\BANCO_20261109_backup.fdb", "C:\\Dados\\C\u00f3pias\\x.fdb",
+                           "C:\\Dados\\banco-restore.fdb", "C:\\Dados\\BANCO TESTE 2.fdb", "C:\\Dados\\banco.copy.fdb",
+                           "C:\\Dados\\BANCO (copia).fdb", "C:\\Dados\\banco[old].fdb", "C:\\Testes\\x.fdb"]) {
+            assert.equal(srvMod._pareceCopia(sim), true, sim);
+        }
+    });
+
+    test("_pareceCopia não conta a pasta temporária do sistema como indício de cópia", () => {
+        const tmp = require("os").tmpdir();
+        assert.equal(srvMod._pareceCopia(path.join(tmp, "ce-abc", "BANCO.FDB")), false);
+        assert.equal(srvMod._pareceCopia(path.join(tmp, "ce-abc", "backup", "BANCO.FDB")), true);
+    });
+
+    test("_pareceCopia reconhece backup, cópia, antigo, offline e teste (só ordena, não exclui)", () => {
+        for (const sim of ["C:\\Backup\\BANCO.FDB", "C:\\Dados\\BANCO_COPIA.FDB", "C:\\Dados\\banco_cópia.fdb", "D:\\old\\x.fdb",
+                           "C:\\Dados\\banco_offline_2026.fdb", "C:\\Dados\\BANCO_TESTE.FDB", "C:\\bkp\\x.fdb", "C:\\Dados\\banco - Copy.fdb"]) {
+            assert.equal(srvMod._pareceCopia(sim), true, sim);
+        }
+        for (const nao of ["C:\\Dados\\BANCO.FDB", "C:\\ERP\\Dados\\banco.fdb", "C:\\Holder\\BANCO.FDB", "C:\\Gold\\x.fdb", "", null]) {
+            assert.equal(srvMod._pareceCopia(nao), false, String(nao));
+        }
+    });
+
+    test("_copiasPorUltimo: cópias vão para o fim, a ordem de cada grupo é mantida e nada é descartado", () => {
+        const a = { host: "SERVIDOR", caminho: "C:\\Backup\\BANCO.FDB" };
+        const b = { host: "SERVIDOR", caminho: "C:\\ERP\\BANCO.FDB" };
+        const c = { host: "SERVIDOR", caminho: "D:\\Dados\\BANCO_COPIA.FDB" };
+        const d = { host: "OUTRO", caminho: "C:\\Dados\\BANCO.FDB" };
+        const entrada = [a, b, c, d];
+        const saida = srvMod._copiasPorUltimo(entrada);
+        assert.deepEqual(saida, [b, d, a, c]);
+        assert.equal(saida.length, entrada.length);
+        assert.deepEqual(entrada, [a, b, c, d], "a lista original não é alterada");
+        assert.ok(saida[0] === b && saida[2] === a, "devolve os mesmos objetos");
+        // Já em ordem, ou só cópias, ou só normais: nada muda.
+        assert.deepEqual(srvMod._copiasPorUltimo([b, d]), [b, d]);
+        assert.deepEqual(srvMod._copiasPorUltimo([a, c]), [a, c]);
+        assert.deepEqual(srvMod._copiasPorUltimo([]), []);
+    });
+
+    test("_copiasPorUltimo tolera entradas inesperadas", () => {
+        for (const ruim of [null, undefined, "x", 42, {}, { length: 2 }]) {
+            assert.deepEqual(srvMod._copiasPorUltimo(ruim), [], String(ruim));
+        }
+        const bom = { host: "SERVIDOR", caminho: "C:\\ERP\\BANCO.FDB" };
+        assert.deepEqual(srvMod._copiasPorUltimo([null, undefined, 7, {}, { host: "X" }, { caminho: "C:\\a.fdb" }, bom]), [bom]);
+    });
+
+    test("_copiasPorUltimo + _primeiraCombinacaoQueAbre: o banco normal vence a cópia; a cópia ainda vale se for a única", async () => {
+        const copia = { host: "SERVIDOR", caminho: "C:\\Backup\\BANCO.FDB" };
+        const real = { host: "SERVIDOR", caminho: "C:\\ERP\\BANCO.FDB" };
+        const testadas = [];
+        const sonda = abrem => async (host, caminho) => {
+            testadas.push(caminho);
+            return { ok: abrem.indexOf(caminho) >= 0 };
+        };
+        // As duas abrem: a cópia vem primeiro na lista, mas o banco normal é testado antes.
+        let r = await srvMod._primeiraCombinacaoQueAbre(srvMod._copiasPorUltimo([copia, real]), sonda([copia.caminho, real.caminho]), 5000);
+        assert.deepEqual(r.combo, real);
+        assert.deepEqual(testadas, [real.caminho]);
+        // Só a cópia abre: continua sendo adotada.
+        testadas.length = 0;
+        r = await srvMod._primeiraCombinacaoQueAbre(srvMod._copiasPorUltimo([copia, real]), sonda([copia.caminho]), 5000);
+        assert.deepEqual(r.combo, copia);
+        assert.deepEqual(testadas, [real.caminho, copia.caminho]);
+    });
+
+    test("_extrairCompartilhamentos ignora nome com caractere inválido (acento lido na página de código errada)", () => {
+        const txt = ["Share name   Type", "----------------", "ERP          Disk", "Pre\uFFFDos      Disk", "Vendas       Disk"].join("\r\n");
+        assert.deepEqual(srvMod._extrairCompartilhamentos(txt), ["ERP", "Vendas"]);
+    });
+
+    test("_extrairCompartilhamentos lê a saída do net view em inglês e em português", () => {
+        const en = ["Shared resources at \\\\SERVIDOR", "", "Share name   Type  Used as  Comment", "",
+                    "-------------------------------------------------------------------------------",
+                    "ERP          Disk", "Dados        Disk             Dados do ERP", "Vendas e Caixa   Disk",
+                    "Impressora   Print", "C$           Disk             Default share", "IPC$         IPC              Remote IPC",
+                    "The command completed successfully."].join("\r\n");
+        assert.deepEqual(srvMod._extrairCompartilhamentos(en), ["ERP", "Dados", "Vendas e Caixa"]);
+        const pt = ["Recursos compartilhados em \\\\SERVIDOR", "", "Nome do compartilhamento  Tipo   Usado como  Comentário", "",
+                    "ERP          Disco", "Backup       Disco", "ERP          Disco", "ADMIN$       Disco", "O comando foi concluído com êxito."].join("\n");
+        assert.deepEqual(srvMod._extrairCompartilhamentos(pt), ["ERP", "Backup"], "sem repetidos e sem $");
+        assert.deepEqual(srvMod._extrairCompartilhamentos(""), []);
+        assert.deepEqual(srvMod._extrairCompartilhamentos(null), []);
+        const muitos = []; for (let i = 0; i < 30; i++) muitos.push("Pasta" + i + "   Disk");
+        assert.equal(srvMod._extrairCompartilhamentos(muitos.join("\n")).length, 20, "teto de 20");
+    });
+
+    test("_textoCitaBanco só aceita texto que cita um arquivo .fdb", () => {
+        assert.equal(srvMod._textoCitaBanco("Database=C:\\x\\BANCO.FDB"), true);
+        assert.equal(srvMod._textoCitaBanco("Caminho=servidor:/dados/banco.fdb\r\n"), true);
+        assert.equal(srvMod._textoCitaBanco("[Geral]\nNome=Loja"), false);
+        assert.equal(srvMod._textoCitaBanco("arquivo.fdbx"), false);
+        assert.equal(srvMod._textoCitaBanco(""), false);
+        assert.equal(srvMod._textoCitaBanco(null), false);
+    });
+
+    test("_ehFalhaDeAutenticacao reconhece a recusa de usuário/senha e não confunde erro de arquivo", () => {
+        assert.equal(srvMod._ehFalhaDeAutenticacao("Your user name and password are not defined. Ask your database administrator to set up a Firebird login."), true);
+        assert.equal(srvMod._ehFalhaDeAutenticacao("Falha de autentica\u00e7\u00e3o: senha inv\u00e1lida"), true);
+        // O caminho citado na mensagem pode ter "senha" ou "login" no nome.
+        assert.equal(srvMod._ehFalhaDeAutenticacao('I/O error during "CreateFile (open)" operation for file "C:\\senha\\BANCO.FDB"'), false);
+        assert.equal(srvMod._ehFalhaDeAutenticacao('Error while trying to open file "C:\\login\\BANCO.FDB"'), false);
+        assert.equal(srvMod._ehFalhaDeAutenticacao("connection refused"), false);
+        assert.equal(srvMod._ehFalhaDeAutenticacao(""), false);
+        assert.equal(srvMod._ehFalhaDeAutenticacao(null), false);
+    });
+
+    test("_lerInisDoErp só aceita servidores de arquivo que cita um .fdb e ignora o desktop.ini", async (t) => {
+        const raiz = pastaTemp(t, "ini-");
+        fs.writeFileSync(path.join(raiz, "erp.ini"), "[Geral]\nServidor=SERVIDOR1\nBanco=C:\\Dados\\BANCO.FDB\n");
+        fs.writeFileSync(path.join(raiz, "outro.cfg"), "Host=NAO-ERP\nNome=Loja\n");
+        fs.writeFileSync(path.join(raiz, "desktop.ini"), "Host=DESKTOP-X\nBanco=C:\\Outro\\X.FDB\n");
+        fs.writeFileSync(path.join(raiz, "notas.txt"), "Host=TEXTO\nBanco=C:\\Texto\\X.FDB\n");
+        const r = await srvMod._lerInisDoErp([raiz, raiz], () => "H1");
+        assert.deepEqual(r.hosts, ["SERVIDOR1"]);
+        assert.equal(r.bancos.length, 1);
+        assert.equal(r.bancos[0].caminho, "C:\\Dados\\BANCO.FDB");
+        assert.equal(r.bancos[0].origemHost, "H1");
+        // Entradas vazias ou pasta inexistente não derrubam a leitura.
+        const vazio = await srvMod._lerInisDoErp([path.join(raiz, "nao-existe"), null, ""], null);
+        assert.deepEqual(vazio, { bancos: [], hosts: [] });
+        assert.deepEqual(await srvMod._lerInisDoErp(null, null), { bancos: [], hosts: [] });
+    });
+
+    test("_expandirPastas lista a raiz e as subpastas até a profundidade, sem as pastas ignoradas", async (t) => {
+        const raiz = pastaTemp(t, "pas-");
+        fs.mkdirSync(path.join(raiz, "a", "b", "c"), { recursive: true });
+        fs.mkdirSync(path.join(raiz, "node_modules", "x"), { recursive: true });
+        fs.writeFileSync(path.join(raiz, "arquivo.txt"), "x");
+        const a = path.join(raiz, "a");
+        const b = path.join(a, "b");
+        assert.deepEqual(await srvMod._expandirPastas([raiz], { maxProf: 1 }), [raiz, a]);
+        assert.deepEqual(await srvMod._expandirPastas([raiz], { maxProf: 2 }), [raiz, a, b]);
+        assert.deepEqual(await srvMod._expandirPastas([raiz, raiz], { maxProf: 0 }), [raiz], "raiz repetida entra uma vez");
+    });
+
+    test("_expandirPastas respeita o teto de pastas e tolera raiz inexistente ou vazia", async (t) => {
+        const raiz = pastaTemp(t, "pas-");
+        for (let i = 0; i < 6; i++) fs.mkdirSync(path.join(raiz, "p" + i));
+        assert.equal((await srvMod._expandirPastas([raiz], { maxPastas: 3 })).length, 3);
+        const r = await srvMod._expandirPastas(["/nao/existe/mesmo"], { maxProf: 2 });
+        assert.deepEqual(r, ["/nao/existe/mesmo"], "a raiz entra e a leitura que falha é pulada");
+        assert.deepEqual(await srvMod._expandirPastas([], {}), []);
+        assert.deepEqual(await srvMod._expandirPastas(null), []);
     });
 
     test("_hostDeUnc tira o nome do servidor", () => {
-        assert.equal(srvMod._hostDeUnc("\\\\servidor\\SmallSoft\\Small Commerce"), "servidor");
+        assert.equal(srvMod._hostDeUnc("\\\\servidor\\ERP\\Dados"), "servidor");
         assert.equal(srvMod._hostDeUnc("\\\\SRV-01"), "SRV-01");
-        assert.equal(srvMod._hostDeUnc("C:\\Small"), null);
+        assert.equal(srvMod._hostDeUnc("C:\\Pasta"), null);
         assert.equal(srvMod._hostDeUnc(null), null);
     });
 
-    test("_extrairUncDeAtalho acha o servidor no atalho (ANSI e UTF-16)", () => {
-        const alvo = "\\\\servidor\\SmallSoft\\Small Commerce\\Small.exe";
-        const buf = Buffer.concat([Buffer.from([0x4c, 0, 0, 0, 1, 2]), Buffer.from(alvo + "\0", "latin1"),
-                                   Buffer.from([0, 0, 9]), Buffer.from(alvo + "\0", "utf16le"),
-                                   Buffer.from("\\\\outro\\Fotos\\a.jpg\0", "latin1")]);
+    test("_extrairUncDeAtalho acha qualquer servidor no atalho (ANSI e UTF-16)", () => {
+        const alvo = "\\\\servidor\\ERP\\Programa\\erp.exe";
+        const ansi = Buffer.concat([Buffer.from([0x4c, 0, 0, 0, 1, 2]), Buffer.from(alvo + "\0", "latin1"),
+                                    Buffer.from("\\\\outro\\Fotos\\a.jpg\0", "latin1")]);
+        const pad = Buffer.alloc(ansi.length % 2 === 0 ? 0 : 1); // alinha o trecho UTF-16 em posição par
+        const buf = Buffer.concat([ansi, pad, Buffer.from("\\\\terceiro\\ERP\\erp.exe\0", "utf16le")]);
         const r = srvMod._extrairUncDeAtalho(buf);
-        assert.deepEqual(r.hosts, ["servidor"]);
-        assert.deepEqual(r.pastas, ["\\\\servidor\\SmallSoft\\Small Commerce"]);
+        assert.deepEqual(r.hosts, ["servidor", "outro", "terceiro"], "sem filtro de nome: qualquer servidor vale");
+        assert.deepEqual(r.pastas, ["\\\\servidor\\ERP\\Programa", "\\\\outro\\Fotos", "\\\\terceiro\\ERP"]);
         assert.deepEqual(srvMod._extrairUncDeAtalho(Buffer.alloc(0)), { hosts: [], pastas: [] });
         assert.deepEqual(srvMod._extrairUncDeAtalho(null), { hosts: [], pastas: [] });
     });
 
-    test("_bancoAutoSuspeito: local ou fora do padrão adotado sozinho → procura de novo", () => {
+    test("_extrairUncDeAtalho limita a 10 servidores e 20 pastas", () => {
+        let txt = "";
+        for (let i = 0; i < 30; i++) txt += "\\\\srv" + i + "\\ERP\\Dados\0";
+        const r = srvMod._extrairUncDeAtalho(Buffer.from(txt, "latin1"));
+        assert.equal(r.hosts.length, 10);
+        assert.equal(r.pastas.length, 20);
+    });
+
+    test("_bancoAutoSuspeito: adotado sozinho nesta máquina ou sem ser um .fdb → procura de novo", () => {
         const local = h => /^(127\.0\.0\.1|localhost)?$/.test(h || "");
-        assert.equal(srvMod._bancoAutoSuspeito({ fbHostAuto: true, fbHost: "127.0.0.1", fbPath: "C:\\x\\SMALL.FDB" }, local), true);
-        assert.equal(srvMod._bancoAutoSuspeito({ fbHostAuto: true, fbHost: "SERVIDOR", fbPath: "C:\\x\\padrao.fdb" }, local), true);
-        assert.equal(srvMod._bancoAutoSuspeito({ fbHostAuto: true, fbHost: "SERVIDOR", fbPath: "C:\\x\\small.fdb" }, local), false);
-        assert.equal(srvMod._bancoAutoSuspeito({ fbHostAuto: false, fbHost: "127.0.0.1", fbPath: "C:\\x\\padrao.fdb" }, local), false, "escolha do usuário é respeitada");
+        assert.equal(srvMod._bancoAutoSuspeito({ fbHostAuto: true, fbHost: "127.0.0.1", fbPath: "C:\\x\\BANCO.FDB" }, local), true);
+        assert.equal(srvMod._bancoAutoSuspeito({ fbHostAuto: true, fbHost: "SERVIDOR", fbPath: "ALIAS" }, local), true, "alias não é arquivo .fdb");
+        assert.equal(srvMod._bancoAutoSuspeito({ fbHostAuto: true, fbHost: "SERVIDOR", fbPath: "C:\\x\\padrao.fdb" }, local), false, "qualquer nome de .fdb na rede vale");
+        assert.equal(srvMod._bancoAutoSuspeito({ fbHostAuto: true, fbHost: "SERVIDOR", fbPath: "C:\\x\\banco.fdb" }, local), false);
+        assert.equal(srvMod._bancoAutoSuspeito({ fbHostAuto: false, fbHost: "127.0.0.1", fbPath: "ALIAS" }, local), false, "escolha do usuário é respeitada");
         assert.equal(srvMod._bancoAutoSuspeito({ fbHostAuto: true, fbHostFixo: true, fbHost: "127.0.0.1", fbPath: "x" }, local), false);
         assert.equal(srvMod._bancoAutoSuspeito(null), false);
     });

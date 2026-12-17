@@ -9,10 +9,10 @@ Versões anteriores às listadas não estão no histórico deste repositório.
 
 ## Arquivos
 
-- [`consulta-estoque.js`](#consulta-estoquejs): Servidor e interface web. Versão atual **5.76.0**.
+- [`consulta-estoque.js`](#consulta-estoquejs): Servidor e interface web. Versão atual **5.77.0**.
 - [`estoque-engine.js`](#estoque-enginejs): Motor de cálculo (Agrupar, Combinar, Modo Automático). Versão atual **1.15.0**.
 - [`consulta-estoque.bat`](#consulta-estoquebat): Inicializador para Windows. Versão atual **5.33.0**.
-- [`consulta-estoque_test.js`](#consulta-estoque_testjs): Suíte de testes. Versão atual **2.26.0**.
+- [`consulta-estoque_test.js`](#consulta-estoque_testjs): Suíte de testes. Versão atual **2.27.0**.
 - [`ocr-digitos.js`](#ocr-digitosjs): Leitor de códigos escritos à mão numa foto. Versão atual **1.3.1**.
 - [`ocr-digitos-modelos.js`](#ocr-digitos-modelosjs): Redes neurais treinadas do leitor. Versão atual **1.2.0**.
 - [`ferramentas/ocr/`](#ferramentasocr): Scripts de treino do leitor. Versão atual **1.2.0**.
@@ -30,6 +30,60 @@ Versões anteriores às listadas não estão no histórico deste repositório.
 ## consulta-estoque.js
 
 _Servidor e interface web_
+
+### 5.77.0 (2026-12-17)
+
+```text
+Banco: qualquer arquivo .fdb vale; os nomes fixos saíram do projeto.
+- A busca automática não tem mais preferência de nome: qualquer arquivo ".fdb"
+  pode ser o banco do ERP, e só o conteúdo decide (o banco precisa abrir e ter a
+  tabela de produtos). Os bancos do próprio Firebird (security, employee, help
+  etc.) são ignorados pelo nome na varredura do disco; os citados em .ini ainda
+  são tentados e só caem na validação pelo conteúdo.
+- Ordem entre vários arquivos .fdb do disco desta máquina: primeiro os que não
+  parecem cópia (palavra inteira no caminho, entre separadores, parênteses,
+  colchetes ou dígitos: backup, bkp, cópia, copy, old, antigo, offline, teste(s),
+  temp, tmp, restaurado, restore; a pasta temporária do sistema não conta),
+  depois os que têm um .ini/.cfg/.conf na mesma pasta (o desktop.ini do Windows
+  não conta) e, por fim, o modificado mais recentemente. Nessa varredura, no
+  máximo 20 arquivos com indício de cópia entram na lista. Nos candidatos vindos
+  de .ini e de servidores, o caminho com indício de cópia é testado por último,
+  mas ainda vale se for o único banco que abre.
+- Sem caminhos fixos de instalação: a busca lê os .ini/.cfg/.conf que citam um
+  arquivo .fdb (nesta máquina, nas unidades de rede mapeadas, nos compartilhamentos
+  dos servidores conhecidos e nas pastas dos atalhos que apontam para a rede) e
+  replica cada caminho achado nas unidades C: a H:. Os compartilhamentos de um
+  servidor são listados com o "net view" (só Windows); o que já é uma unidade
+  mapeada não é lido de novo. O desktop.ini não é lido, e os servidores citados
+  (Servidor=, Host= etc.) só valem em arquivo que cita um .fdb.
+- Servidores: primeiro o configurado e o de nome SERVIDOR, depois os achados nos
+  .ini, nos atalhos e na varredura. Só se leem pastas e compartilhamentos de
+  servidor que responde na porta de arquivos (445 ou 139). Em cada etapa da
+  busca, o servidor que não responde na porta do Firebird, ou que recusa o
+  usuário e a senha, não é testado de novo com outros caminhos. Erro de arquivo
+  (I/O) nunca conta como senha recusada, mesmo que o caminho tenha "senha" ou
+  "login" no nome. O banco não é lido por compartilhamento: só os .ini.
+- Última opção (Firebird desta máquina): só caminhos do disco local (e suas
+  réplicas em outras unidades), sem os que o .ini de outro servidor cita e sem
+  unidades de rede.
+- Busca nesta máquina: teto de 60 arquivos .fdb (antes, 15), visitando primeiro as
+  pastas com "dados", "banco", "data", "fdb", "erp" ou "sistema" no nome; até 600
+  arquivos .ini lidos, no máximo 10 por pasta; linhas de mais de 2000 caracteres
+  são ignoradas, e a expressão de caminhos só roda nas linhas que citam .fdb.
+- Quando a busca não acha, o aviso do log diz o motivo (servidor sem resposta,
+  usuário ou senha recusados, ou banco não encontrado) e orienta a informar o
+  servidor e o caminho em Configurações.
+- O caminho padrão e o exemplo das Configurações passam a ser C:\Dados\BANCO.FDB.
+  Com host informado e sem caminho, vale esse padrão; com "fbHostFixo": true, é
+  preciso preencher o caminho.
+- O banco adotado sozinho só volta a ser procurado se for desta máquina ou se o
+  caminho não for um arquivo .fdb. Sem config.json, o primeiro início procura o
+  banco (mais lento) e mostra "Falha de conexão" até a busca terminar.
+- Comentário corrigido: com host configurado, a busca também roda e pode trocá-lo,
+  salvo com "fbHostFixo": true.
+- Retirado o nome do produto e das pastas de instalação de comentários, textos,
+  log e testes.
+```
 
 ### 5.76.0 (2026-12-17)
 
@@ -333,7 +387,7 @@ Revisão de informações desatualizadas:
 ```text
 Projeto neutro: saem os nomes de terceiros (fabricante e produto do ERP) dos
 textos da tela, do log, dos comentários, do README e do CHANGELOG — agora
-"ERP". Exemplo do caminho do banco nas Configurações: C:\Dados\SMALL.FDB.
+"ERP". Exemplo do caminho do banco nas Configurações: C:\Dados\BANCO.FDB.
 Ficam só os nomes de pasta e de arquivo que a busca automática do banco
 precisa para funcionar.
 ```
@@ -431,8 +485,8 @@ Modo executável (.exe) removido do projeto. Saem o painel/menu no console,
 ### 5.52.0 (2026-11-09)
 
 ```text
-Busca automática do banco: REDE PRIMEIRO e só SMALL.FDB.
-  - Só aceita arquivos chamados SMALL.FDB (antes adotava padrao.fdb,
+Busca automática do banco: REDE PRIMEIRO e só o arquivo do banco do ERP.
+  - Só aceitava o arquivo do banco do ERP (antes adotava padrao.fdb,
     exemplo.fdb etc. desta máquina, que abrem mas não são o banco da loja).
   - O Firebird desta máquina (127.0.0.1) virou a ÚLTIMA opção; os IPs e o
     nome desta máquina nunca contam como "servidor da rede".
@@ -454,7 +508,7 @@ A descoberta passa a SOBRESCREVER a configuração
   192.168.1.50 que não era o servidor). Ordem da busca:
   [1] A configuração do próprio ERP: lê os .ini das pastas de
       instalação (C: a H:) e das pastas do ERP achadas no disco, nos
-      formatos "C:\pasta\SMALL.FDB", "servidor:C:\..." e chaves
+      formatos "C:\pasta\BANCO.FDB", "servidor:C:\..." e chaves
       Servidor=/Host=/IP=.
   [2] O Firebird desta máquina: .FDB do disco, com a pasta de instalação
       do ERP antes de cópias soltas e, depois, o
@@ -491,8 +545,8 @@ Descoberta automática do banco: o sistema acha
   sozinho ONDE está o banco do ERP (servidor + caminho do .FDB)
   e conecta, sem editar nada. Quando o banco configurado não abre:
   [1] Firebird desta máquina ativo: procura arquivos .FDB no disco (todas
-      as unidades, com limite de profundidade e tempo; SMALL.FDB primeiro,
-      depois o modificado mais recentemente) e tenta caminhos conhecidos.
+      as unidades, com limite de profundidade e tempo; o arquivo do ERP
+      primeiro, depois o modificado mais recentemente) e tenta caminhos conhecidos.
   [2] Servidor configurado (remoto): tenta outros caminhos conhecidos e
       aliases do Firebird do ERP.
   [3] Rede: varre TODAS as placas úteis (LAN, depois Tailscale), ignorando
@@ -515,7 +569,7 @@ Interface em janela de aplicativo e busca de rede
   [2] A busca automática de host só adota um Firebird onde o banco
       configurado REALMENTE abre (attach real, com timeout) — antes bastava
       a porta 3050 estar aberta, o que podia adotar um servidor sem o
-      SMALL.FDB. Sem nenhum host válido, nada é alterado e a causa é
+      arquivo do banco. Sem nenhum host válido, nada é alterado e a causa é
       registrada (caminho do .FDB ou usuário/senha).
 ```
 
@@ -1290,6 +1344,31 @@ Passa a rodar as verificacoes de integridade
 
 _Suíte de testes_
 
+### 2.27.0 (2026-12-17)
+
+```text
+Testes da descoberta do banco sem preferência de nome, com nomes neutros.
+- _ehArquivoFdb (qualquer nome de .fdb, aliases e outras extensões recusados),
+  _pareceCopia (palavra inteira, sem falsos positivos e sem contar a pasta
+  temporária do sistema), _compararLocais (sem indício de cópia, .ini ao lado,
+  mais recente), _copiasPorUltimo (partição estável, sem descartar caminhos),
+  _textoCitaBanco e _ehFalhaDeAutenticacao (erro de arquivo não é senha recusada).
+- _pareceCopia também reconhece parênteses, colchetes e "testes" no plural.
+- _buscarArquivosFdbLocais: aceita qualquer nome, ignora os bancos do Firebird,
+  ordena, anota as pastas cujo .ini cita um banco, respeita o teto de 60
+  arquivos (o desktop.ini não ocupa o teto e só 20 cópias entram na lista) e
+  tolera pasta inexistente.
+- _caminhosConhecidos (unidade replicada, UNC sem unidade, teto de 300),
+  _extrairCompartilhamentos (saída do "net view" em inglês e em português, sem
+  caracteres inválidos), _expandirPastas, _extrairUncDeAtalho (qualquer
+  servidor, limites), _extrairBancosDeIni (linha gigante ignorada),
+  _lerInisDoErp (servidores só de arquivo que cita .fdb, desktop.ini ignorado),
+  _hostValidoParaRede, _primeiraCombinacaoQueAbre (host que recusa a senha não é
+  testado de novo) e _bancoAutoSuspeito.
+- As pastas temporárias criadas pelos testes são apagadas ao final (e sorteadas de
+  novo se o nome sorteado lembrar uma cópia). 265 testes.
+```
+
 ### 2.26.0 (2026-12-17)
 
 ```text
@@ -1464,8 +1543,8 @@ Removidos os testes do painel do executável (executavel/consola.js), que
 ### 2.11.0 (2026-11-09)
 
 ```text
-Testes da descoberta 5.52: só SMALL.FDB (padrao.fdb, exemplo.fdb e cópias
-  SMALL_OFFLINE_* recusados), caminhos sem aliases, nome do servidor em
+Testes da descoberta 5.52: só o arquivo do banco do ERP (padrao.fdb,
+  exemplo.fdb e cópias offline recusados), caminhos sem aliases, nome do servidor em
   caminho UNC e em atalho .lnk (ANSI e UTF-16), banco local adotado sozinho
   marcado para nova busca e leitura de rede com prazo. 135 testes.
 ```
