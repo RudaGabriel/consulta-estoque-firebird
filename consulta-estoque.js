@@ -5,14 +5,18 @@
  *
  * @author Ruda Gabriel
  *
- * @version 5.76.0
+ * @version 5.77.0
  * @changelog
- *   5.76.0 - 2026-12-17 - Acréscimo sobre o custo de compra configurável (padrão
- *     10%, chave margemCusto e campo em Configurações). A conferência de uma lista
- *     já processada também respeita o estoque de parada da lista personalizada,
- *     inclusive com zeros à esquerda diferentes do banco. O acréscimo muda na hora
- *     em todas as telas abertas. Exemplo da tela com "Vendedor 1:". Motor 1.15.0
- *     embutido.
+ *   5.77.0 - 2026-12-17 - Banco: qualquer arquivo .fdb vale, sem preferência de
+ *     nome; só o conteúdo decide (precisa abrir e ter a tabela de produtos do
+ *     ERP). Entre vários no disco desta máquina, vale a ordem: sem indício de
+ *     cópia, com .ini ao lado e o mais recente; os caminhos com indício de cópia
+ *     são testados por último (e ainda valem se forem o único banco que abre).
+ *     A busca lê os .ini/.cfg/.conf que citam um .fdb, os compartilhamentos dos
+ *     servidores e os atalhos para a rede, sem caminhos fixos; em cada etapa, o
+ *     servidor que não responde ou recusa o usuário/senha não é testado de novo,
+ *     e o servidor sem compartilhamento de arquivos é pulado. Retirados os
+ *     nomes fixos do produto.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * Servidor de relatório de estoque disponível (Firebird + Node.js).
@@ -385,7 +389,7 @@ const PORTA = (() => {
 const DEFAULTS = Object.freeze({
     fbHost:        "127.0.0.1",
     fbPort:        3050,
-    fdbPath:       "C:\\Program Files (x86)\\SmallSoft\\Small Commerce\\SMALL.FDB",
+    fdbPath:       "C:\\Dados\\BANCO.FDB",
     fbUser:        "SYSDBA",
     fbPassword:    "masterkey",
     portaEstoque:  7888,
@@ -423,63 +427,22 @@ function _normalizarMargemCusto(v) {
 const net = require("net");
 
 function detectarFdb() {
-    const pf86 = process.env["ProgramFiles(x86)"] || "C:\\Program Files (x86)";
-    const pf   = process.env["ProgramFiles"]      || "C:\\Program Files";
-    const pd   = process.env["ProgramData"]       || "C:\\ProgramData";
-    const candidatos = [
-        pf86 + "\\SmallSoft\\Small Commerce\\SMALL.FDB",
-        pf   + "\\SmallSoft\\Small Commerce\\SMALL.FDB",
-        pd   + "\\SmallSoft\\Small Commerce\\SMALL.FDB",
-        "C:\\SmallSoft\\Small Commerce\\SMALL.FDB",
-        "C:\\Dados\\SMALL.FDB",
-        "C:\\SmallCommerce\\SMALL.FDB"
-    ];
-    for (const c of candidatos) {
-        try {
-            if (fs.existsSync(c)) {
-                logTs("FDB local encontrado: " + c);
-                return { host: "127.0.0.1", dbPath: c };
-            }
-        } catch (_) {}
-    }
-
-    // Tenta ler o caminho da .FDB do INI do ERP (evita hardcode do path)
-    const iniCandidatos = [
-        pf86 + "\\SmallSoft\\Small Commerce\\Small.ini",
-        pf86 + "\\SmallSoft\\Small Commerce\\SmallCommerce.ini",
-        pf   + "\\SmallSoft\\Small Commerce\\Small.ini",
-        "C:\\SmallSoft\\Small Commerce\\Small.ini"
-    ];
-    let fdbPathDoIni = null;
-    for (const ini of iniCandidatos) {
-        try {
-            const iniText = fs.readFileSync(ini, "utf8");
-            const m = iniText.match(/(?:Database|Banco|FDB)\s*=\s*([^\r\n]+)/i);
-            if (m && m[1].trim().toUpperCase().endsWith(".FDB")) {
-                fdbPathDoIni = m[1].trim();
-                logTs("FDB path lido do INI: " + fdbPathDoIni);
-                break;
-            }
-        } catch (_) {}
-    }
-
-    // config.json prevalece — é a memória da última descoberta bem-sucedida
+    // config.json prevalece: é a memória da última descoberta bem-sucedida.
     if (cfg.fbHost && String(cfg.fbHost).trim()) {
         const host   = String(cfg.fbHost).trim();
-        const dbPath = fdbPathDoIni
-            || (cfg.fdbPath && String(cfg.fdbPath).trim()
-                ? String(cfg.fdbPath).trim()
-                : DEFAULTS.fdbPath);
+        const dbPath = cfg.fdbPath && String(cfg.fdbPath).trim()
+            ? String(cfg.fdbPath).trim()
+            : DEFAULTS.fdbPath;
         logTs("FDB via config.json: " + host + ":" + dbPath);
         return { host, dbPath };
     }
 
-    // Nenhuma fonte definida — usa padrão e agenda scan de rede em background.
-    // O scan não bloqueia o startup: o servidor sobe imediatamente com o padrão
-    // e atualizará _cfgVivo + salva no config.json quando encontrar o servidor.
-    const dbPath = fdbPathDoIni || DEFAULTS.fdbPath;
-    const host   = DEFAULTS.fbHost; // padrão; scan atualizará se errado
-    logTs("FDB sem config.json — usando padrão: " + host + ":" + dbPath);
+    // Nenhuma fonte definida: usa o padrão e deixa a busca automática (que roda
+    // em segundo plano, sem travar o início) procurar o banco, primeiro na rede.
+    // Ela atualiza _cfgVivo e grava o config.json quando encontra.
+    const dbPath = DEFAULTS.fdbPath;
+    const host   = DEFAULTS.fbHost;
+    logTs("FDB sem config.json \u2014 usando padr\u00e3o: " + host + ":" + dbPath + " (se a conex\u00e3o falhar, a busca autom\u00e1tica procura o banco)");
     return { host, dbPath };
 }
 
@@ -583,21 +546,31 @@ async function _primeiraCombinacaoQueAbre(combos, probe, prazoMs) {
     const inacessiveis = new Set();
     for (const c of (combos || [])) {
         if (Date.now() > limite) break;
-        // Servidor que não respondeu na porta: nenhum outro caminho vai funcionar.
+        // Servidor que não respondeu na porta ou que recusou o usuário/senha: o
+        // usuário/senha não dependem do caminho, então nenhum outro vai funcionar.
         if (inacessiveis.has(c.host)) continue;
         let r = null;
         try { r = await probe(c.host, c.caminho); }
         catch (e) { r = { ok: false, motivo: String((e && e.message) || e) }; }
         if (r && r.ok) return { combo: c, falhas };
-        if (r && r.inacessivel) inacessiveis.add(c.host);
+        if (r && (r.inacessivel || r.auth)) inacessiveis.add(c.host);
         falhas.push({ host: c.host, caminho: c.caminho, motivo: (r && r.motivo) || "",
                       auth: !!(r && r.auth), inacessivel: !!(r && r.inacessivel) });
     }
     return { combo: null, falhas };
 }
 
+// Puro: a mensagem do Firebird é recusa de usuário/senha? Erro de arquivo (I/O,
+// CreateFile) nunca é: o caminho citado na mensagem pode ter "senha" ou "login"
+// no nome. O que está entre aspas (o caminho) não conta.
+function _ehFalhaDeAutenticacao(msg) {
+    const m = String(msg == null ? "" : msg);
+    if (/i\/o error|createfile/i.test(m)) return false;
+    return /password|user name|login|autentica|senha/i.test(m.replace(/"[^"]*"/g, " "));
+}
+
 // Tenta abrir o banco `caminho` no `host` e confirma que é um banco do ERP
-// Commerce (tem a tabela de produtos). Resolve { ok, auth, motivo }; auth=true
+// (tem a tabela de produtos). Resolve { ok, auth, motivo }; auth=true
 // quando o banco existe mas o usuário/senha do Firebird não conferem.
 async function _bancoAbreEm(host, caminho) {
     const porta = _cfgVivo ? _cfgVivo.fbPort : 3050;
@@ -623,9 +596,10 @@ function _abrirBancoEValidar(host, caminho) {
             if (!con || con.e || !con.db) {
                 clearTimeout(t);
                 const msg = String((con && con.e && (con.e.message || con.e)) || "falha ao conectar");
-                const auth = /password|user name|login|autentica|senha/i.test(msg);
-                return fim({ ok: false, auth, motivo: msg });
+                return fim({ ok: false, auth: _ehFalhaDeAutenticacao(msg), motivo: msg });
             }
+            // O prazo já estourou (resultado dado): desfaz a conexão que acabou de abrir.
+            if (feito) { try { con.db.detach(() => {}); } catch (_) {} return; }
             dbAberto = con.db;
             let detectado = null;
             try { detectado = await detectarTabelaProduto(con.db); } catch (_) { detectado = null; }
@@ -637,35 +611,31 @@ function _abrirBancoEValidar(host, caminho) {
 }
 
 // Caminhos possíveis do banco no disco do SERVIDOR (que pode não ser esta
-// máquina): o configurado, os `extras` (vindos do .ini do ERP e das
-// pastas achadas no disco local — servidores costumam repetir a estrutura),
-// as instalações típicas nas unidades C: a H:. Só caminhos de SMALL.FDB. Tentar um
-// caminho errado num servidor que responde custa milissegundos.
+// máquina): o configurado e os `extras` (vindos do .ini do ERP e dos arquivos
+// .fdb achados no disco local). Servidores costumam repetir a estrutura em outra
+// unidade, então cada extra também é tentado de C: a H:. Não há nomes fixos:
+// qualquer arquivo .fdb vale, e só o conteúdo decide (ver _abrirBancoEValidar).
+// Tentar um caminho errado num servidor que responde custa milissegundos.
 function _caminhosConhecidos(extras) {
     const unidades = ["C", "D", "E", "F", "G", "H"];
-    const sufixos = [
-        "\\Program Files (x86)\\SmallSoft\\Small Commerce\\SMALL.FDB",
-        "\\Program Files\\SmallSoft\\Small Commerce\\SMALL.FDB",
-        "\\SmallSoft\\Small Commerce\\SMALL.FDB",
-        "\\Small Commerce\\SMALL.FDB",
-        "\\SmallCommerce\\SMALL.FDB",
-        "\\SmallSoft\\SMALL.FDB",
-        "\\Dados\\SMALL.FDB",
-        "\\SMALL.FDB"
-    ];
     const lista = [_cfgVivo && _cfgVivo.fbPath];
-    for (const e of (extras || [])) lista.push(e);
-    lista.push("C:\\ProgramData\\SmallSoft\\Small Commerce\\SMALL.FDB");
-    for (const u of unidades) for (const s of sufixos) lista.push(u + ":" + s);
-    // Sem aliases ("SMALL"): o banco é sempre um arquivo SMALL.FDB.
+    const base = [];
+    for (const e of (extras || [])) { lista.push(e); base.push(e); }
+    for (const e of base) {
+        const m = /^([A-Za-z]):(\\.+)$/.exec(String(e || "").trim());
+        if (!m) continue;
+        for (const u of unidades) if (u.toUpperCase() !== m[1].toUpperCase()) lista.push(u + ":" + m[2]);
+    }
+    // Sem aliases: o banco é sempre um arquivo .fdb.
     const vistos = new Set();
     const out = [];
     for (const c of lista) {
-        if (!c || !_ehArquivoSmall(c)) continue;
+        if (!c || !_ehArquivoFdb(c)) continue;
         const k = String(c).trim().toUpperCase();
         if (!k || vistos.has(k)) continue;
         vistos.add(k);
         out.push(String(c).trim());
+        if (out.length >= 300) break;
     }
     return out;
 }
@@ -678,10 +648,15 @@ function _extrairBancosDeIni(texto) {
     const bancos = [];
     const hosts = [];
     const vistos = new Set();
-    const txt = String(texto || "");
+    // Linhas gigantes (por exemplo, uma imagem em hexadecimal) não são lidas: a
+    // expressão abaixo ficaria lenta nelas. A busca de bancos só roda nas linhas
+    // que citam um arquivo .fdb (as demais não podem conter um caminho de banco).
+    const linhas = String(texto || "").split(/\r?\n/).filter(l => l.length <= 2000);
+    const txt = linhas.join("\n");
+    const txtBancos = linhas.filter(l => /\.fdb\b/i.test(l)).join("\n");
     const reBanco = /(?:([A-Za-z0-9][\w.\-]*)(?:\/\d+)?:)?([A-Za-z]:\\[^\r\n"';=|<>]*?\.fdb)\b/gi;
     let m;
-    while ((m = reBanco.exec(txt)) !== null) {
+    while ((m = reBanco.exec(txtBancos)) !== null) {
         const host = m[1] && m[1].length > 1 ? m[1] : null; // "C" sozinho é unidade, não host
         const caminho = m[2];
         const k = (host || "") + "|" + caminho.toUpperCase();
@@ -696,23 +671,108 @@ function _extrairBancosDeIni(texto) {
     return { bancos, hosts };
 }
 
-// Lê os .ini das pastas do ERP (instalações típicas em C: a H: e as
-// `pastasExtras` achadas na busca em disco). O próprio ERP sabe
-// onde está o banco — é a pista mais confiável.
-async function _lerInisDoErp(pastasExtras, hostDaPasta) {
-    const pastas = [];
-    for (const u of ["C", "D", "E", "F", "G", "H"]) {
-        pastas.push(u + ":\\Program Files (x86)\\SmallSoft\\Small Commerce");
-        pastas.push(u + ":\\Program Files\\SmallSoft\\Small Commerce");
-        pastas.push(u + ":\\SmallSoft\\Small Commerce");
-        pastas.push(u + ":\\Small Commerce");
-        pastas.push(u + ":\\SmallSoft");
+// Puro: o texto cita um arquivo de banco (.fdb)? Só esses .ini/.cfg interessam.
+function _textoCitaBanco(texto) {
+    return /\.fdb\b/i.test(String(texto || ""));
+}
+
+// Pasta de rede fora do ar não pode travar a busca: prazo em cada leitura.
+async function _iniCitaBanco(arq) {
+    try {
+        const st = await _comPrazo(fs.promises.stat(arq), 2000, null);
+        if (!st || st.size > 64 * 1024) return false;
+        const texto = await _comPrazo(fs.promises.readFile(arq, "latin1"), 2000, null);
+        return texto != null && _textoCitaBanco(texto);
+    } catch (_) { return false; }
+}
+
+// Lista as pastas de `raizes` e as subpastas até `maxProf` níveis (padrão 2),
+// com teto de pastas e de tempo. Serve para achar os .ini/.cfg do ERP em
+// unidades mapeadas e compartilhamentos, sem depender do nome de nenhuma pasta.
+// Só lê nomes de pastas: nunca abre nenhum arquivo .fdb.
+async function _expandirPastas(raizes, opcoes) {
+    opcoes = opcoes || {};
+    const maxProf = opcoes.maxProf != null ? opcoes.maxProf : 2;
+    const maxPastas = opcoes.maxPastas || 150;
+    const prazo = Date.now() + (opcoes.prazoMs || 25000);
+    const saida = [];
+    const vistas = new Set();
+    const fila = [];
+    for (const r of (raizes || [])) {
+        const k = String(r || "").toUpperCase();
+        if (!k || vistas.has(k)) continue;
+        vistas.add(k);
+        fila.push({ dir: r, prof: 0 });
     }
-    for (const p of (pastasExtras || [])) pastas.push(p);
+    while (fila.length && saida.length < maxPastas && Date.now() < prazo) {
+        const { dir, prof } = fila.shift();
+        saida.push(dir);
+        if (prof >= maxProf) continue;
+        const ents = await _comPrazo(fs.promises.readdir(dir, { withFileTypes: true }), 4000, null);
+        if (!ents) continue;
+        for (const e of ents) {
+            if (!e.isDirectory() || _PASTAS_IGNORADAS.has(e.name.toLowerCase())) continue;
+            const sub = path.join(dir, e.name);
+            const k = sub.toUpperCase();
+            if (vistas.has(k)) continue;
+            vistas.add(k);
+            fila.push({ dir: sub, prof: prof + 1 });
+        }
+    }
+    return saida;
+}
+
+// Puro: nomes dos compartilhamentos de disco na saída de "net view \\servidor"
+// (Windows, em inglês "Disk" ou em português "Disco"). Ignora os administrativos
+// (terminados em $), impressoras e a ponte IPC.
+function _extrairCompartilhamentos(texto) {
+    const nomes = [];
+    String(texto || "").split(/\r?\n/).forEach(l => {
+        const m = /^(\S.*?)\s{2,}(?:Disk|Disco)\b/i.exec(l);
+        if (!m) return;
+        const nome = m[1].trim();
+        // Nome com caractere inválido (acento lido na página de código errada) fica de fora.
+        if (!nome || /\$$/.test(nome) || /\uFFFD/.test(nome) || nomes.indexOf(nome) !== -1) return;
+        nomes.push(nome);
+    });
+    return nomes.slice(0, 20);
+}
+
+// Puro: o nome do servidor é seguro para ir a um comando ou a um caminho de rede?
+// Só letras, dígitos, ponto, hífen e sublinhado, começando por letra ou dígito.
+function _hostValidoParaRede(host) {
+    return typeof host === "string" && /^[A-Za-z0-9][\w.\-]*$/.test(host);
+}
+
+// Compartilhamentos de disco de um servidor da rede (só Windows; sem janela).
+// Falhou ou demorou: lista vazia.
+function _compartilhamentosDe(host) {
+    return new Promise(resolve => {
+        if (process.platform !== "win32" || !_hostValidoParaRede(host)) return resolve([]);
+        try {
+            const { execFile } = require("child_process");
+            execFile("net", ["view", "\\\\" + host], { windowsHide: true, timeout: 8000 }, (err, stdout) => {
+                resolve(err ? [] : _extrairCompartilhamentos(stdout));
+            });
+        } catch (_) { resolve([]); }
+    });
+}
+
+// Lê os .ini/.cfg/.conf das `pastas` (as achadas no disco local e as da rede,
+// já expandidas): o próprio ERP sabe onde está o banco, e essa é a pista mais
+// confiável. Só interessa o que cita um arquivo .fdb: os servidores (Host=,
+// Servidor= etc.) de um .ini que não cita banco não valem, e o "desktop.ini" do
+// Windows não é lido nem ocupa o teto. Há teto de arquivos e de tempo, e nada é
+// aberto além de texto pequeno.
+async function _lerInisDoErp(pastas, hostDaPasta) {
+    const limiteArquivos = 80;
+    const prazo = Date.now() + 60000;
+    let lidos = 0;
     const vistas = new Set();
     const bancos = [];
     const hosts = [];
-    for (const pasta of pastas) {
+    for (const pasta of (pastas || [])) {
+        if (Date.now() > prazo || lidos >= limiteArquivos) break;
         const kp = String(pasta).toUpperCase();
         if (vistas.has(kp)) continue;
         vistas.add(kp);
@@ -721,8 +781,10 @@ async function _lerInisDoErp(pastasExtras, hostDaPasta) {
         if (!ents) continue;
         const origemHost = typeof hostDaPasta === "function" ? hostDaPasta(pasta) : null;
         for (const e of ents) {
-            if (!e.isFile() || !/\.(ini|cfg|conf)$/i.test(e.name)) continue;
+            if (!e.isFile() || !/\.(ini|cfg|conf)$/i.test(e.name) || /^desktop\.ini$/i.test(e.name)) continue;
             const arq = path.join(pasta, e.name);
+            if (lidos >= limiteArquivos) break;
+            lidos++;
             try {
                 const st = await _comPrazo(fs.promises.stat(arq), 4000, null);
                 if (!st || st.size > 512 * 1024) continue;
@@ -730,8 +792,9 @@ async function _lerInisDoErp(pastasExtras, hostDaPasta) {
                 if (texto == null) continue;
                 const r = _extrairBancosDeIni(texto);
                 for (const b of r.bancos) bancos.push(Object.assign({}, b, { origemHost }));
-                for (const h of r.hosts) if (hosts.indexOf(h) === -1) hosts.push(h);
-                if (r.bancos.length || r.hosts.length) {
+                const citaBanco = _textoCitaBanco(texto);
+                if (citaBanco) for (const h of r.hosts) if (hosts.indexOf(h) === -1) hosts.push(h);
+                if (r.bancos.length || (citaBanco && r.hosts.length)) {
                     logTs("Busca: configura\u00e7\u00e3o do ERP lida em " + arq);
                 }
             } catch (_) {}
@@ -793,49 +856,74 @@ const _PASTAS_IGNORADAS = new Set([
 ]);
 // Bancos do próprio Firebird / de exemplo: nunca são o do ERP.
 const _FDB_IGNORADOS = /^(security\d*|employee|help|isc4|mon\$.*)\.fdb$/i;
+// Caminhos com indício de cópia ou arquivo morto: ficam por último na ordem de
+// preferência (continuam valendo se forem o único banco que abre). Os termos só
+// valem como palavra inteira (entre separadores de caminho, ponto, sublinhado,
+// hífen, espaço, parênteses, colchetes ou dígitos), para não acertar
+// "Restaurante", "Tempero" ou "Copyright".
+const _RE_PARECE_COPIA = /(?:^|[\\\/._\s\d()\[\]-])(?:backups?|bkp|c[o\u00f3]pias?|copy|old|antigo|offline|testes?|temp|tmp|restaurad[oa]|restore)(?:$|[\\\/._\s\d()\[\]-])/i;
 
-// Procura arquivos .FDB no disco local, com limites de profundidade,
-// quantidade e tempo para não pesar no PC. Pastas com "small", "dados",
-// "banco" no nome são visitadas primeiro. Com `opcoes.pastasIni` (array), anota
-// também as pastas "do ERP" que contêm arquivos .ini.
-// Ordena: SMALL.FDB primeiro; entre eles, o que está numa pasta de
-// INSTALAÇÃO do ERP vem antes de cópias soltas; por
-// fim, o modificado mais recentemente (o banco em uso é alterado o tempo todo).
+// Procura arquivos .fdb no disco local, com limites de profundidade,
+// quantidade e tempo para não pesar no PC. Qualquer nome vale: não há
+// preferência por nome, e quem decide se é o banco do ERP é o conteúdo (tabela
+// de produtos, ver detectarTabelaProduto). Pastas com "dados", "banco", "data",
+// "fdb", "erp" ou "sistema" no nome são visitadas primeiro. Com `opcoes.pastasIni` (array), anota também
+// as pastas cujos .ini/.cfg citam um arquivo .fdb (a configuração do ERP).
+// Ordena (ver _compararLocais): sem indício de cópia, com .ini ao lado (o
+// "desktop.ini" do Windows não conta) e, por fim, o modificado mais recentemente
+// (o banco em uso é alterado o tempo todo). Nesta busca no disco, no máximo 20
+// arquivos com indício de cópia entram na lista (os demais são ignorados), para
+// que uma pasta de cópias não ocupe o teto de arquivos; os bancos do próprio
+// Firebird (security, employee etc.) também são ignorados pelo nome.
 async function _buscarArquivosFdbLocais(raizes, opcoes) {
     opcoes = opcoes || {};
     const maxProf = opcoes.maxProf != null ? opcoes.maxProf : 6;
-    const maxArq  = opcoes.maxArquivos || 15;
+    const maxArq  = opcoes.maxArquivos || 60;
+    const maxIni  = opcoes.maxIni != null ? opcoes.maxIni : 600;
     const prazo   = Date.now() + (opcoes.prazoMs || 25000);
     const pastasIni = Array.isArray(opcoes.pastasIni) ? opcoes.pastasIni : null;
     const achados = [];
+    let inisLidos = 0;
+    let copias = 0; // arquivos com indício de cópia anotados (no máximo 20, para não ocupar o teto)
     const fila = (raizes || []).map(r => ({ dir: r, prof: 0 }));
-    const prioritaria = nome => /small|dados|banco|fdb|commerce/i.test(nome);
+    const prioritaria = nome => /dados|banco|data|fdb|erp|sistema/i.test(nome);
     while (fila.length && achados.length < maxArq && Date.now() < prazo) {
         const { dir, prof } = fila.shift();
         let ents;
         try { ents = await fs.promises.readdir(dir, { withFileTypes: true }); } catch (_) { continue; }
         const subPrio = [];
         const subNormal = [];
-        let temIni = false;
+        const daqui = [];
+        const inis = [];
         for (const e of ents) {
             const nome = e.name;
             const caminho = path.join(dir, nome);
             if (e.isFile() && /\.fdb$/i.test(nome)) {
-                // Só o banco do ERP: SMALL.FDB (padrao.fdb, exemplo.fdb,
-                // off.fdb, monitor.fdb e cópias SMALL_OFFLINE_* ficam de fora).
-                if (_FDB_IGNORADOS.test(nome) || !_ehArquivoSmall(nome)) continue;
+                if (_FDB_IGNORADOS.test(nome)) continue;
+                if (_pareceCopia(caminho)) { if (copias >= 20) continue; copias++; }
                 let mtime = 0;
                 try { mtime = (await fs.promises.stat(caminho)).mtimeMs; } catch (_) {}
-                achados.push({ caminho, nome, mtime });
+                const a = { caminho, nome, mtime, comIni: false };
+                achados.push(a);
+                daqui.push(a);
                 if (achados.length >= maxArq) break;
-            } else if (e.isFile() && /\.(ini|cfg|conf)$/i.test(nome)) {
-                temIni = true;
+            } else if (e.isFile() && /\.(ini|cfg|conf)$/i.test(nome) && !/^desktop\.ini$/i.test(nome)) {
+                inis.push(caminho);
             } else if (e.isDirectory() && prof < maxProf) {
                 if (_PASTAS_IGNORADAS.has(nome.toLowerCase())) continue;
                 (prioritaria(nome) ? subPrio : subNormal).push({ dir: caminho, prof: prof + 1 });
             }
         }
-        if (pastasIni && temIni && /small/i.test(dir) && pastasIni.indexOf(dir) === -1) pastasIni.push(dir);
+        if (inis.length) {
+            daqui.forEach(a => { a.comIni = true; });
+            if (pastasIni && pastasIni.indexOf(dir) === -1) {
+                for (const arq of inis.slice(0, 10)) {
+                    if (inisLidos >= maxIni) break;
+                    inisLidos++;
+                    if (await _iniCitaBanco(arq)) { pastasIni.push(dir); break; }
+                }
+            }
+        }
         fila.unshift(...subPrio);
         fila.push(...subNormal);
     }
@@ -845,17 +933,39 @@ async function _buscarArquivosFdbLocais(raizes, opcoes) {
         : achados.map(a => a.caminho);
 }
 
-// Puro: ordem de preferência entre arquivos .FDB locais.
+// Puro: o caminho tem indício de cópia ou arquivo morto (backup, cópia, antigo...)?
+function _pareceCopia(caminho) {
+    let s = String(caminho || "");
+    // A pasta temporária do sistema não é indício de cópia: só vale o que vem depois dela.
+    try {
+        const tmp = String(require("os").tmpdir() || "");
+        if (tmp.length > 3 && s.toLowerCase().startsWith(tmp.toLowerCase())) s = s.slice(tmp.length);
+    } catch (_) {}
+    return _RE_PARECE_COPIA.test(s);
+}
+
+// Puro: reordena as combinações { host, caminho } deixando por último as que
+// têm indício de cópia ou arquivo morto (backup, cópia, antigo...). A ordem de cada
+// grupo é mantida e nenhuma combinação válida é descartada: uma cópia ainda vale se
+// for o único banco que abre. Entradas vazias ou inválidas são ignoradas.
+function _copiasPorUltimo(combos) {
+    if (!Array.isArray(combos)) return [];
+    const normais = [], copias = [];
+    for (const c of combos) {
+        if (!c || !c.host || !c.caminho) continue;
+        (_pareceCopia(c.caminho) ? copias : normais).push(c);
+    }
+    return normais.concat(copias);
+}
+
+// Puro: ordem de preferência entre arquivos .fdb locais. Primeiro os que não
+// parecem cópia; depois os que têm um .ini/.cfg na mesma pasta (`comIni`); por
+// fim o modificado mais recentemente.
 function _compararLocais(a, b) {
-    const nomeA = a.nome || path.posix.basename(String(a.caminho || "").replace(/\\/g, "/"));
-    const nomeB = b.nome || path.posix.basename(String(b.caminho || "").replace(/\\/g, "/"));
-    const sa = /^small\.fdb$/i.test(nomeA) ? 0 : 1;
-    const sb = /^small\.fdb$/i.test(nomeB) ? 0 : 1;
-    if (sa !== sb) return sa - sb;
-    const pasta = c => path.posix.basename(path.posix.dirname(String(c || "").replace(/\\/g, "/"))).toLowerCase();
-    const instA = /^(small ?commerce|smallsoft)$/.test(pasta(a.caminho)) ? 0 : 1;
-    const instB = /^(small ?commerce|smallsoft)$/.test(pasta(b.caminho)) ? 0 : 1;
-    if (instA !== instB) return instA - instB;
+    const copia = x => (_pareceCopia(x.caminho) ? 1 : 0);
+    if (copia(a) !== copia(b)) return copia(a) - copia(b);
+    const ini = x => (x.comIni ? 0 : 1);
+    if (ini(a) !== ini(b)) return ini(a) - ini(b);
     return (b.mtime || 0) - (a.mtime || 0);
 }
 
@@ -896,11 +1006,12 @@ function _agendarScanRede() {
     });
 }
 
-// Puro: o arquivo é o banco do ERP? Só "SMALL.FDB" (qualquer caixa)
-// — padrao.fdb, exemplo.fdb, off.fdb, monitor.fdb e cópias de consulta nunca.
-function _ehArquivoSmall(caminho) {
+// Puro: o caminho é um arquivo de banco Firebird (.fdb, em qualquer caixa e com
+// qualquer nome)? Aliases (sem ".fdb") ficam de fora. Não decide se é o banco do
+// ERP: isso é o conteúdo que diz (tabela de produtos), ver _abrirBancoEValidar.
+function _ehArquivoFdb(caminho) {
     const s = String(caminho || "").trim().replace(/\//g, "\\");
-    return /(?:^|[\\:])small\.fdb$/i.test(s);
+    return /(?:^|[\\:])[^\\:]+\.fdb$/i.test(s);
 }
 
 // Puro: nome do servidor de um caminho UNC ("\\SERVIDOR\ERP" → "SERVIDOR").
@@ -909,7 +1020,7 @@ function _hostDeUnc(unc) {
     return m ? m[1] : null;
 }
 
-// Puro: caminhos UNC citados num atalho (.lnk) do ERP. O .lnk é
+// Puro: caminhos UNC citados num atalho (.lnk). O .lnk é
 // binário, com os caminhos em ANSI e/ou UTF-16 — procura nos dois.
 function _extrairUncDeAtalho(buf) {
     const hosts = [], pastas = [];
@@ -920,7 +1031,6 @@ function _extrairUncDeAtalho(buf) {
         let m;
         while ((m = re.exec(t)) !== null) {
             let p = m[0].replace(/\\+$/, "");
-            if (!/small/i.test(p)) continue;
             if (/\.[a-z0-9]{2,4}$/i.test(p)) p = p.replace(/\\[^\\]+$/, ""); // tira o .exe
             const h = _hostDeUnc(p);
             if (!h) continue;
@@ -928,7 +1038,7 @@ function _extrairUncDeAtalho(buf) {
             if (pastas.every(x => x.toLowerCase() !== p.toLowerCase())) pastas.push(p);
         }
     }
-    return { hosts, pastas };
+    return { hosts: hosts.slice(0, 10), pastas: pastas.slice(0, 20) };
 }
 
 // IPs, nome e "localhost" desta máquina, em minúsculas: nenhum deles conta como
@@ -947,13 +1057,13 @@ function _identidadesDestaMaquina() {
 }
 
 // Pura: o banco configurado foi adotado pela busca automática e é suspeito —
-// desta máquina (a meta é a rede) ou um arquivo que não é SMALL.FDB. Nesse caso
-// a busca roda de novo ao iniciar, procurando primeiro o servidor da rede.
+// desta máquina (a meta é a rede) ou um caminho que não é um arquivo .fdb. Nesse
+// caso a busca roda de novo ao iniciar, procurando primeiro o servidor da rede.
 function _bancoAutoSuspeito(conf, ehLocal) {
     if (!conf || conf.fbHostAuto !== true || conf.fbHostFixo === true) return false;
     const local = typeof ehLocal === "function" ? ehLocal(conf.fbHost)
         : /^(127\.0\.0\.1|localhost|::1)?$/i.test(String(conf.fbHost || "").trim());
-    return local || !_ehArquivoSmall(conf.fbPath);
+    return local || !_ehArquivoFdb(conf.fbPath);
 }
 
 // Promessa com prazo (pasta de rede fora do ar não pode travar a busca).
@@ -987,8 +1097,8 @@ function _unidadesDeRede() {
     });
 }
 
-// Atalhos (.lnk) da Área de Trabalho e do Menu Iniciar que apontam para o
-// ERP num compartilhamento de rede.
+// Atalhos (.lnk) da Área de Trabalho e do Menu Iniciar que apontam para
+// pastas de compartilhamentos de rede.
 async function _pistasDeAtalhos() {
     const pastas = [];
     const e = process.env;
@@ -1018,22 +1128,26 @@ async function _pistasDeAtalhos() {
     return { hosts, pastas: achadas };
 }
 
-// Descobre sozinho onde está o banco (servidor + caminho do SMALL.FDB), conecta
+// Descobre sozinho onde está o banco (servidor + caminho do arquivo .fdb), conecta
 // e SOBRESCREVE a configuração quando a atual falha. Só adota uma combinação em
-// que o banco ABRE e tem a tabela de produtos do ERP, e só arquivos
-// chamados SMALL.FDB (nunca padrao.fdb, exemplo.fdb, cópias de consulta...).
+// que o banco ABRE e tem a tabela de produtos do ERP. Não há preferência de nome:
+// qualquer arquivo .fdb vale e quem decide é o conteúdo (bancos do próprio
+// Firebird, como security3.fdb e employee.fdb, nem são tentados).
 // A meta é ler o banco PELA REDE; o Firebird desta máquina é a ÚLTIMA opção.
 // Ordem:
-//   (1) a configuração do próprio ERP: .ini desta máquina, das
-//       unidades de rede mapeadas e dos compartilhamentos do servidor (o ERP
-//       costuma rodar de \\SERVIDOR\ERP), e os atalhos do
-//       ERP na Área de Trabalho/Menu Iniciar — com o servidor citado neles;
+//   (1) a configuração do próprio ERP: .ini/.cfg que citam um arquivo .fdb, lidos
+//       nesta máquina, nas unidades de rede mapeadas, nos compartilhamentos dos
+//       servidores e nas pastas de rede dos atalhos da Área de Trabalho e do
+//       Menu Iniciar — com o servidor citado neles;
 //   (2) os servidores da rede: os citados no .ini, nas unidades mapeadas e nos
 //       atalhos (pelo NOME, que não muda quando o IP muda), o configurado, o
 //       nome "SERVIDOR" e os achados na varredura (LAN, Tailscale, cabo direto);
-//   (3) por último, o Firebird desta máquina, com o SMALL.FDB do disco local.
-// Servidor que não responde na porta é descartado na hora. A própria máquina
-// (seus IPs e seu nome) nunca conta como "servidor da rede".
+//   (3) por último, o Firebird desta máquina, com os arquivos .fdb do disco local.
+// Entre vários arquivos .fdb, vale a ordem de _compararLocais: sem cara de
+// cópia, com .ini ao lado e o modificado mais recentemente. Servidor que não
+// responde na porta é descartado na hora. A própria máquina (seus IPs e seu
+// nome) nunca conta como "servidor da rede". Nunca se abre um .fdb por
+// compartilhamento: de lá só se leem nomes de pastas e textos pequenos (.ini).
 // Use _agendarScanRede() em vez de chamar direto (controle de concorrência).
 async function autoDetectarBanco() {
     const PORTA_FB = _cfgVivo ? _cfgVivo.fbPort : 3050;
@@ -1042,7 +1156,7 @@ async function autoDetectarBanco() {
     const ehLocal = h => proprios.has(String(h || "").trim().toLowerCase());
     const vistos = new Set();
     const adicionar = (lista, host, caminho) => {
-        if (!host || !caminho || !_ehArquivoSmall(caminho)) return;
+        if (!host || !caminho || !_ehArquivoFdb(caminho)) return;
         const k = String(host).toLowerCase() + "|" + String(caminho).toUpperCase();
         if (vistos.has(k)) return;
         vistos.add(k);
@@ -1052,7 +1166,8 @@ async function autoDetectarBanco() {
     let achado = null;
     const tentar = async (combos, prazoMs) => {
         if (achado || !combos.length) return;
-        const r = await _primeiraCombinacaoQueAbre(combos, _bancoAbreEm, prazoMs);
+        // Caminhos com indício de cópia (backup, antigo...) só são testados depois dos demais.
+        const r = await _primeiraCombinacaoQueAbre(_copiasPorUltimo(combos), _bancoAbreEm, prazoMs);
         falhas = falhas.concat(r.falhas);
         if (r.combo) achado = r.combo;
     };
@@ -1061,7 +1176,7 @@ async function autoDetectarBanco() {
     try { localAtivo = await _portaAberta("127.0.0.1", PORTA_FB, 800); } catch (_) {}
 
     // Pistas da rede: unidades mapeadas (ex.: H: → \\SERVIDOR\ERP) e
-    // atalhos do ERP (ex.: \\SERVIDOR\ERP\...).
+    // atalhos para pastas da rede (ex.: \\SERVIDOR\ERP\...).
     let unidRede = [];
     try { unidRede = await _unidadesDeRede(); } catch (_) {}
     let atalhos = { hosts: [], pastas: [] };
@@ -1071,30 +1186,64 @@ async function autoDetectarBanco() {
     unidRede.forEach(u => addHostRede(_hostDeUnc(u.unc)));
     atalhos.hosts.forEach(addHostRede);
     if (unidRede.length) logTs("Busca: unidades de rede: " + unidRede.map(u => u.letra + " = " + u.unc).join(" | "));
-    if (atalhos.pastas.length) logTs("Busca: atalhos do ERP apontam para: " + atalhos.pastas.join(" | "));
-    const pastasRede = [];
-    const sub = ["", "\\SmallSoft\\Small Commerce", "\\Small Commerce", "\\SmallSoft", "\\Program Files (x86)\\SmallSoft\\Small Commerce"];
-    unidRede.forEach(u => sub.forEach(s => { pastasRede.push(u.letra + (s || "\\")); if (u.unc) pastasRede.push(u.unc + s); }));
-    atalhos.pastas.forEach(p => pastasRede.push(p));
-    hostsRede.concat(["SERVIDOR"]).forEach(h => ["\\SmallSoft\\Small Commerce", "\\Small Commerce", "\\SmallSoft"].forEach(s => pastasRede.push("\\\\" + h + s)));
-
-    // Disco desta máquina (uma vez): SMALL.FDB + pastas do ERP com .ini.
-    const pastasIni = [];
-    let noDisco = [];
-    try {
-        logTs("Busca: procurando a configura\u00e7\u00e3o do ERP nesta m\u00e1quina e na rede...");
-        noDisco = await _buscarArquivosFdbLocais(await _unidadesLocaisSeguras(), { comDetalhes: true, pastasIni });
-    } catch (_) {}
-
-    // (1) Configuração do próprio ERP.
-    let ini = { bancos: [], hosts: [], deHost: [] };
+    if (atalhos.pastas.length) logTs("Busca: atalhos que apontam para pastas da rede: " + atalhos.pastas.join(" | "));
+    // Pastas de rede onde procurar a configuração do ERP: raízes das unidades
+    // mapeadas, pastas dos atalhos e compartilhamentos dos servidores conhecidos.
+    // Servidor da pasta (letra mapeada ou caminho UNC), ou null.
     const hostDaPasta = p => {
         const s = String(p || "");
         if (s.startsWith("\\\\")) return _hostDeUnc(s);
         const u = unidRede.find(x => s.toUpperCase().startsWith(x.letra));
         return u ? _hostDeUnc(u.unc) : null;
     };
-    try { ini = await _lerInisDoErp(pastasIni.concat(pastasRede), hostDaPasta); } catch (_) {}
+    // Primeiro o servidor configurado e "SERVIDOR", depois os vindos de atalhos e .ini.
+    const hostsCompart = [];
+    (hostAtual && !ehLocal(hostAtual) ? [hostAtual] : []).concat(["SERVIDOR"], hostsRede).forEach(h => {
+        if (h && hostsCompart.every(x => x.toLowerCase() !== String(h).toLowerCase())) hostsCompart.push(h);
+    });
+    // Um compartilhamento fora do ar pode travar a leitura por dezenas de segundos:
+    // só se lê as pastas de servidores que respondem na porta de arquivos (445 ou 139).
+    const respArquivos = new Map();
+    const hostsDePastas = unidRede.map(u => _hostDeUnc(u.unc)).concat(atalhos.pastas.map(_hostDeUnc)).filter(Boolean);
+    await Promise.all(hostsCompart.concat(hostsDePastas).map(async h => {
+        const k = String(h).toLowerCase();
+        if (respArquivos.has(k)) return;
+        respArquivos.set(k, false);
+        let ok = false;
+        try { ok = (await _portaAberta(h, 445, 1500)) || (await _portaAberta(h, 139, 1500)); } catch (_) {}
+        respArquivos.set(k, ok);
+    }));
+    const compartilhaArquivos = h => !h || respArquivos.get(String(h).toLowerCase()) === true;
+    const pastasRede = [];
+    // Unidade mapeada: só a letra (o mesmo lugar do caminho UNC, sem ler duas vezes).
+    unidRede.forEach(u => { if (compartilhaArquivos(_hostDeUnc(u.unc))) pastasRede.push(u.letra + "\\"); });
+    atalhos.pastas.forEach(p => { if (compartilhaArquivos(_hostDeUnc(p))) pastasRede.push(p); });
+    {
+        const vivos = hostsCompart.filter(h => compartilhaArquivos(h)).slice(0, 4);
+        const listas = await Promise.all(vivos.map(h => _comPrazo(_compartilhamentosDe(h), 10000, [])));
+        const semBarraFinal = x => String(x || "").replace(/\\+$/, "").toLowerCase();
+        const mapeados = new Set(unidRede.map(u => semBarraFinal(u.unc)));
+        listas.forEach((nomes, i) => (nomes || []).forEach(n => {
+            const unc = "\\\\" + vivos[i] + "\\" + n;
+            if (!mapeados.has(semBarraFinal(unc))) pastasRede.push(unc); // o mesmo lugar de uma unidade mapeada não é lido duas vezes
+        }));
+    }
+
+    // Disco desta máquina (uma vez): arquivos .fdb + pastas cujo .ini cita um banco.
+    const pastasIni = [];
+    let noDisco = [];
+    try {
+        logTs("Busca: procurando a configura\u00e7\u00e3o do ERP nesta m\u00e1quina e na rede...");
+        noDisco = await _buscarArquivosFdbLocais(await _unidadesLocaisSeguras(), { comDetalhes: true, pastasIni });
+        if (noDisco.length) {
+            logTs("Busca: arquivos .fdb nesta m\u00e1quina (do preferido ao menos prov\u00e1vel): " +
+                  noDisco.slice(0, 5).map(d => d.caminho).join(" | ") + (noDisco.length > 5 ? " ..." : ""));
+        }
+    } catch (_) {}
+
+    // (1) Configuração do próprio ERP.
+    let ini = { bancos: [], hosts: [], deHost: [] };
+    try { ini = await _lerInisDoErp(pastasIni.concat(await _expandirPastas(pastasRede)), hostDaPasta); } catch (_) {}
     ini.hosts.forEach(addHostRede);
     {
         const combos = [];
@@ -1120,9 +1269,9 @@ async function autoDetectarBanco() {
     if (!achado) {
         const hosts = [];
         const add = h => { if (h && !ehLocal(h) && !hosts.some(x => x.toLowerCase() === String(h).toLowerCase())) hosts.push(h); };
-        hostsRede.forEach(add);
         add(hostAtual);
         add("SERVIDOR");
+        hostsRede.forEach(add);
         const { networkInterfaces } = require("os");
         for (const base of _classificarRedes(networkInterfaces()).slice(0, 4)) {
             const achadosRede = await _escanearSubnet(PORTA_FB, base, 10);
@@ -1139,11 +1288,21 @@ async function autoDetectarBanco() {
     // (3) Última opção: o Firebird desta máquina.
     if (!achado && localAtivo) {
         const combos = [];
-        for (const b of ini.bancos) if (!b.host || ehLocal(b.host)) adicionar(combos, "127.0.0.1", b.caminho);
-        for (const d of noDisco) adicionar(combos, "127.0.0.1", d.caminho);
-        for (const c of caminhos) adicionar(combos, "127.0.0.1", c);
+        // Só caminhos do disco desta máquina: nem o que o .ini de OUTRO servidor cita
+        // (é o disco dele) nem unidades de rede mapeadas.
+        const emRede = c => unidRede.some(u => String(c || "").toUpperCase().startsWith(u.letra));
+        const iniLocais = ini.bancos.filter(b => {
+            if (b.host && !ehLocal(b.host)) return false;
+            if (!b.host && b.origemHost && !ehLocal(b.origemHost)) return false;
+            return !emRede(b.caminho);
+        });
+        for (const b of iniLocais) adicionar(combos, "127.0.0.1", b.caminho);
+        for (const d of noDisco) if (!emRede(d.caminho)) adicionar(combos, "127.0.0.1", d.caminho);
+        // Réplicas em outras unidades (C: a H:) só dos caminhos que valem para esta máquina.
+        const caminhosLocais = _caminhosConhecidos(iniLocais.map(b => b.caminho).concat(noDisco.map(d => d.caminho)));
+        for (const c of caminhosLocais) if (!emRede(c)) adicionar(combos, "127.0.0.1", c);
         if (combos.length) {
-            logTs("Busca: nenhum servidor da rede tem o banco \u2014 \u00faltima op\u00e7\u00e3o: o SMALL.FDB desta m\u00e1quina...");
+            logTs("Busca: nenhum servidor da rede tem o banco \u2014 \u00faltima op\u00e7\u00e3o: o banco desta m\u00e1quina...");
             await tentar(combos, 90000);
         }
     }
@@ -1153,15 +1312,17 @@ async function autoDetectarBanco() {
         const servidorFora = hostAtual && !ehLocal(hostAtual) &&
             falhas.some(f => f.host === hostAtual && f.inacessivel);
         if (comAuth) {
-            logTs("AVISO busca: o banco foi encontrado em " + comAuth.host + " (" + comAuth.caminho +
-                  "), mas o usu\u00e1rio/senha do Firebird n\u00e3o conferem. Ajuste em Configura\u00e7\u00f5es.");
+            logTs("AVISO busca: o servidor Firebird de " + comAuth.host + " respondeu, mas o " +
+                  "usu\u00e1rio/senha do Firebird n\u00e3o conferem. Ajuste em Configura\u00e7\u00f5es.");
         } else if (servidorFora) {
             logTs("AVISO busca: o servidor " + hostAtual + " n\u00e3o respondeu na porta " + PORTA_FB +
-                  " e o SMALL.FDB n\u00e3o foi encontrado em outro servidor da rede nem nesta m\u00e1quina. Verifique se o " +
-                  "servidor do ERP est\u00e1 ligado e acess\u00edvel por esta m\u00e1quina (mesma rede, cabo ou VPN).");
+                  " e o banco n\u00e3o foi encontrado em outro servidor da rede nem nesta m\u00e1quina. Verifique se o " +
+                  "servidor do ERP est\u00e1 ligado e acess\u00edvel por esta m\u00e1quina (mesma rede, cabo ou VPN) ou " +
+                  "informe o servidor e o caminho do banco em Configura\u00e7\u00f5es.");
         } else {
-            logTs("AVISO busca: n\u00e3o encontrei o SMALL.FDB do ERP na rede nem nesta m\u00e1quina. " +
-                  "Verifique se o servidor do ERP est\u00e1 ligado e acess\u00edvel por esta m\u00e1quina.");
+            logTs("AVISO busca: n\u00e3o encontrei o banco do ERP na rede nem nesta m\u00e1quina. " +
+                  "Verifique se o servidor do ERP est\u00e1 ligado e acess\u00edvel por esta m\u00e1quina ou informe " +
+                  "o servidor e o caminho do banco em Configura\u00e7\u00f5es.");
         }
         return;
     }
@@ -2834,7 +2995,7 @@ html.perf-baixa .spin-svg{animation:sp 1.6s linear infinite!important}
         <div class="cfg-grid-1">
           <div class="cfg-field">
             <label class="cfg-lbl" for="cfgFdbPath">Caminho do arquivo .FDB no servidor</label>
-            <input class="cfg-inp" id="cfgFdbPath" type="text" placeholder="C:\\Dados\\SMALL.FDB" spellcheck="false" autocomplete="off">
+            <input class="cfg-inp" id="cfgFdbPath" type="text" placeholder="C:\\Dados\\BANCO.FDB" spellcheck="false" autocomplete="off">
           </div>
         </div>
         <div class="cfg-grid">
@@ -4702,7 +4863,7 @@ function renderTabela() {
             '<div class="msg msg-er">' +
             '<h3>' + _icons.warn + 'Falha de conex\u00e3o</h3>' +
             '<p>' + esc(_erroCli) + '</p>' +
-            '<p style="margin-top:12px;font-size:12px">Verifique se o Firebird est\u00e1 rodando<br>e se o arquivo SMALL.FDB est\u00e1 acess\u00edvel.</p>' +
+            '<p style="margin-top:12px;font-size:12px">Verifique se o Firebird est\u00e1 rodando<br>e se o arquivo do banco (.FDB) est\u00e1 acess\u00edvel.</p>' +
             '</div>';
         if (stats) stats.innerHTML = '<span style="color:#ef9a9a">Erro ao carregar</span>';
         return;
@@ -9571,7 +9732,7 @@ function iniciarServidor() {
         logTs("\u2550".repeat(50));
 
         carregarItens().then(ok => {
-            // Banco adotado sozinho NESTA máquina (ou arquivo que não é SMALL.FDB):
+            // Banco adotado sozinho NESTA máquina (ou caminho que não é um arquivo .fdb):
             // procura de novo, com o servidor da rede em primeiro lugar.
             const suspeito = _bancoAutoSuspeito(_cfgVivo, h => _identidadesDestaMaquina().has(String(h || "").trim().toLowerCase()) || !String(h || "").trim());
             if (ok) {
@@ -9585,7 +9746,8 @@ function iniciarServidor() {
             logTs("AVISO: Dados n\u00e3o carregados. Causa: " + (_erroConexao || "desconhecida"));
             logTs("A interface est\u00e1 dispon\u00edvel \u2014 use o bot\u00e3o 'Atualizar' ap\u00f3s corrigir a conex\u00e3o.");
             // Sem host definido pelo usuário (1ª execução): tenta descobrir na rede.
-            // Um host configurado é mantido e só re-tentado, nunca substituído.
+            // Com host configurado, a busca também roda e pode trocá-lo, salvo com
+            // "fbHostFixo": true (aí o host é mantido e só re-tentado).
             _agendarScanRedeSeAuto("startup");
         });
     });
@@ -9613,7 +9775,15 @@ module.exports = {
     _locaisEmUso,
     _extrairBancosDeIni,
     _compararLocais,
-    _ehArquivoSmall,
+    _ehArquivoFdb,
+    _pareceCopia,
+    _copiasPorUltimo,
+    _hostValidoParaRede,
+    _textoCitaBanco,
+    _lerInisDoErp,
+    _ehFalhaDeAutenticacao,
+    _extrairCompartilhamentos,
+    _expandirPastas,
     _hostDeUnc,
     _extrairUncDeAtalho,
     _bancoAutoSuspeito,
