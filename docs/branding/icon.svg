@@ -1,0 +1,23 @@
+<!--
+  icon.svg — ícone do sistema Consulta de Estoque (caixa com marca de conferência).
+  @author Ruda Gabriel
+  Versão: 1.0.0
+  Histórico completo das versões: CHANGELOG.md no repositório.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Consulta de Estoque">
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1e2b44"/>
+      <stop offset="1" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="caixa" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4ea8de"/>
+      <stop offset="1" stop-color="#1a6fa8"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#fundo)" stroke="#2c3d5e" stroke-width="2"/>
+  <path d="M32 12 50 21.5v21L32 52 14 42.5v-21z" fill="url(#caixa)" stroke="#d4e2f0" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M14 21.5 32 31l18-9.5M32 31v21" fill="none" stroke="#d4e2f0" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>
+  <circle cx="45" cy="45" r="9" fill="#111827" stroke="#4caf50" stroke-width="2.4"/>
+  <path d="m41.2 45.2 2.7 2.8 5-5.6" fill="none" stroke="#4caf50" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

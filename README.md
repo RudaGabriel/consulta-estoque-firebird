@@ -1,70 +1,114 @@
+<p align="center">
+  <img src="docs/branding/banner.png" alt="Consulta de Estoque: estoque do ERP lido direto do banco, combinações que fecham o valor e leitura de listas escritas à mão por foto" width="100%">
+</p>
+
+<h1 align="center">
+  <img src="docs/branding/icon.svg" alt="" width="40" height="40" align="top">
+  Consulta de Estoque
+</h1>
+
+<p align="center">
+  Estoque do ERP lido direto do banco e atualizado com um clique, combinações de produtos que fecham um valor em reais, Modo Automático para listas inteiras e leitura de códigos escritos à mão por foto.
+</p>
+
+<p align="center">
+  <img alt="sistema: v5.77.0" src="https://img.shields.io/badge/sistema-v5.77.0-2563EB?style=flat">
+  <img alt="Node.js: 18+" src="https://img.shields.io/badge/Node.js-18%2B-339933?style=flat&logo=nodedotjs&logoColor=white">
+  <img alt="plataforma: Windows (inicializador) e qualquer navegador" src="https://img.shields.io/badge/plataforma-Windows%20%28inicializador%29%20%C2%B7%20qualquer%20navegador-0078D4?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nd2hpdGUnPjxyZWN0IHg9JzMnIHk9JzMnIHdpZHRoPSc4JyBoZWlnaHQ9JzgnLz48cmVjdCB4PScxMycgeT0nMycgd2lkdGg9JzgnIGhlaWdodD0nOCcvPjxyZWN0IHg9JzMnIHk9JzEzJyB3aWR0aD0nOCcgaGVpZ2h0PSc4Jy8%2BPHJlY3QgeD0nMTMnIHk9JzEzJyB3aWR0aD0nOCcgaGVpZ2h0PSc4Jy8%2BPC9zdmc%2B&logoColor=white">
+  <img alt="banco: somente leitura" src="https://img.shields.io/badge/banco-somente%20leitura-DC2626?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTEyIDIyczgtNCA4LTEwVjVsLTgtMy04IDN2N2MwIDYgOCAxMCA4IDEweicvPjxwYXRoIGQ9J205IDEyIDIgMiA0LTQnLz48L3N2Zz4%3D&logoColor=white">
+  <img alt="funciona: sem internet" src="https://img.shields.io/badge/funciona-sem%20internet-0891B2?style=flat">
+  <img alt="testes: 265 passando" src="https://img.shields.io/badge/testes-265%20passando-22C55E?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTkgMnY2TDQgMTlhMiAyIDAgMCAwIDEuOCAzaDEyLjRhMiAyIDAgMCAwIDEuOC0zTDE1IDhWMicvPjxwYXRoIGQ9J004IDJoOCcvPjxwYXRoIGQ9J003IDE1aDEwJy8%2BPC9zdmc%2B&logoColor=white">
+  <img alt="licença: proprietária" src="https://img.shields.io/badge/licen%C3%A7a-propriet%C3%A1ria-6B7280?style=flat">
+</p>
+
+<p align="center">
+  <b>Autor: Ruda Gabriel</b> · idealização, desenvolvimento e manutenção
+</p>
+
+É um sistema web que roda **em um PC da loja** e é aberto **pelo navegador**, nesse computador ou em qualquer outro da mesma rede. Ele lê o estoque do banco Firebird do ERP, **sem nunca gravar nada nele**, e ajuda a **montar combinações de produtos que somam um valor em reais**, para fechar valores de cartão, crédito, PIX ou entregas com itens que realmente existem em estoque. Funciona sem internet e é gratuito.
+
+![Tela principal do sistema, com a tabela de estoque disponível](docs/screenshots/principal.png)
+
 <div align="center">
 
-# 📦 Consulta de Estoque
-
-### Consulta do estoque disponível de um ERP com banco Firebird, com combinações de produtos que somam um valor em R$, Modo Automático e leitura de listas escritas à mão por foto
-
-<img alt="sistema: v5.77.0" src="https://img.shields.io/badge/sistema-v5.77.0-2563EB?style=flat">
-<img alt="plataforma: Windows" src="https://img.shields.io/badge/plataforma-Windows%20%28servidor%29%20%C2%B7%20qualquer%20navegador-0078D4?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nd2hpdGUnPjxyZWN0IHg9JzMnIHk9JzMnIHdpZHRoPSc4JyBoZWlnaHQ9JzgnLz48cmVjdCB4PScxMycgeT0nMycgd2lkdGg9JzgnIGhlaWdodD0nOCcvPjxyZWN0IHg9JzMnIHk9JzEzJyB3aWR0aD0nOCcgaGVpZ2h0PSc4Jy8%2BPHJlY3QgeD0nMTMnIHk9JzEzJyB3aWR0aD0nOCcgaGVpZ2h0PSc4Jy8%2BPC9zdmc%2B&logoColor=white">
-<img alt="idioma: pt-BR" src="https://img.shields.io/badge/idioma-pt--BR-16A34A?style=flat">
-<img alt="banco: somente leitura" src="https://img.shields.io/badge/banco-somente%20leitura-DC2626?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTEyIDIyczgtNCA4LTEwVjVsLTgtMy04IDN2N2MwIDYgOCAxMCA4IDEweicvPjxwYXRoIGQ9J205IDEyIDIgMiA0LTQnLz48L3N2Zz4%3D&logoColor=white">
-<img alt="funciona: sem internet" src="https://img.shields.io/badge/funciona-sem%20internet-0891B2?style=flat">
-<img alt="testes: 265 passando" src="https://img.shields.io/badge/testes-265%20passando-22C55E?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTkgMnY2TDQgMTlhMiAyIDAgMCAwIDEuOCAzaDEyLjRhMiAyIDAgMCAwIDEuOC0zTDE1IDhWMicvPjxwYXRoIGQ9J004IDJoOCcvPjxwYXRoIGQ9J003IDE1aDEwJy8%2BPC9zdmc%2B&logoColor=white">
-<img alt="licença: proprietária" src="https://img.shields.io/badge/licen%C3%A7a-propriet%C3%A1ria-6B7280?style=flat">
-
-<img alt="Node.js: 18+" src="https://img.shields.io/badge/Node.js-18%2B-339933?style=flat&logo=nodedotjs&logoColor=white">
-<img alt="JavaScript: sem framework" src="https://img.shields.io/badge/JavaScript-sem%20framework-F7DF1E?style=flat&logo=javascript&logoColor=black">
-<img alt="HTML5" src="https://img.shields.io/badge/HTML5-interface%20web-E34F26?style=flat&logo=html5&logoColor=white">
-<img alt="CSS" src="https://img.shields.io/badge/CSS-tema%20escuro-1572B6?style=flat&logo=css&logoColor=white">
-<img alt="Firebird: ERP" src="https://img.shields.io/badge/Firebird-banco%20do%20ERP-B71C1C?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPGVsbGlwc2UgY3g9JzEyJyBjeT0nNScgcng9JzknIHJ5PSczJy8%2BPHBhdGggZD0nTTMgNXYxNGE5IDMgMCAwIDAgMTggMFY1Jy8%2BPHBhdGggZD0nTTMgMTJhOSAzIDAgMCAwIDE4IDAnLz48L3N2Zz4%3D&logoColor=white">
-<img alt="node-firebird" src="https://img.shields.io/badge/node--firebird-driver-CB3837?style=flat&logo=npm&logoColor=white">
-<img alt="Server-Sent Events" src="https://img.shields.io/badge/SSE-tempo%20real-7C3AED?style=flat">
-<img alt="Redes neurais: leitor por foto" src="https://img.shields.io/badge/redes%20neurais-leitor%20por%20foto%2C%20offline-DB2777?style=flat">
-<img alt="PyTorch: treino" src="https://img.shields.io/badge/PyTorch-treino%20das%20redes-EE4C2C?style=flat&logo=pytorch&logoColor=white">
-<img alt="node:test" src="https://img.shields.io/badge/node%3Atest-testes%20nativos-5FA04E?style=flat&logo=nodedotjs&logoColor=white">
-<img alt="Playwright: teste da tela" src="https://img.shields.io/badge/Playwright-teste%20da%20tela-2EAD33?style=flat&logo=playwright&logoColor=white">
-
-**Estoque em tempo real na rede da loja · Combinações que fecham o valor (Agrupar e Combinar) · Modo Automático para listas inteiras · Lista personalizada com leitura por foto · Acha o banco sozinho na rede · Nunca escreve no banco · Grátis e sem internet**
-
-[Instalar](#instalacao) · [Usar](#uso) · [Modo Automático](#automatico) · [Lista personalizada](#lista) · [Leitura por foto](#foto) · [Banco](#banco) · [Configurar](#configuracao) · [Arquivos](#arquivos) · [API](#api) · [Segurança](#seguranca) · [Problemas](#problemas)
+[Capturas](#capturas) · [Recursos](#recursos) · [Instalar](#instalacao) · [Usar](#uso) · [Modo Automático](#automatico) · [Lista personalizada](#lista) · [Leitura por foto](#foto) · [Banco](#banco) · [Configurar](#configuracao) · [Arquivos](#arquivos) · [API](#api) · [Tecnologias](#tecnologias) · [Testes](#testes) · [Privacidade e segurança](#seguranca) · [Limitações](#limitacoes) · [Problemas](#problemas) · [Contribuir](#contribuir) · [Créditos](#creditos) · [Licença](#licenca)
 
 </div>
 
 ---
 
-## O que é
+<a id="capturas"></a>
 
-Um sistema web que roda **num PC da loja** e é aberto **pelo navegador**, nesse computador ou em qualquer outro da mesma rede. Ele lê o estoque do banco Firebird do ERP e ajuda a **montar combinações de produtos que somam um valor em reais**, para fechar valores de cartão, crédito, PIX ou entregas com itens que realmente existem em estoque.
+## Capturas de tela
 
-| | |
+Todas as imagens usam dados de exemplo (produtos e vendedores fictícios) e uma folha de exemplo desenhada só para este README.
+
+**Agrupar e Combinar:** digite um valor em R$ e veja, acima da tabela, as combinações de itens que fecham esse valor (até R$ 40 acima do valor). O **Agrupar** junta itens diferentes; o **Combinar** pode repetir o mesmo item, quando o estoque permite.
+
+| Agrupar | Combinar |
 |---|---|
-| 📊 **Estoque disponível** | Só itens com estoque real (> 0), sem inativos e sem os termos **proibidos** que você configurar. Colunas de código, descrição, estoque, código de barras, preço e última venda detectadas sozinhas. |
-| 🧮 **Agrupar e Combinar** | Pares e trios de itens diferentes, ou combinações repetindo o mesmo item, que somam o valor procurado (até + R$ 40), respeitando o estoque mínimo. |
-| ⚡ **Modo Automático** | Processa uma lista inteira de pedidos de uma vez, pelo preço de venda ou pelo **custo de compra + acréscimo** (10% por padrão, configurável), descontando o que cada linha já usou. Confere listas já preenchidas e só refaz o que mudou. |
-| 📝 **Lista personalizada** | Códigos fixos com estoque de parada, guardados no servidor e iguais em todos os PCs, com alertas de código esgotado, inativo ou excluído. |
-| 📷 **Leitura por foto** | Fotografe uma ou várias folhas com códigos escritos à mão e a lista se preenche sozinha, com revisão na foto numerada, zoom e campo para digitar o que o leitor não achou. Grátis, sem internet, nenhuma foto sai do computador. |
-| ✅ **Controle de usados** | Item usado vai para o fim da fila e não é sugerido de novo até a fila ser limpa; o estado é compartilhado entre todos os PCs. |
-| 🌐 **Acha o banco sozinho** | Procura o servidor **pela rede primeiro** e só por último o Firebird desta máquina. |
-| 🔄 **Tempo real** | Todas as abas abertas se atualizam sozinhas (Server-Sent Events) quando os dados mudam. |
-| 🔒 **Somente leitura** | Nunca grava nada no banco do ERP. |
+| ![Painéis de combinações de itens diferentes que somam R$ 15,00 ou até R$ 40 a mais](docs/screenshots/agrupar.png) | ![Painéis de combinações com repetição do mesmo item que somam R$ 40,00, com a linha do item exato na tabela](docs/screenshots/combinar.png) |
+
+**Modo Automático:** cole a lista de pedidos de cada vendedor e o sistema escolhe os códigos de cada linha, descontando o que as linhas anteriores já usaram. O resultado sai em linhas de 36 colunas e os separadores entre pedidos e entre vendedores são configuráveis.
+
+| Resultado com separadores | Configurar separadores |
+|---|---|
+| ![Janela do Modo Automático com a lista de entrada e o resultado, com valor de referência pelo custo de compra](docs/screenshots/automatico.png) | ![Painel Configurar separadores, com os cartões Após cada item e Após cada vendedor](docs/screenshots/separadores.png) |
+
+**Lista personalizada e configurações:** a lista de códigos fixos (com estoque de parada) vale para todos os computadores; as configurações do banco, da porta, do estoque mínimo e do acréscimo sobre o custo ficam numa janela só.
+
+| Lista personalizada | Configurações |
+|---|---|
+| ![Janela Lista Personalizada com um código por linha e o botão Ler códigos por foto](docs/screenshots/lista-personalizada.png) | ![Janela de Configurações com o banco de dados, o servidor HTTP e o acréscimo sobre o custo](docs/screenshots/configuracoes.png) |
+
+**Leitura por foto:** fotografe uma ou várias folhas com códigos escritos à mão. Cada código aparece numerado na foto, com a situação da leitura (lido com segurança, ajustado pelo estoque, para conferir ou não lido). É possível ampliar a foto, corrigir qualquer código e digitar à mão o que o leitor não encontrou.
+
+| Revisão dos códigos lidos | Duas fotos, zoom de 200% e código manual |
+|---|---|
+| ![Janela de leitura por foto com a folha numerada e a lista de códigos lidos](docs/screenshots/foto-revisao.png) | ![Leitura de duas fotos com zoom de 200% e uma linha para código digitado à mão](docs/screenshots/foto-zoom.png) |
+
+**Tela estreita:** o sistema se adapta a telas menores; os textos longos ganham reticências em vez de quebrar a barra.
+
+<p align="center">
+  <img src="docs/screenshots/estreita.png" alt="Tela principal em uma largura estreita, com os controles reorganizados em linhas" width="360">
+</p>
+
+---
+
+<a id="recursos"></a>
+
+## Recursos
+
+- **Estoque disponível.** Só itens com estoque real (> 0), sem inativos e sem os termos **proibidos** que você configurar. Colunas de código, descrição, estoque, código de barras, preço e última venda detectadas automaticamente.
+- **Agrupar e Combinar.** Pares e trios de itens diferentes, ou combinações repetindo o mesmo item, que somam o valor procurado (até R$ 40 acima do valor), respeitando o estoque mínimo.
+- **Modo Automático.** Processa uma lista inteira de pedidos de uma vez, pelo preço de venda ou pelo **custo de compra + acréscimo** (10% por padrão, configurável), descontando o que cada linha já usou. Confere listas já preenchidas e só refaz o que mudou.
+- **Resultado pronto para colar.** O Modo Automático escreve o resultado em linhas de 36 colunas, com separadores configuráveis entre os pedidos e entre os vendedores (modelos prontos ou texto livre).
+- **Lista personalizada.** Códigos fixos com estoque de parada, guardados no servidor e iguais em todos os PCs, com alertas de código esgotado, inativo ou excluído.
+- **Leitura por foto.** Fotografe uma ou várias folhas com códigos escritos à mão e a lista se preenche automaticamente, com revisão na foto numerada, zoom e campo para digitar o que o leitor não encontrou. É gratuita, funciona sem internet e nenhuma foto sai do computador.
+- **Controle de usados.** Item usado vai para o fim da fila e não é sugerido de novo até a fila ser limpa; o estado é compartilhado entre todos os PCs.
+- **Localiza o banco automaticamente.** Procura o servidor **pela rede primeiro** e só por último o Firebird desta máquina.
+- **Abas sincronizadas em tempo real.** Todas as abas abertas se atualizam automaticamente (Server-Sent Events) quando os dados mudam.
+- **Somente leitura.** Nunca grava nada no banco do ERP.
+
+---
 
 <a id="instalacao"></a>
 
-## 🚀 Instalação
+## Instalação
 
-> **Requisitos:** Windows (o inicializador `.bat` é para Windows; o servidor em si roda em qualquer sistema com Node.js) · **Node.js 18 ou mais novo** (o `.bat` instala o Node 22 LTS sozinho se não houver nenhum) · módulo **`node-firebird`** (também instalado pelo `.bat`) · acesso de rede ao servidor Firebird (porta **3050** por padrão).
+> **Requisitos:** Windows (o inicializador `.bat` é para Windows; o servidor em si roda em qualquer sistema com Node.js) · **Node.js 18 ou mais novo** (o `.bat` instala uma versão LTS do Node.js se não houver nenhuma) · módulo **`node-firebird`** (também instalado pelo `.bat`) · acesso de rede ao servidor Firebird (porta **3050** por padrão).
 
 1. Copie os arquivos do projeto para uma pasta do PC que vai rodar o servidor.
 2. Dê dois cliques em **`consulta-estoque.bat`**. Ele:
    - instala o Node.js, se necessário (pede permissão de administrador);
    - instala o `node-firebird`, tentando primeiro o cache local e depois a internet;
    - lê a porta do `config.json` (padrão **7888**);
-   - roda as verificações de integridade e os testes; se algo falhar, avisa e segue sozinho em 5 segundos;
-   - se já houver um servidor antigo na porta, encerra-o sozinho sem perder dados;
+   - roda as verificações de integridade e os testes; se algo falhar, avisa e segue automaticamente em 5 segundos;
+   - se já houver um servidor antigo na porta, encerra-o automaticamente, sem perder dados;
    - inicia o servidor e **abre o navegador** em `http://localhost:7888`;
-   - se o servidor cair, **reinicia sozinho** (até 5 vezes seguidas).
+   - se o servidor cair, **reinicia automaticamente** (até 5 vezes seguidas).
 
-   **Não é preciso apertar nada na janela.** Em erro grave (Node.js ausente, porta ocupada por outro programa), a mensagem fica na tela e a janela fecha sozinha em 60 segundos.
+   **Não é preciso apertar nada na janela.** Em erro grave (Node.js ausente, porta ocupada por outro programa), a mensagem fica na tela e a janela fecha automaticamente em 60 segundos.
 3. Nos outros PCs da rede, acesse `http://IP-DO-SERVIDOR:7888`.
 4. Para encerrar, pressione **0** na janela do `.bat`. Os dados pendentes são gravados antes de sair. **Ctrl+C** e fechar a janela também gravam antes de sair.
 
@@ -76,40 +120,55 @@ node consulta-estoque.js
 ```
 
 <details>
-<summary><b>🖼️ Ícone da aba (favicon)</b></summary>
+<summary><b>Ícone da aba (favicon)</b></summary>
 
 Para trocar o ícone que aparece na aba do navegador, coloque um arquivo chamado **`favicon`** na mesma pasta do `consulta-estoque.js`. Formatos aceitos: `.ico`, `.png`, `.svg`, `.webp`, `.jpg`, `.jpeg` ou `.gif`, com até 1 MB. Não é preciso configurar nada nem reiniciar o servidor: basta recarregar a página. Se houver mais de um, vale o primeiro desta ordem: `.ico`, `.png`, `.svg`, `.webp`, `.jpg`, `.jpeg`, `.gif`. Sem o arquivo, o navegador usa o ícone padrão.
 
 </details>
 
-> 💡 O `node-firebird.bat` é um instalador avulso, só do Node.js e do módulo `node-firebird`, útil para preparar a máquina sem iniciar o servidor.
+> O `node-firebird.bat` é um instalador avulso, só do Node.js e do módulo `node-firebird`, útil para preparar a máquina sem iniciar o servidor.
 
 ---
 
 <a id="uso"></a>
 
-## 🖥️ Uso no dia a dia
+## Uso no dia a dia
+
+### Tarefas comuns
+
+| Para… | Faça isto |
+|---|---|
+| Achar um produto | Digite parte da descrição, o código ou o código de barras em **Buscar**. Use `>200` ou `<10` para filtrar pelo estoque. |
+| Ver só os itens de um preço | Digite o valor em **Busca por valor (R$)**. A tabela mostra os itens com esse preço exato. |
+| Fechar um valor com mais de um produto | Com o valor digitado, ligue **Agrupar** (itens diferentes) ou **Combinar** (pode repetir o mesmo item). As combinações aparecem acima da tabela. |
+| Marcar um item como usado | Clique em **Usar** na linha. O código é copiado e o item vai para o fim da fila. |
+| Processar uma lista de pedidos | Clique em **Modo automático**, cole a lista e clique em **Iniciar**. Depois, clique em **Copiar resultado**. |
+| Cadastrar códigos por foto | No **Modo automático**, abra **Configurar lista** e clique em **Ler códigos por foto** (ou cole ou arraste as fotos). |
+| Mudar o banco, a porta ou o acréscimo sobre o custo | Clique no botão **Configurações** (ícone de ajustes, no canto superior direito) e depois em **Salvar**. |
+| Começar a fila de novo | Clique em **Limpar itens usados**. |
+
+### Recursos da tela
 
 | Recurso | Descrição |
 |---|---|
-| **Busca** | Por descrição, código ou código de barras (EAN). Aceita filtros de estoque: `>200`, `<10`, e combinados com texto, como `produto>10`. |
-| **Busca personalizada** | Vários termos de uma vez (um por linha ou separados por vírgula). Mostra quais termos não encontraram nenhum item. |
+| **Busca** | Por descrição, código ou código de barras (EAN). Aceita filtros de estoque (`>200` ou `<10`), isolados ou combinados com texto, como `produto>10`. |
+| **Busca personalizada** | Vários termos de uma vez (um por linha ou separados por vírgula). Mostra quais termos não encontraram nenhum item. Se algum termo não tiver nenhum item entre os carregados, o sistema continua a busca automaticamente no restante do banco ("Buscando no restante do banco de dados...") e, no fim, informa os termos que continuam sem item. |
 | **Busca por valor (R$)** | A tabela mostra só os itens com o **preço exato** informado, em todos os modos. Ligue o **Agrupar** ou o **Combinar** para ver também as combinações que somam o valor, em painéis acima da tabela. |
-| **Agrupar** | Encontra **pares e trios de itens diferentes** cuja soma fica entre o valor e o valor + R$ 40, respeitando o estoque mínimo. |
-| **Combinar** | Encontra combinações **com repetição do mesmo item** (ex.: `3×08395`) cuja soma fica entre o valor e o valor + R$ 40, respeitando o estoque disponível. Os itens só são marcados como usados depois que você confirma. |
+| **Agrupar** | Encontra **pares e trios de itens diferentes** cuja soma fica entre o valor e R$ 40 acima dele, respeitando o estoque mínimo. |
+| **Combinar** | Encontra combinações **com repetição do mesmo item** (ex.: `3×08395`) cuja soma fica entre o valor e R$ 40 acima dele, respeitando o estoque disponível. Os itens só são marcados como usados depois que você confirma. |
 | **Usar** | Copia o código para a área de transferência e marca o item como usado. Antes disso, avisa se o uso deixaria o estoque abaixo do mínimo. |
 | **Ordenação** | Por estoque, preço ou data da última venda, crescente ou decrescente (a escolha fica salva no navegador). |
 | **Copiar coluna** | Um clique no cabeçalho **Código** ou **Cód. Barras** copia todos os valores do filtro atual, não só as linhas visíveis. |
-| **Itens exibidos** | Limite de linhas na tabela. A tabela é desenhada aos poucos, conforme a rolagem, para não travar com milhares de itens. |
+| **Itens exibidos** | Limite de linhas na tabela. A tabela é desenhada aos poucos, conforme a rolagem, para não congelar a tela com milhares de itens. |
 | **Atualizar** | Recarrega o estoque do banco na hora. |
 | **Limpar itens usados** | Devolve todos os itens usados para o início da fila. Em telas estreitas, o texto do botão encolhe com reticências em vez de quebrar a barra. |
-| **Configurações (⚙)** | Host, porta, caminho do `.FDB`, usuário e senha do Firebird, porta HTTP, nome da aplicação, estoque mínimo, acréscimo sobre o custo de compra, máximo de itens e palavras proibidas. Quase tudo é aplicado sem reiniciar o servidor. |
+| **Configurações** (ícone de ajustes, no canto superior direito) | Host, porta, caminho do `.FDB`, usuário e senha do Firebird, porta HTTP, nome da aplicação, estoque mínimo, acréscimo sobre o custo de compra, máximo de itens e palavras proibidas. Quase tudo é aplicado sem reiniciar o servidor. |
 
 ---
 
 <a id="automatico"></a>
 
-## ⚡ Modo Automático
+## Modo Automático
 
 Processa uma **lista inteira de valores** de uma vez. Cole linhas no formato:
 
@@ -130,9 +189,9 @@ Vendedor 3:
 Para cada linha nova (ou refeita), o sistema:
 
 1. **Sincroniza o estoque** com o banco antes de começar, para nunca trabalhar com números velhos.
-2. Procura **a combinação de itens que mais se aproxima do valor**: primeiro o valor exato, depois dentro da tolerância de + R$ 40.
+2. Procura **a combinação de itens que mais se aproxima do valor**: primeiro o valor exato, depois dentro da tolerância de até R$ 40 acima.
 3. **Desconta o que já foi usado nas linhas anteriores** da mesma lista, para não sugerir mais unidades do que existem.
-4. Se não achar nada, pode **ampliar a faixa** de tolerância e **buscar mais itens no catálogo completo** do banco (até 5 rodadas de 1.000 itens).
+4. Se não achar nada, o sistema **pergunta** o que fazer: sem a lista personalizada, oferece **buscar mais itens no banco** (até 5 tentativas, de até 1.000 itens cada); com a lista personalizada, oferece usar uma combinação da lista que **ultrapasse a tolerância de R$ 40 acima do valor**, mostrando quanto excede (até 50 linhas por vez).
 5. Escreve o resultado ao lado de cada linha (`[NAO ENCONTRADO]` é substituído pelos códigos encontrados) e **leva a tela até o botão "Copiar resultado"**. Depois de copiar, os códigos podem ser marcados como usados. A saída segue este formato:
 
    ```
@@ -143,14 +202,15 @@ Para cada linha nova (ou refeita), o sistema:
    7 - VENDEDOR B:
    10,00	PIX	1234(R$10,00)
    ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
-   5,00	PIX	5678(R$5,50)
+   5,00	PIX	9250(R$3,72)
+   + 1502(R$1,76)
    ↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓↑↓
    ```
 
    - De fábrica, a linha de **`▒`** separa os pedidos do **mesmo vendedor**. A linha de **`↑↓`** fecha o bloco de cada vendedor, inclusive o último da lista, e separa um vendedor do próximo (no lugar da linha em branco). Cada título que termina com `:` (`6 - VENDEDOR A:` ou `Vendedor 2:`) abre um bloco, e o bloco que tem pedido ganha o seu `↑↓`. As duas linhas têm **36 caracteres**, a mesma largura da quebra de linha.
    - **Separadores configuráveis:** depois que o resultado aparece na tela, ao lado do título **Resultado** ficam a chave **"Separadores"** e o botão **"Configurar separadores"** (a chave, o botão e o painel só aparecem quando há um resultado na tela). O painel tem dois cartões, **"Após cada item"** (entre os pedidos do mesmo vendedor) e **"Após cada vendedor"**. Cada um tem a sua chave de ligar e desligar, o **modelo** (Sombreado, Setas, Sombreado claro, Bloco, Linha fina, Linha grossa, Linha dupla, Hífen, Igual, Asterisco, Cerquilha, Porcentagem, Pontos ou Til), o **texto** que se repete e a **quantidade** de repetições, com uma prévia da linha. Para usar o seu, digite no campo **Texto** (o modelo passa a **"Personalizado"**): de 1 a 10 caracteres (um emoji ocupa 2), só símbolos, sem letras, números, `|` ou `:`, sem tabulação nem espaços especiais. Cada emoji vale um símbolo; uma bandeira de país vale dois, e emojis ligados (como "família") não são aceitos no texto. O texto digitado mostra na hora o motivo, se não for aceito. A linha final tem de 3 símbolos a 200 caracteres; a quantidade é ajustada a essa faixa. **"Restaurar padrão"** volta aos separadores de fábrica (`▒` e `↑↓`, com 36 caracteres cada um) e também liga a chave **"Separadores"**. As chaves podem ser usadas pelo teclado (Tab e Espaço).
    - Com **"Após cada vendedor"** desligado, fica **uma linha em branco** entre um vendedor e o próximo. Com **"Após cada item"** desligado, não sai nada entre os pedidos. Com a chave **"Separadores"** desligada, a saída não leva separador nenhum e fica uma linha em branco entre os vendedores. A escolha fica guardada no navegador, e a lista que já está na tela é refeita na hora.
-   - **Quebra de linha:** um pedido com muitos códigos continua nas linhas de baixo, que começam com `+ `, para caber em **36 colunas**. Um código com preço (como `2994(R$34,62)`) nunca é partido. Com mais de uma forma de pagamento (`|`), cada pagamento é quebrado sozinho, e o ` |` fica no fim de cada pagamento, exceto no último. Títulos e textos livres não são quebrados. Um pedido com espaços irregulares, campos vazios ou texto depois dos códigos fica numa linha só, para o conteúdo nunca mudar de lugar.
+   - **Quebra de linha:** um pedido com muitos códigos continua nas linhas de baixo, que começam com `+ `, para caber em **36 colunas**. Um código com preço (como `2994(R$34,62)`) nunca é partido. Com mais de uma forma de pagamento (`|`), cada pagamento é quebrado separadamente, e o ` |` fica no fim de cada pagamento, exceto no último. Títulos e textos livres não são quebrados. Um pedido com espaços irregulares, campos vazios ou texto depois dos códigos fica numa linha só, para o conteúdo nunca mudar de lugar.
    - A chave **"Quebrar linhas (36 colunas)"**, ao lado do título **Resultado**, vem **ligada** e fica guardada no navegador. Ao desligar, cada pedido sai em uma linha só (os separadores não mudam); a lista que já está na tela é refeita na hora.
    - Se o resultado for colado de volta na entrada, as linhas quebradas voltam a ser lidas como uma só, e os separadores (qualquer linha de 3 ou mais símbolos, como `▒▒▒`, `↑↓↑↓↑↓`, `-----`, `=====` ou `%%%`, de qualquer modelo) são ignorados e recolocados, sem se repetir. Uma linha que começa com `+ ` e tem só códigos é sempre lida como continuação do pedido anterior, mesmo que você a tenha digitado. Uma anotação sua formada só por 3 ou mais símbolos (inclusive emojis) também é tratada como separador.
 
@@ -158,14 +218,14 @@ Para cada linha nova (ou refeita), o sistema:
 
 | Opção | O que soma para chegar ao valor pedido |
 |---|---|
-| **Normal** (padrão) | O **preço de venda** de cada produto, como sempre funcionou. |
-| **Custo de compra** | O **custo de compra + acréscimo** de cada produto (10% por padrão; altere em **Configurações > Acréscimo sobre o custo (%)**). Junta vários produtos (e repete o mesmo, se o estoque permitir) até chegar ao **valor exato ou acima** — nunca abaixo. Até **R$ 3,00 acima** é aceito sozinho; mais que isso, o sistema **pergunta** se quer usar a combinação ou deixar a linha como não encontrada. Cada código sai com o valor usado: `268,00 DEBITO → 10014(R$149,05) 10011(R$99,00) 10002(R$20,02)`. Produtos sem custo de compra no banco ficam de fora. |
+| **Normal** (padrão) | O **preço de venda** de cada produto. |
+| **Custo de compra** | O **custo de compra + acréscimo** de cada produto (10% por padrão; altere em **Configurações > Acréscimo sobre o custo (%)**). Junta vários produtos (e repete o mesmo, se o estoque permitir) até chegar ao **valor exato ou acima** — nunca abaixo. Até **R$ 3,00 acima** é aceito automaticamente; mais que isso, o sistema **pergunta** se quer usar a combinação ou deixar a linha como não encontrada. Cada código sai com o valor usado: `268,00 DEBITO 10014(R$149,05) 10011(R$99,00) 10002(R$20,02)`. Produtos sem custo de compra no banco ficam de fora. |
 
 **Custo de compra superior ao preço de venda:** no modo custo, se um produto escolhido tem o custo de compra maior que o preço de venda, aparece um aviso com o custo, o valor usado (com o acréscimo), o preço atual, a diferença e a margem. Você decide:
 
 - **Excluir o produto da composição** — *Somente nesta consulta*, *Até o fim do dia* ou *Até a correção do preço* (recomendado: o produto volta automaticamente quando o preço for corrigido no ERP).
 - **Manter o produto na composição** — *Somente nesta consulta* ou *Até alteração de custo ou preço* (não avisa de novo enquanto custo e preço forem os mesmos; se mudarem, o aviso volta).
-- Marque **"Aplicar a mesma decisão aos demais produtos"** para decidir de uma vez por todos os produtos nessa condição.
+- Marque **"Aplicar a mesma decisão aos demais N produtos com custo superior ao preço nesta consulta"** (com um único outro produto, o texto é "ao outro produto"; a opção só aparece quando há outros produtos nessa situação) para decidir de uma vez por todos eles.
 
 As decisões ficam no Modo Automático em **Decisões registradas** (botão **Ver**), com **Revogar** em cada produto ou **Revogar todas**.
 
@@ -173,16 +233,16 @@ O custo de compra é lido da coluna `CUSTOCOMPR` do ERP (ou equivalente: `CUSTO_
 
 Opções:
 
-- **Reaproveitar código:** permite repetir o mesmo código em linhas diferentes, até o limite do estoque. Fica indisponível (apagado) só enquanto **Usar lista personalizada** estiver ligado, porque a lista já reaproveita os códigos dela.
+- **Reaproveitar código:** permite repetir o mesmo código em linhas diferentes, enquanto o saldo continuar igual ou acima do estoque mínimo. Fica desativado enquanto **Usar lista personalizada** estiver ligado, porque a lista já reaproveita os códigos dela.
 - **Usar lista personalizada:** restringe a busca aos códigos que você cadastrou (veja abaixo).
 
 ---
 
 <a id="lista"></a>
 
-## 📝 Lista personalizada
+## Lista personalizada
 
-É uma lista fixa de códigos (até **1.000**) que o Modo Automático pode usar com prioridade, **mesmo que estejam abaixo do estoque mínimo ou fora do limite de itens carregados**.
+É uma lista fixa de códigos (até **1.000**) que o Modo Automático usa **no lugar do estoque geral** quando **Usar lista personalizada** está ligado, **mesmo que os códigos estejam abaixo do estoque mínimo ou fora do limite de itens carregados**.
 
 - Formato: um código por linha, com **estoque de parada** opcional: `00278, 30` significa "use o 00278 até sobrarem 30 unidades".
 - Códigos duplicados são removidos automaticamente.
@@ -196,11 +256,13 @@ Opções:
 
   O alerta de "não existe mais no banco" só aparece quando o servidor **confirmou** a consulta de todos os códigos. Uma falha de rede ou de banco nunca gera esse alerta.
 
+---
+
 <a id="foto"></a>
 
-## 📷 Leitura de códigos por foto
+## Leitura de códigos por foto
 
-Em vez de digitar, você pode **fotografar uma folha com os códigos escritos à mão** (em colunas, como numa lista de papel) e o sistema preenche a lista sozinho.
+Em vez de digitar, você pode **fotografar uma folha com os códigos escritos à mão** (em colunas, como numa lista de papel) e o sistema preenche a lista automaticamente.
 
 1. No painel da lista personalizada, clique em **Ler códigos por foto** e escolha **uma ou várias fotos de uma vez** (ou cole as imagens com **Ctrl+V**, ou arraste os arquivos para o painel).
 2. Em poucos segundos abre a revisão: a foto com cada código marcado e **numerado**, e ao lado a lista com os mesmos números. A lista vem na ordem do que precisa de você: **primeiro os não lidos, depois os para conferir, depois os ajustados pelo estoque e por último os lidos com segurança**.
@@ -228,27 +290,27 @@ Em vez de digitar, você pode **fotografar uma folha com os códigos escritos à
 ### Código digitado à mão
 
 - **+ Código manual** acrescenta uma linha (em roxo) para você **digitar um código que o leitor nem encontrou**. Se quiser, clique em **Marcar** e depois no lugar da foto onde o código está: o quadro aparece na foto e a posição fica registrada. O **×** remove a linha. Linhas deixadas em branco são ignoradas.
-- Ao clicar em **Adicionar à lista**, o sistema registra no arquivo **`ocr-manual.log`** (na pasta do sistema) uma linha para cada código que você **corrigiu**, digitou no lugar de um **não lido** ou **acrescentou**: data e hora (no horário universal, UTC), o que o leitor tinha lido (e as alternativas), o que você digitou, a situação e a confiança do leitor, se o código existe no estoque, a posição na foto (e se veio do leitor ou do seu clique), o nome (até 80 caracteres), o tamanho e as dimensões do arquivo, qual é a foto (por exemplo, 2 de 5), quantos códigos o leitor encontrou nela e as versões do leitor. Isso vale também quando o código corrigido já estava na lista (ele não é repetido na lista, mas o erro do leitor fica registrado). Serve para a manutenção entender, com dados, **por que aquele código precisou ser digitado**.
+- Ao clicar em **Adicionar à lista**, o sistema registra no arquivo **`ocr-manual.log`** (na pasta do sistema) uma linha para cada código que você **corrigiu**, digitou no lugar de um **não lido** ou **acrescentou**: data e hora (no horário universal, UTC), o que o leitor tinha lido (e as alternativas), o que você digitou, a situação e a confiança do leitor, se o código existe no estoque, a posição na foto (e se veio do leitor ou do seu clique), o nome do arquivo da foto (até 80 caracteres), o tamanho e as dimensões do arquivo, qual é a foto (por exemplo, 2 de 5), quantos códigos o leitor encontrou nela e as versões do leitor. Isso vale também quando o código corrigido já estava na lista (ele não é repetido na lista, mas o erro do leitor fica registrado). Serve para a manutenção entender, com dados, **por que aquele código precisou ser digitado**.
 - **Nenhuma imagem é gravada ou enviada**, e o **endereço da máquina também não é gravado**: o registro leva só esses dados. Ele nunca atrapalha o uso (se não puder ser gravado, a lista é preenchida do mesmo jeito) e o arquivo é trocado por `ocr-manual.anterior.log` ao passar de 1 MB. Você pode apagá-lo quando quiser; ele não vai para o repositório.
 
 ### Sobre a leitura
 
-A leitura é **gratuita e funciona sem internet**: roda no próprio navegador, com redes neurais de dígitos treinadas para este sistema (inclusive com o "1" escrito em forma de "J"). Nenhuma foto sai do computador. Para o melhor resultado, fotografe de frente, com boa luz e a folha inteira. Só números são lidos: letras e palavras (como um título escrito na folha, mesmo de lado), números riscados, pontos e as linhas das colunas são ignorados. Um código lido com segurança que não está no estoque carregado (por exemplo, com estoque zero) aparece em amarelo como **"lido, mas não está no estoque"**, para você decidir. Se a lista de códigos do banco ainda não tiver carregado (por exemplo, logo ao abrir o sistema), a leitura continua, mas nenhum código fica verde: os lidos aparecem em amarelo, para você conferir. Formatos aceitos: JPG e PNG (fotos HEIC do iPhone precisam ser convertidas).
+A leitura é **gratuita e funciona sem internet**: roda no próprio navegador, com redes neurais de dígitos treinadas para este sistema (inclusive com o "1" escrito em forma de "J"). Nenhuma foto sai do computador. Para obter o melhor resultado, fotografe de frente, com boa luz e a folha inteira. Só números são lidos: letras e palavras (como um título escrito na folha, mesmo de lado), números riscados, pontos e as linhas das colunas são ignorados. Um código lido com segurança que não está no estoque carregado (por exemplo, com estoque zero) aparece em amarelo com o rótulo **"confira: lido, mas não está no estoque"**, para você decidir. Se a lista de códigos do banco ainda não tiver carregado (por exemplo, logo ao abrir o sistema), a leitura continua, mas nenhum código fica verde: os lidos aparecem em amarelo, para você conferir. Formatos aceitos: JPG e PNG (fotos HEIC do iPhone precisam ser convertidas).
 
-**Precisão medida** em 10 fotos de listas reais (837 códigos escritos à mão, inclusive fotos reduzidas pelo WhatsApp): **99,3% dos códigos lidos sozinhos**, e **nenhum código marcado em verde estava errado**. Nas 3 folhas que as redes nunca viram no treino, foram 203 de 204 (99,5%). O restante aparece em amarelo ou circulado, para você conferir. Cada código da folha recebe um número; nada é pulado sem aviso. Dígitos encostados (como um "00" escrito sem tirar a caneta) são separados, e um código escrito rente à borda da foto é lido inteiro, mas aparece em amarelo para conferir.
+**Precisão medida** em 10 fotos de listas escritas à mão (837 códigos): **99,3% dos códigos foram lidos sem ajuda**, e **nenhum código marcado em verde estava errado**. O restante aparece em amarelo ou circulado, para você conferir. O resultado depende da caligrafia, da foto e da lista do banco; confira sempre a lista antes de adicionar. Cada código da folha recebe um número; nada é pulado sem aviso. Dígitos encostados (como um "00" escrito sem tirar a caneta) são separados, e um código escrito rente à borda da foto é lido inteiro, mas aparece em amarelo para conferir.
 
-Por que não usar um leitor de texto pronto: testado nas mesmas folhas, ele acertou só 9% dos códigos manuscritos, porque é feito para texto impresso. As redes próprias, treinadas com a caligrafia das listas, são muito mais precisas e também funcionam sem internet.
+O leitor usa redes neurais próprias, treinadas com a caligrafia das listas, e por isso também funciona sem internet.
 
 ---
 
 <a id="banco"></a>
 
-## 🌐 Como o estoque é lido do banco
+## Como o estoque é lido do banco
 
 - **Somente leitura:** as consultas usam transações `READ UNCOMMITTED`, que são sempre desfeitas (rollback) no final, sem bloquear o ERP.
 - **Itens exibidos:** estoque **> 0** (arredondado em 3 casas), descrição preenchida, código único, sem proibidos e sem inativos.
 - **Inativos:** a coluna `ATIVO`/`ATIVADO`/`SITUACAO`/`STATUS` é comparada com `N`, `I`, `X` e `F`. Qualquer outro valor conta como ativo.
-- **Banco encontrado automaticamente:** se o banco configurado não abrir, o sistema procura sozinho onde ele está e **atualiza a configuração**. **O nome do arquivo não importa:** qualquer arquivo `.fdb` serve, e o sistema só conecta num banco que abre **e** tem a tabela de produtos do ERP (os bancos do próprio Firebird são ignorados na busca pelo disco). Para travar o servidor e impedir que a busca o troque, use `"fbHostFixo": true` (preencha também o caminho do banco).
+- **Banco encontrado automaticamente:** se o banco configurado não abrir, o sistema procura automaticamente onde ele está e **atualiza a configuração**. **O nome do arquivo não importa:** qualquer arquivo `.fdb` serve, e o sistema só conecta num banco que abre **e** tem a tabela de produtos do ERP (os bancos do próprio Firebird são ignorados na busca pelo disco). Para fixar o servidor e impedir que a busca o troque, use `"fbHostFixo": true` (preencha também o caminho do banco).
   - **Onde procura, nesta ordem (sempre pela rede primeiro):**
     1. a configuração do próprio ERP: os arquivos `.ini`, `.cfg` e `.conf` que citam um arquivo `.fdb`, lidos neste computador, nas unidades de rede mapeadas, nos compartilhamentos dos servidores conhecidos e nas pastas dos atalhos que apontam para a rede (Área de Trabalho e Menu Iniciar). O `desktop.ini` do Windows não conta;
     2. os servidores da rede, pelo nome (que não muda quando o IP muda): o configurado, o de nome `SERVIDOR`, os citados nesses arquivos e nos atalhos e os achados pela varredura da rede (rede local, Tailscale e cabo direto). Em cada um, testa os caminhos achados e os mesmos caminhos nas unidades `C:` a `H:`;
@@ -257,15 +319,15 @@ Por que não usar um leitor de texto pronto: testado nas mesmas folhas, ele acer
   - **Cuidados:** os compartilhamentos só são lidos nos servidores que respondem na porta de arquivos (445 ou 139). Em cada etapa da busca, o servidor que não responde na porta do Firebird ou que recusa o usuário e a senha não é testado de novo. O arquivo `.FDB` nunca é aberto por compartilhamento: só os arquivos de configuração e os nomes das pastas são lidos.
 - **Estoque mínimo:** os itens acima do mínimo vêm primeiro. Se faltar item para completar a lista, entram os que estão abaixo do mínimo, mas nunca os zerados.
 - **Proibidos:** no padrão de fábrica a lista vem **vazia**. Cadastre os termos da sua loja em **Configurações > Palavras Proibidas** (ou na chave `proibidos` do `config.json`). A comparação é por trecho da descrição, sem diferenciar maiúsculas e minúsculas. O campo aceita um termo por linha; se você colar a lista separada por vírgula, ponto e vírgula, `|` ou como JSON, ela é **convertida automaticamente** (maiúsculas, sem repetidos). Vírgula entre números, como em `1,5KG`, é mantida.
-- **Proteções:** cada carga tem tempo máximo de 60 s. Duas cargas nunca rodam ao mesmo tempo. Pedidos feitos durante uma carga ficam na fila e rodam assim que ela termina.
+- **Proteções:** cada carga tem tempo máximo de 60 s. Duas cargas nunca rodam ao mesmo tempo. Alterações de configuração feitas durante uma carga ficam agendadas e rodam em seguida; o botão **Atualizar** avisa que já há um carregamento em andamento.
 
 ---
 
 <a id="configuracao"></a>
 
-## ⚙️ Configuração
+## Configuração
 
-O arquivo é **opcional**: sem ele, o sistema detecta o banco sozinho. Quase todos os campos também podem ser alterados pela tela **Configurações**.
+O arquivo `config.json`, na pasta do sistema, é **opcional**: sem ele, o sistema detecta o banco automaticamente. Quase todos os campos também podem ser alterados pela tela **Configurações**.
 
 ```json
 {
@@ -290,9 +352,11 @@ O arquivo é **opcional**: sem ele, o sistema detecta o banco sozinho. Quase tod
 | `fbPort` | `3050` | Porta do Firebird, de 1 a 65535. |
 | `fdbPath` | detectado | Caminho do arquivo `.fdb` **no servidor do banco**, como o servidor o enxerga (por exemplo, `C:\Dados\BANCO.FDB`). O nome do arquivo é livre: a busca automática aceita qualquer `.fdb` que abra e tenha a tabela de produtos do ERP. Sem este campo, vale `C:\Dados\BANCO.FDB`. |
 | `fbHostFixo` | `false` | `true` impede a busca automática de trocar o servidor e o caminho configurados. Com ele, preencha também o caminho do banco. |
+| `fbHostAuto` | — | Gravado pelo próprio sistema quando a busca automática escolhe o servidor. Não é preciso editar. |
 | `fbUser` / `fbPassword` | `SYSDBA` / padrão de instalação | Credenciais do Firebird. Sem senha configurada, o log mostra um aviso de segurança. |
 | `portaEstoque` | `7888` | Porta HTTP da interface, de 1024 a 65535 (mudar exige reiniciar). |
-| `estoqueMinimo` | `5` | Itens abaixo desse valor só entram para completar a lista. Nas sugestões (Agrupar, Combinar e Modo Automático), um item só é usado se, depois do uso, o estoque continuar maior ou igual a esse valor. |
+| `portaConsulta` | — | Nome antigo de `portaEstoque`, ainda aceito quando `portaEstoque` não existe. |
+| `estoqueMinimo` | `5` | De 0 a 9999. Itens abaixo desse valor só entram para completar a lista. Nas sugestões (Agrupar, Combinar e Modo Automático), um item só é usado se, depois do uso, o estoque continuar maior ou igual a esse valor. |
 | `margemCusto` | `10` | Acréscimo, em %, somado ao custo de compra no Modo Automático com o valor de referência **Custo de compra**. De 0 a 100, com até 2 casas decimais (na tela, a vírgula também vale). Vale para todos os computadores e é aplicado na hora, inclusive nas telas que já estavam abertas. |
 | `maxItens` | `2000` | Itens enviados à interface, de 100 a 20.000. |
 | `proibidos` | `[]` | Termos a excluir das sugestões (a lista de fábrica é vazia). |
@@ -302,7 +366,7 @@ O arquivo é **opcional**: sem ele, o sistema detecta o banco sozinho. Quase tod
 
 O código não traz nenhum dado de loja: nome da aplicação genérico (`Consulta de Estoque`), host `127.0.0.1` com detecção automática, lista de proibidos vazia e exemplos sem nomes reais. Tudo o que é específico de uma loja fica no `config.json`, nos arquivos gerados em uso e nunca no código. Para **voltar ao padrão de fábrica**, apague `config.json`, `usados-estoque.json` e `lista-personalizada.json` com o servidor parado.
 
-Arquivos com BOM ou com números escritos com zero à esquerda (ex.: `03050`) são aceitos. Ao salvar, os campos de outros módulos que existirem no arquivo são **preservados**.
+Arquivos com BOM ou com números escritos com zero à esquerda (ex.: `03050`) são aceitos. Ao salvar, as chaves que a tela não edita (como `fbHostFixo`) são **preservadas**.
 
 </details>
 
@@ -310,7 +374,7 @@ Arquivos com BOM ou com números escritos com zero à esquerda (ex.: `03050`) s�
 
 <a id="arquivos"></a>
 
-## 📁 Arquivos
+## Arquivos
 
 ### Do projeto
 
@@ -321,11 +385,16 @@ Arquivos com BOM ou com números escritos com zero à esquerda (ex.: `03050`) s�
 | `consulta-estoque.bat` | Inicializador para Windows: instalação, verificações, início, monitoramento e encerramento limpo. |
 | `node-firebird.bat` | Instalador avulso do Node.js e do `node-firebird`. |
 | `consulta-estoque_test.js` | Suíte de testes do motor e do servidor. |
+| `README.md` / `CHANGELOG.md` | Este manual e o histórico completo de cada arquivo. |
+| `.gitignore` | Impede que os arquivos gerados em uso (inclusive o `config.json`, com a senha) vão para o repositório. |
 | `validar-client.js` | Valida a sintaxe do JavaScript da interface, que fica dentro de uma string do servidor. |
 | `favicon.ico` / `.png` / `.svg`... | **Opcional.** Ícone da aba do navegador (veja "Ícone da aba"). |
 | `ocr-digitos.js` | Leitor de códigos escritos à mão numa foto (lista personalizada). Roda no navegador; sem ele, só o botão "Ler códigos por foto" deixa de funcionar. |
 | `ocr-digitos-modelos.js` | As redes neurais treinadas usadas pelo leitor (gerado pelos scripts de `ferramentas/ocr/`). |
-| `ferramentas/ocr/` | Scripts para treinar de novo as redes do leitor (Python + PyTorch). Não são usados no dia a dia. |
+| `ferramentas/ocr/` | Scripts para treinar de novo as redes do leitor (Python + PyTorch, mais o `rotular.js`, em Node.js). Não são usados no dia a dia. |
+| `docs/branding/` | O banner e o ícone usados no topo deste README (`banner.png` e `icon.svg`). Não fazem parte do sistema da loja. |
+| `docs/screenshots/` | As capturas de tela usadas neste README, feitas com dados de exemplo. Não fazem parte do sistema da loja. |
+| `ferramentas/capturas/` | Scripts que refazem as capturas de tela e o banner deste README no navegador (Playwright), com um Firebird simulado e dados fictícios. Não são usados no dia a dia. |
 | `CLAUDE.md` | Regras do projeto para manutenção com o Claude (idioma, créditos, neutralidade, conferência de informações desatualizadas). |
 | `.claude/agents/executor.md` | Agente do Claude para tarefas pequenas e bem definidas. Não faz parte do sistema da loja. |
 | `.claude/agents/revisor.md` | Agente do Claude que só lê e revisa o trabalho feito. Não faz parte do sistema da loja. |
@@ -341,7 +410,7 @@ Ficam na mesma pasta do servidor:
 | `usados-estoque.json` | Códigos marcados como usados. |
 | `lista-personalizada.json` | A lista personalizada do Modo Automático. |
 | `ocr-manual.log` e `ocr-manual.anterior.log` | Registro dos códigos digitados na leitura por foto (uma linha por código, sem imagens). O arquivo é trocado ao passar de 1 MB. |
-| `*.corrompido-<data>` | Cópia de segurança, criada só se o `config.json`, o `usados-estoque.json` ou o `lista-personalizada.json` estiver corrompido ao iniciar. |
+| `*.corrompido-<número>` | Cópia de segurança, criada só se o `config.json`, o `usados-estoque.json` ou o `lista-personalizada.json` estiver corrompido ao iniciar. |
 
 Todos eles estão no `.gitignore` e nunca vão para o repositório (o `config.json` contém a senha do Firebird).
 
@@ -351,14 +420,14 @@ A gravação do `config.json`, do `usados-estoque.json` e do `lista-personalizad
 
 <a id="api"></a>
 
-## 🔌 API HTTP
+## API HTTP
 
 <details>
 <summary><b>Rotas do servidor</b></summary>
 
 | Método | Rota | Descrição |
 |---|---|---|
-| GET | `/` | Interface web. |
+| GET | `/` e `/index.html` | Interface web. |
 | GET | `/api/codigos` | Todos os códigos conhecidos do banco (usado para conferir a leitura por foto). |
 | GET | `/ocr/ocr-digitos.js` e `/ocr/ocr-digitos-modelos.js` | Leitor de códigos por foto e as redes treinadas (baixados só quando o recurso é usado). |
 | GET | `/favicon.ico` | Ícone da aba: o arquivo `favicon.*` da pasta do sistema (404 quando não existe). |
@@ -380,26 +449,30 @@ Todo `POST` exige o cabeçalho `X-Requested-With: XMLHttpRequest`, uma proteçã
 
 ---
 
-## 🧰 Tecnologias e bibliotecas
+<a id="tecnologias"></a>
+
+## Tecnologias e bibliotecas
 
 Uma única biblioteca no servidor (`node-firebird`); o resto é o próprio Node.js e o navegador.
 
 | Parte | Tecnologia | Versão | Para quê |
 |---|---|---|---|
-| Servidor | [Node.js](https://nodejs.org) | 18 ou mais novo (o `.bat` instala o 22 LTS) | Servidor HTTP, leitura do banco e arquivos de dados |
+| Servidor | [Node.js](https://nodejs.org) | 18 ou mais novo (o `.bat` instala uma versão LTS se não houver nenhuma) | Servidor HTTP, leitura do banco e arquivos de dados |
 | Banco | [node-firebird](https://www.npmjs.com/package/node-firebird) | mais recente (instalado pelo `.bat`) | Driver Firebird em JavaScript puro, em transações somente leitura |
-| Tela | HTML5, CSS e JavaScript sem framework | — | Leve, desenhada aos poucos para não travar com milhares de itens |
+| Tela | HTML5, CSS e JavaScript sem framework | — | Leve, desenhada aos poucos para não congelar a tela com milhares de itens |
 | Tempo real | Server-Sent Events | — | Atualiza todas as abas abertas quando os dados mudam |
 | Motor de cálculo | `estoque-engine.js` | 1.15.0 | Agrupar, Combinar e Modo Automático (embutido no servidor) |
 | Leitura por foto | `ocr-digitos.js` + redes próprias | 1.3.1 | Separação dos números na foto e leitura dos dígitos no navegador, sem internet |
-| Treino das redes | [PyTorch](https://pytorch.org) + [MNIST](https://yann.lecun.com/exdb/mnist/) | — | Scripts de `ferramentas/ocr/` (fora do uso diário) |
-| Inicializador | `consulta-estoque.bat` (Windows) | 5.33.0 | Instala, verifica, inicia, reinicia sozinho e encerra sem perder dados |
+| Treino das redes | [PyTorch](https://pytorch.org) + MNIST (conjunto público de dígitos manuscritos) | — | Scripts de `ferramentas/ocr/` (fora do uso diário) |
+| Inicializador | `consulta-estoque.bat` (Windows) | 5.33.0 | Instala, verifica, inicia, reinicia automaticamente e encerra sem perder dados |
 | Testes | `node:test` + `node:assert` | Node 18+ | 265 testes com Firebird simulado |
-| Teste da tela | Playwright | — | Fluxos da interface, Modo Automático e leitura por foto |
+| Capturas da tela | Playwright | — | Geram as imagens deste README, com um Firebird simulado (scripts de `ferramentas/capturas/`) |
 
 ---
 
-## 🧪 Testes
+<a id="testes"></a>
+
+## Testes
 
 ```bash
 node -c consulta-estoque.js        # sintaxe do servidor
@@ -414,8 +487,11 @@ node --test consulta-estoque_test.js
 
 <a id="seguranca"></a>
 
-## 🔒 Segurança
+## Privacidade e segurança
 
+- **Nada sai do computador.** O sistema funciona sem internet e não envia dados a nenhum serviço externo: a página não carrega fontes, imagens, scripts nem estatísticas de endereços da internet. A internet só é usada pelo `.bat` para instalar o Node.js e o `node-firebird`, na primeira vez.
+- **As fotos ficam no navegador.** A leitura dos códigos acontece no próprio navegador; a imagem nunca é enviada ao servidor nem gravada. O registro `ocr-manual.log` guarda só texto (veja "Leitura de códigos por foto").
+- **O banco é somente leitura.** O sistema só faz consultas (`SELECT`), sempre desfeitas no fim, e nunca grava no banco do ERP.
 - O servidor fica acessível **na rede local** (`0.0.0.0`) de propósito, para os outros PCs da loja usarem. **Não exponha a porta na internet:** não há login.
 - Na busca automática, o usuário e a senha do Firebird configurados são testados nos servidores que a busca encontra, e só nos que respondem na porta do Firebird. A busca lê apenas nomes de pastas e de compartilhamentos, os atalhos da Área de Trabalho e do Menu Iniciar e os arquivos `.ini`, `.cfg` e `.conf` (o `.FDB` nunca é aberto por compartilhamento) e nunca grava no ERP.
 - A senha do Firebird fica em texto no `config.json`. Proteja a pasta do servidor e troque a senha padrão `masterkey`.
@@ -423,31 +499,71 @@ node --test consulta-estoque_test.js
 
 ---
 
-<a id="problemas"></a>
+<a id="limitacoes"></a>
 
-## 🛠️ Solução de problemas
+## Limitações conhecidas
 
-| Sintoma | O que verificar |
-|---|---|
-| "Falha na conexão" | `fbHost`, `fbPort`, `fdbPath`, usuário e senha nas Configurações; firewall liberando a porta 3050. |
-| "Timeout ao carregar dados" | Banco ou rede lentos. O servidor tenta de novo quando você clica em **Atualizar**. |
-| "Porta 7888 já está em uso" | Se for um servidor antigo deste sistema, o `.bat` encerra sozinho, sem perder dados. Se for outro programa, mude `portaEstoque`. |
-| Nenhum item aparece | Veja no log a linha `Colunas:`, que mostra a tabela e as colunas detectadas. |
-| O sistema não acha o banco sozinho | O aviso no log diz o motivo: servidor sem resposta, usuário ou senha do Firebird recusados, ou banco não encontrado. Informe o servidor e o caminho do banco em **Configurações (⚙)**. No primeiro início, sem `config.json`, a busca demora mais e a tela mostra "Falha de conexão" até ela terminar. |
-| O sistema lê um banco parado (uma cópia) | Informe o servidor e o caminho certos em **Configurações (⚙)** e marque `"fbHostFixo": true` no `config.json` para a busca não trocar. Apagar o `config.json` também força uma nova busca, mas apaga as outras configurações. |
-| A leitura por foto mostra "Falha na leitura" | Confira se `ocr-digitos.js` e `ocr-digitos-modelos.js` estão na pasta do sistema. Fotos HEIC do iPhone precisam ser convertidas para JPG ou PNG. |
-| Clicar na janela do `.bat` trava o sistema | Já resolvido: o `.bat` desativa o "Modo de Edição Rápida" do console logo ao abrir, antes de qualquer verificação. Não é preciso apertar nenhuma tecla em nenhum momento. |
+- O sistema **só lê** o banco: não faz baixas, pedidos nem alterações no estoque do ERP.
+- O inicializador `consulta-estoque.bat` é para Windows. O servidor roda em qualquer sistema com Node.js 18 ou mais novo, mas a busca automática por unidades mapeadas, atalhos e compartilhamentos da rede só funciona no Windows.
+- No primeiro início, sem `config.json`, a busca automática do banco demora mais; até ela terminar, a tela mostra "Falha de conexão".
+- Não há login: quem alcança a porta do servidor na rede usa o sistema. Por isso, não exponha a porta na internet.
+- O leitor de fotos funciona melhor com algarismos escritos de forma separada e legível. Fotos muito inclinadas, com sombra ou com algarismos grudados pedem mais conferência. Confira sempre a lista antes de adicionar.
+- Em fontes proporcionais (como as da maioria dos programas de planilha e de mensagens), as linhas de 36 caracteres podem não ficar do mesmo tamanho na tela. Para colar numa planilha, desligue a chave **Quebrar linhas**.
 
 ---
 
-O histórico completo de cada arquivo está em [`CHANGELOG.md`](CHANGELOG.md). Dentro dos arquivos, o cabeçalho traz apenas o changelog da versão atual.
+<a id="problemas"></a>
 
-<div align="center">
+## Solução de problemas
 
-**Desenvolvido por [Ruda Gabriel](https://github.com/RudaGabriel)** — idealização, desenvolvimento e manutenção.
+| Sintoma | O que verificar |
+|---|---|
+| Título "Falha de conexão" (a mensagem abaixo dele costuma começar com "Falha na conexão:") | `fbHost`, `fbPort`, `fdbPath`, usuário e senha nas Configurações; firewall liberando a porta 3050. |
+| "Timeout ao carregar dados" | Banco ou rede lentos. O servidor tenta de novo quando você clica em **Atualizar**. |
+| "Porta 7888 já está em uso" | Se for um servidor antigo deste sistema, o `.bat` o encerra automaticamente, sem perder dados. Se for outro programa, mude `portaEstoque`. |
+| Nenhum item aparece | Veja no log a linha `Colunas:`, que mostra a tabela e as colunas detectadas. |
+| O sistema não localiza o banco automaticamente | O aviso no log diz o motivo: servidor sem resposta, usuário ou senha do Firebird recusados, ou banco não encontrado. Informe o servidor e o caminho do banco em **Configurações** (ícone de ajustes, no canto superior direito). No primeiro início, sem `config.json`, a busca demora mais e a tela mostra "Falha de conexão" até ela terminar. |
+| O sistema lê um banco parado (uma cópia) | Informe o servidor e o caminho certos em **Configurações** (ícone de ajustes, no canto superior direito) e marque `"fbHostFixo": true` no `config.json` para a busca não trocar. Apagar o `config.json` também força uma nova busca, mas apaga as outras configurações. |
+| A leitura por foto mostra "Falha na leitura" | Confira se `ocr-digitos.js` e `ocr-digitos-modelos.js` estão na pasta do sistema. |
+| Uma foto não é lida (arquivo HEIC ou corrompido) | A revisão mostra o motivo e a dica "Envie em JPG ou PNG (fotos HEIC do iPhone precisam ser convertidas)". |
+| A janela do `.bat` congela ao ser clicada | Use o `.bat` na versão 5.33.0 ou mais nova, que desativa a "Edição Rápida" do console logo ao abrir. Não é preciso apertar nenhuma tecla. |
+
+---
+
+<a id="contribuir"></a>
+
+## Como contribuir
+
+Relatos de problemas e sugestões podem ser abertos como *issue* no repositório; mudanças de código dependem da aprovação do autor. Quem for propor uma mudança deve seguir as regras do projeto (`CLAUDE.md`):
+
+- Escreva em português do Brasil, com linguagem formal: código, comentários, mensagens de commit e textos da tela.
+- O banco do ERP é somente leitura: nada de `INSERT`, `UPDATE` ou `DELETE`.
+- Exemplos, testes e documentação usam nomes neutros (como "PRODUTO A" ou "VENDEDOR A"), sem nomes de pessoas, clientes, lojas ou marcas.
+- O JavaScript da tela fica dentro de um texto de modelo (*template literal*) em `consulta-estoque.js`: não use `${` nem crase nele.
+- Toda mudança de código sobe a versão do arquivo, com entrada no `CHANGELOG.md`, e atualiza o `README.md` na mesma proposta de alteração (pull request).
+- Quando a tela mudar, refaça as capturas de `docs/screenshots/` com `node ferramentas/capturas/capturas.js` e, se for o caso, o banner com `node ferramentas/capturas/banner.js` (os requisitos estão no cabeçalho de cada arquivo). Nunca use fotos ou dados reais.
+- Antes de enviar, rode as três verificações abaixo, que precisam terminar sem erros:
+
+```bash
+node -c consulta-estoque.js
+node validar-client.js
+node --test consulta-estoque_test.js
+```
+
+---
+
+<a id="creditos"></a>
+
+## Créditos
+
+**Desenvolvido por [Ruda Gabriel](https://github.com/RudaGabriel)**: idealização, desenvolvimento e manutenção.
 
 O nome do autor aparece também no rodapé da página do sistema, no cabeçalho de cada arquivo (`@author Ruda Gabriel`) e no `CHANGELOG.md`. Projeto **autônomo**: não depende de nenhum outro projeto ou programa do autor e só lê o banco Firebird do ERP.
 
-© 2026 Ruda Gabriel. Todos os direitos reservados.
+O histórico completo de cada arquivo está em [`CHANGELOG.md`](CHANGELOG.md). Dentro dos arquivos, o cabeçalho traz apenas o changelog da versão atual.
 
-</div>
+<a id="licenca"></a>
+
+## Licença
+
+Software proprietário. © 2026 Ruda Gabriel. Todos os direitos reservados.

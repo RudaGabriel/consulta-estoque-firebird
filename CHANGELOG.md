@@ -16,11 +16,14 @@ Versões anteriores às listadas não estão no histórico deste repositório.
 - [`ocr-digitos.js`](#ocr-digitosjs): Leitor de códigos escritos à mão numa foto. Versão atual **1.3.1**.
 - [`ocr-digitos-modelos.js`](#ocr-digitos-modelosjs): Redes neurais treinadas do leitor. Versão atual **1.2.0**.
 - [`ferramentas/ocr/`](#ferramentasocr): Scripts de treino do leitor. Versão atual **1.2.0**.
+- [`ferramentas/capturas/`](#ferramentascapturas): Scripts das capturas de tela e do banner do README. Versão atual **1.0.0**.
 - [`validar-client.js`](#validar-clientjs): Validador do JavaScript da interface. Versão atual **1.0.0**.
 - [`node-firebird.bat`](#node-firebirdbat): Instalador avulso do Node.js e do node-firebird. Versão atual **1.1.3**.
 - [`.claude/agents/executor.md`](#claudeagentsexecutormd): Agente para tarefas pequenas (Haiku). Versão atual **1.0.0**.
 - [`.claude/agents/revisor.md`](#claudeagentsrevisormd): Agente revisor, somente leitura (Sonnet). Versão atual **1.0.0**.
 - [`.claude/skills/verificar/SKILL.md`](#claudeskillsverificarskillmd): Roteiro de verificação antes de entregar. Versão atual **1.0.0**.
+- [`docs/branding/`](#docsbranding): Banner e ícone do README. Versão atual **1.0.0**.
+- [`docs/screenshots/`](#docsscreenshots): Capturas de tela do README, com dados de exemplo. Versão atual **1.0.0**.
 - [`executavel/construir.js`](#executavelconstruirjs): Gerador do executável único para Windows. **Removido**.
 - [`executavel/gerar-executavel.bat`](#executavelgerar-executavelbat): Gera os executáveis com dois cliques. **Removido**.
 - [`executavel/consola.js`](#executavelconsolajs): Painel do executável (menu e modo sempre ativo). **Removido**.
@@ -1764,6 +1767,24 @@ gabarito) e ajustar.py (ajuste fino). Não são usados no dia a dia.
 
 ---
 
+## ferramentas/capturas/
+
+_Scripts que refazem as capturas de tela e o banner do README_
+
+### 1.0.0 (2026-12-18)
+
+```text
+Primeira versão. capturas.js copia o sistema para uma pasta temporária, inicia o
+servidor com o banco simulado, tira as capturas de docs/screenshots/ no navegador
+(Playwright) e encerra o servidor que iniciou. firebird-simulado.js é o banco de
+exemplo (somente leitura, produtos fictícios), gerar-folha.js desenha a folha de
+exemplo com traços sintéticos e banner.js/banner.html geram o banner de
+docs/branding/ com a saída real do Modo Automático. Não fazem parte do sistema da
+loja e nunca usam fotos ou dados reais.
+```
+
+---
+
 ## validar-client.js
 
 _Validador do JavaScript da interface_
@@ -1819,6 +1840,8 @@ Primeira versão. Faz só a tarefa pedida; se o pedido for ambíguo, para e perg
 antes de alterar qualquer coisa; ao terminar, informa o que mudou e o que faltou.
 ```
 
+---
+
 ## .claude/agents/revisor.md
 
 _Agente revisor, somente leitura (Sonnet)_
@@ -1831,6 +1854,8 @@ arquivos: compara com o pedido original, procura bugs, casos de borda e testes
 faltando, e informa caminho, linha e gravidade de cada problema.
 ```
 
+---
+
 ## .claude/skills/verificar/SKILL.md
 
 _Roteiro de verificação antes de entregar_
@@ -1842,6 +1867,40 @@ Primeira versão. Antes de dar uma tarefa por concluída: roda os testes e o lin
 (ou diz que não há), relê cada arquivo alterado contra o pedido, corrige a causa
 de qualquer falha e só então entrega, com o resumo do que foi conferido.
 ```
+
+---
+
+## docs/branding/
+
+_Banner e ícone do README_
+
+### 1.0.0 (2026-12-18)
+
+```text
+Primeira versão. O banner (banner.png) e o ícone (icon.svg) do topo do README,
+com o cartão do banner montado a partir da saída real do Modo Automático (gerado
+por ferramentas/capturas/banner.js). Não fazem parte do sistema da loja e não usam
+nomes de pessoas, lojas ou marcas.
+```
+
+---
+
+## docs/screenshots/
+
+_Capturas de tela do README, com dados de exemplo_
+
+### 1.0.0 (2026-12-18)
+
+```text
+Primeira versão. Capturas da tela principal, de Agrupar, de Combinar, do Modo
+Automático (resultado e separadores), da lista personalizada, das Configurações,
+da leitura por foto (revisão e zoom) e da tela estreita. Feitas no navegador com
+um Firebird simulado (ferramentas/capturas/capturas.js): produtos e vendedores
+fictícios e uma folha de exemplo desenhada só para o README (nenhuma foto real).
+Não fazem parte do sistema da loja.
+```
+
+---
 
 ## executavel/construir.js
 

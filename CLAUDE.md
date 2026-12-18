@@ -8,11 +8,12 @@
 - **Código à prova de erros:** antes de entregar, procurar bugs e cenários de erro no próprio diff (rede caindo, servidor desligado, banco sem a tabela, config corrompido, navegador sem `localStorage`) e corrigir. Toda leitura de rede tem prazo; nada pode congelar a tela.
 - **JavaScript da tela dentro de template literal** (`consulta-estoque.js`): não usar `${` nem crase no código do cliente; quebras de linha em strings como `\\n`. O motor também vai embutido (`_ENGINE_SRC`), espelhando o `estoque-engine.js`.
 - **Informações desatualizadas (sempre conferir):** a cada mudança, e sempre que mexer no projeto, procurar e corrigir no mesmo PR tudo o que ficou velho:
-  - README (o que o sistema faz, telas, opções, chaves do `config.json` com padrões e faixas, rotas da API, arquivos, quantidade de testes, solução de problemas);
+  - README (o que o sistema faz, telas, opções, chaves do `config.json` com padrões e faixas, rotas da API, arquivos, quantidade de testes, selos de versão e de testes do topo, solução de problemas);
   - CHANGELOG (lista "Arquivos" com a versão atual de cada um);
   - cabeçalhos dos arquivos (versão e entrada atual);
   - comentários que descrevem um comportamento que mudou;
-  - textos e validações da tela que precisam bater com o servidor (ex.: faixas de porta).
+  - textos e validações da tela que precisam bater com o servidor (ex.: faixas de porta);
+  - capturas de tela do README (`docs/screenshots/`) e banner (`docs/branding/`): quando a tela mudar, refazer as capturas afetadas no navegador (Playwright) com um Firebird simulado e dados neutros, nunca com fotos ou dados reais. Os scripts ficam em `ferramentas/capturas/` (`node ferramentas/capturas/capturas.js` e `node ferramentas/capturas/banner.js`).
 
   Conferir cada afirmação contra o código, nunca de memória.
 - **Ortografia e linguagem formal (sempre conferir):** a cada mudança, e sempre que mexer no projeto, revisar a ortografia, a acentuação, a concordância e o plural de todo texto visível: tela, títulos, botões, dicas (`title`), placeholders, mensagens, avisos, log, README, CHANGELOG e mensagens de commit e PR. A linguagem deve ser formal e clara; o que estiver informal ou errado é reescrito. Atenção especial a textos montados no código (ex.: plural com `n === 1 ? ... : ...`, nunca "palavra" + "ões"). Conferir os textos na página renderizada (Playwright), não só no código.
