@@ -19,6 +19,8 @@ const linha = (codigo, estoque, preco, custo, descricao) => ({
     CODIGO: codigo, DESCRICAO: descricao, ESTOQUE: estoque, PRECO: preco,
     CUSTO: custo, CUSTOCOMPR: custo, CODBARRAS: '', ULTIMAVENDA: null, ATIVO: null
 });
+// Atenção: o capturas.js só aceita descrições no formato "PRODUTO [A-H] NNNN" (barreira que impede capturar dados reais).
+// Se mudar o padrão aqui, ajuste a expressão regular de conferirDadosDeExemplo() lá.
 const DESCR = ['PRODUTO A', 'PRODUTO B', 'PRODUTO C', 'PRODUTO D', 'PRODUTO E', 'PRODUTO F', 'PRODUTO G', 'PRODUTO H'];
 const base = [
     ['2770', 20, 12.00, 8.90], ['2994', 20, 40.00, 31.47], ['8702', 20, 210.00, 186.90], ['8051', 20, 3.00, 2.08],

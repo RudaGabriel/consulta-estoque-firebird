@@ -40,20 +40,26 @@ const SAIDA = process.env.SHOTS || path.join(RAIZ, 'docs', 'screenshots');
 const USUARIO = String((() => { try { return os.userInfo().username; } catch (e) { return 'usuario'; } })()).replace(/[^A-Za-z0-9_.-]/g, '_');
 const TMP = path.join(os.tmpdir(), 'consulta-estoque-capturas-' + USUARIO);
 const SISTEMA = path.join(TMP, 'sistema');
+const PREPARO = path.join(TMP, 'capturas');
 const FOLHA1 = path.join(TMP, 'folha_exemplo.png');
 const FOLHA2 = path.join(TMP, 'folha_exemplo2.png');
 const URL = 'http://127.0.0.1:' + PORTA + '/';
 const erros = [];
 const esperarCarga = p => p.waitForFunction(() => { const x = document.getElementById('badge'); return x && !/Carregando/i.test(x.textContent || ''); }, null, { timeout: 60000 });
 const limpar = p => p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.style.display = 'none'; window.scrollTo(0, 0); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
-const foto = (p, nome, clip) => p.screenshot(Object.assign({ path: path.join(SAIDA, nome) }, clip ? { clip } : {}));
+// Servidor iniciado por este script. Enquanto ele estiver vivo, só ele segura a porta: toda página veio dele.
+let filhoServidor = null;
+const servidorVivo = () => !!filhoServidor && filhoServidor.exitCode === null && filhoServidor.signalCode === null;
+const exigirServidorVivo = () => { if (!servidorVivo()) throw new Error('o servidor deste script parou durante as capturas (outro programa pode ter assumido a porta ' + PORTA + '); nada foi publicado.'); };
+const foto = async (p, nome, clip) => { exigirServidorVivo(); await p.screenshot(Object.assign({ path: path.join(PREPARO, nome) }, clip ? { clip } : {})); };
 const fotoJanela = async (p, nome, seletor) => {
     const r = await p.evaluate(sel => { const e = document.querySelector(sel); if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, vw: innerWidth, vh: innerHeight }; }, seletor);
     if (!r) throw new Error('janela não encontrada: ' + seletor);
     const folga = 14;
     const x = Math.max(0, Math.floor(r.x - folga)), y = Math.max(0, Math.floor(r.y - folga));
     const w = Math.min(r.vw - x, Math.ceil(r.w + 2 * folga)), h = Math.min(r.vh - y, Math.ceil(r.h + 2 * folga));
-    await p.screenshot({ path: path.join(SAIDA, nome), clip: { x, y, width: w, height: h } });
+    exigirServidorVivo();
+    await p.screenshot({ path: path.join(PREPARO, nome), clip: { x, y, width: w, height: h } });
 };
 async function nova(browser, largura, altura) {
     const ctx = await browser.newContext({ viewport: { width: largura, height: altura }, deviceScaleFactor: 1.5 });
@@ -191,8 +197,10 @@ async function preparar() {
     fs.rmSync(SISTEMA, { recursive: true, force: true });
     fs.mkdirSync(SISTEMA, { recursive: true });
     fs.mkdirSync(SAIDA, { recursive: true });
+    fs.rmSync(PREPARO, { recursive: true, force: true });
+    fs.mkdirSync(PREPARO, { recursive: true });
     ['consulta-estoque.js', 'ocr-digitos.js', 'ocr-digitos-modelos.js'].forEach(a => fs.copyFileSync(path.join(RAIZ, a), path.join(SISTEMA, a)));
-    fs.writeFileSync(path.join(SISTEMA, 'config.json'), JSON.stringify({ portaEstoque: Number(PORTA) }));
+    fs.writeFileSync(path.join(SISTEMA, 'config.json'), JSON.stringify({ portaEstoque: Number(PORTA), fbHostFixo: true }));
     const gerador = path.join(__dirname, 'gerar-folha.js');
     execFileSync(process.execPath, [gerador, FOLHA1, '1502,6120,5231,2770,2994,8702,8051,9250,1234,5678,3301,7415'], { stdio: ['ignore', 'ignore', 'inherit'] });
     execFileSync(process.execPath, [gerador, FOLHA2, '4410,7745,2088,3977,6604,1502,5231,9250'], { stdio: ['ignore', 'ignore', 'inherit'] });
@@ -227,15 +235,17 @@ async function conferirDadosDeExemplo() {
     if (!dados || dados.carregando) throw new Error('o servidor não terminou de carregar os dados em 40 s.');
     const itens = dados && Array.isArray(dados.itens) ? dados.itens : [];
     const estranhos = itens.filter(i => !/^PRODUTO [A-H] \d{4}$/.test(String(i && i.descricao)));
-    if (!itens.length || estranhos.length) throw new Error('o servidor não devolveu só os dados de exemplo (itens: ' + itens.length + ', estranhos: ' + estranhos.length + '); nada foi capturado.');
+    if (!itens.length || estranhos.length) throw new Error('o servidor não devolveu só os dados de exemplo (itens: ' + itens.length + ', estranhos: ' + estranhos.length + (dados && dados.erro ? ', erro: ' + dados.erro : '') + '); nada foi capturado.');
 }
 
 // Inicia o servidor do sistema com o Firebird simulado e espera ele responder (prazo de 40 s).
-function iniciarServidor() {
+async function iniciarServidor() {
+    await portaLivre();
     return new Promise((resolve, reject) => {
         const log = fs.openSync(path.join(TMP, 'servidor.log'), 'w');
         const filho = spawn(process.execPath, ['-r', path.join(__dirname, 'firebird-simulado.js'), 'consulta-estoque.js'],
             { cwd: SISTEMA, stdio: ['ignore', log, log] });
+        filhoServidor = filho;
         let encerrado = false;
         let prazo = null;
         const fim = (erro) => {
@@ -269,23 +279,33 @@ function iniciarServidor() {
 function encerrarServidor(filho) {
     return new Promise(resolve => {
         if (!filho || filho.exitCode !== null || filho.signalCode !== null) return resolve();
-        const espera = setTimeout(resolve, 3000);
+        const espera = setTimeout(() => { try { filho.kill('SIGKILL'); } catch (e) {} resolve(); }, 3000);
         filho.once('exit', () => { clearTimeout(espera); resolve(); });
         filho.kill();
     });
 }
 
+// Copia as capturas prontas para a pasta de saída (só chamada com o servidor ainda vivo e sem erros de página).
+function publicar() {
+    fs.readdirSync(PREPARO).filter(n => /\.png$/.test(n)).forEach(n => fs.copyFileSync(path.join(PREPARO, n), path.join(SAIDA, n)));
+    console.log('capturas publicadas em', SAIDA);
+}
+
 (async () => {
-    await preparar();
-    const servidor = await iniciarServidor();
-    // Ctrl+C ou encerramento do script: não deixa o servidor órfão.
-    const sair = () => { encerrarServidor(servidor).then(() => process.exit(130)); };
+    // Ctrl+C ou encerramento do script: não deixa o servidor órfão (vale desde antes da largada).
+    const sair = () => { encerrarServidor(filhoServidor).then(() => process.exit(130)); };
     process.once('SIGINT', sair);
     process.once('SIGTERM', sair);
     try {
+        await preparar();
+        await iniciarServidor();
         await conferirDadosDeExemplo();
         await capturar();
+        exigirServidorVivo();
+        await conferirDadosDeExemplo();
+        if (erros.length) throw new Error('houve erros na página; nada foi publicado.');
+        publicar();
     } finally {
-        await encerrarServidor(servidor);
+        await encerrarServidor(filhoServidor);
     }
 })().catch(e => { console.error('FALHOU:', e && e.message ? e.message : e); process.exit(1); });

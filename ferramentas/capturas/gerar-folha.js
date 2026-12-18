@@ -18,7 +18,7 @@ const path = require('path');
 const SAIDA = process.argv[2];
 const CODIGOS = (process.argv[3] || '1502,6120,5231,2770,2994,8702,8051,9250,1234,5678,3301,7415').split(',');
 if (!SAIDA) { console.error('Uso: node gerar-folha.js arquivo.png [codigo1,codigo2,...]'); process.exit(1); }
-if (CODIGOS.some(c => !/^\d{1,12}$/.test(c))) { console.error('Os códigos precisam ter só dígitos (de 1 a 12), separados por vírgula.'); process.exit(1); }
+if (CODIGOS.length > 14 || CODIGOS.some(c => !/^\d{1,6}$/.test(c))) { console.error('Use de 1 a 14 códigos, com de 1 a 6 dígitos cada, separados por vírgula (a folha não comporta mais).'); process.exit(1); }
 async function gerar(b) {
     const p = await b.newPage({ viewport: { width: 900, height: 780 } });
     await p.setContent('<canvas id="c" width="900" height="780"></canvas>');

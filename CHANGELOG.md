@@ -1779,7 +1779,9 @@ servidor com o banco simulado, tira as capturas de docs/screenshots/ no navegado
 (Playwright) e encerra o servidor que iniciou. firebird-simulado.js é o banco de
 exemplo (somente leitura, produtos fictícios), gerar-folha.js desenha a folha de
 exemplo com traços sintéticos e banner.js/banner.html geram o banner de
-docs/branding/ com a saída real do Modo Automático. Não fazem parte do sistema da
+docs/branding/ com a saída real do Modo Automático. O capturas.js só roda com a
+porta livre, confere que o servidor devolve apenas os produtos de exemplo e só
+publica as imagens se o servidor dele continuar vivo até o fim. Não fazem parte do sistema da
 loja e nunca usam fotos ou dados reais.
 ```
 
