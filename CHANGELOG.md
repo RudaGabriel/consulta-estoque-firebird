@@ -9,15 +9,15 @@ Versões anteriores às listadas não estão no histórico deste repositório.
 
 ## Arquivos
 
-- [`consulta-estoque.js`](#consulta-estoquejs): Servidor e interface web. Versão atual **5.77.0**.
-- [`estoque-engine.js`](#estoque-enginejs): Motor de cálculo (Agrupar, Combinar, Modo Automático). Versão atual **1.15.0**.
+- [`consulta-estoque.js`](#consulta-estoquejs): Servidor e interface web. Versão atual **5.78.0**.
+- [`estoque-engine.js`](#estoque-enginejs): Motor de cálculo (Agrupar, Combinar, Modo Automático). Versão atual **1.16.0**.
 - [`consulta-estoque.bat`](#consulta-estoquebat): Inicializador para Windows. Versão atual **5.33.0**.
-- [`consulta-estoque_test.js`](#consulta-estoque_testjs): Suíte de testes. Versão atual **2.27.0**.
+- [`consulta-estoque_test.js`](#consulta-estoque_testjs): Suíte de testes. Versão atual **2.28.0**.
 - [`ocr-digitos.js`](#ocr-digitosjs): Leitor de códigos escritos à mão numa foto. Versão atual **1.3.1**.
 - [`ocr-digitos-modelos.js`](#ocr-digitos-modelosjs): Redes neurais treinadas do leitor. Versão atual **1.2.0**.
 - [`ferramentas/ocr/`](#ferramentasocr): Scripts de treino do leitor. Versão atual **1.2.0**.
-- [`ferramentas/capturas/`](#ferramentascapturas): Scripts das capturas de tela e do banner do README. Versão atual **1.0.0**.
-- [`validar-client.js`](#validar-clientjs): Validador do JavaScript da interface. Versão atual **1.0.0**.
+- [`ferramentas/capturas/`](#ferramentascapturas): Scripts das capturas de tela e do banner do README. Versão atual **1.0.1**.
+- [`validar-client.js`](#validar-clientjs): Validador do JavaScript da interface. Versão atual **1.0.1**.
 - [`node-firebird.bat`](#node-firebirdbat): Instalador avulso do Node.js e do node-firebird. Versão atual **1.1.3**.
 - [`.claude/agents/executor.md`](#claudeagentsexecutormd): Agente para tarefas pequenas (Haiku). Versão atual **1.0.0**.
 - [`.claude/agents/revisor.md`](#claudeagentsrevisormd): Agente revisor, somente leitura (Sonnet). Versão atual **1.0.0**.
@@ -33,6 +33,20 @@ Versões anteriores às listadas não estão no histórico deste repositório.
 ## consulta-estoque.js
 
 _Servidor e interface web_
+
+### 5.78.0 (2026-12-23)
+
+```text
+Modo Automático: o valor com ponto de milhar ("1.027,65") é lido como mil e
+tanto; antes podia valer 1,027 e sair com um código só.
+Inativos: nas colunas ATIVO/ATIVADO, o 1 também marca o produto inativo quando
+a coluna só tem vazio, 0 e 1 e os ativos são a maioria (contando os produtos
+com estoque). Se a contagem falhar, vale a última regra detectada.
+Alertas da lista personalizada em ordem: não existem, negativados, inativos,
+zerados e no estoque de parada.
+Mensagens da tela e do log sem "(s)", com o plural certo.
+Comentário desatualizado da faixa de preço corrigido.
+```
 
 ### 5.77.0 (2026-12-17)
 
@@ -1009,6 +1023,13 @@ BUG REAL corrigido: alerta "código não existe
 
 _Motor de cálculo (Agrupar, Combinar, Modo Automático)_
 
+### 1.16.0 (2026-12-23)
+
+```text
+_valorMonetario lê o ponto de milhar e o sinal repetido por engano
+("1.027.65"), e é usada também pelo Modo Automático.
+```
+
 ### 1.15.0 (2026-12-17)
 
 ```text
@@ -1346,6 +1367,12 @@ Passa a rodar as verificacoes de integridade
 ## consulta-estoque_test.js
 
 _Suíte de testes_
+
+### 2.28.0 (2026-12-23)
+
+```text
+Testes do valor com ponto de milhar e dos inativos marcados com ATIVO = 1.
+```
 
 ### 2.27.0 (2026-12-17)
 
@@ -1771,6 +1798,12 @@ gabarito) e ajustar.py (ajuste fino). Não são usados no dia a dia.
 
 _Scripts que refazem as capturas de tela e o banner do README_
 
+### 1.0.1 (2026-12-23)
+
+```text
+O banco de exemplo responde à contagem da coluna de inativos.
+```
+
 ### 1.0.0 (2026-12-18)
 
 ```text
@@ -1790,6 +1823,12 @@ loja e nunca usam fotos ou dados reais.
 ## validar-client.js
 
 _Validador do JavaScript da interface_
+
+### 1.0.1 (2026-12-23)
+
+```text
+Mensagens com o plural certo.
+```
 
 ### 1.0.0 (2026-08-08)
 

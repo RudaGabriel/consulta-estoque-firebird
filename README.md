@@ -12,12 +12,12 @@
 </p>
 
 <p align="center">
-  <img alt="sistema: v5.77.0" src="https://img.shields.io/badge/sistema-v5.77.0-2563EB?style=flat">
+  <img alt="sistema: v5.78.0" src="https://img.shields.io/badge/sistema-v5.78.0-2563EB?style=flat">
   <img alt="Node.js: 18+" src="https://img.shields.io/badge/Node.js-18%2B-339933?style=flat&logo=nodedotjs&logoColor=white">
   <img alt="plataforma: Windows (inicializador) e qualquer navegador" src="https://img.shields.io/badge/plataforma-Windows%20%28inicializador%29%20%C2%B7%20qualquer%20navegador-0078D4?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nd2hpdGUnPjxyZWN0IHg9JzMnIHk9JzMnIHdpZHRoPSc4JyBoZWlnaHQ9JzgnLz48cmVjdCB4PScxMycgeT0nMycgd2lkdGg9JzgnIGhlaWdodD0nOCcvPjxyZWN0IHg9JzMnIHk9JzEzJyB3aWR0aD0nOCcgaGVpZ2h0PSc4Jy8%2BPHJlY3QgeD0nMTMnIHk9JzEzJyB3aWR0aD0nOCcgaGVpZ2h0PSc4Jy8%2BPC9zdmc%2B&logoColor=white">
   <img alt="banco: somente leitura" src="https://img.shields.io/badge/banco-somente%20leitura-DC2626?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTEyIDIyczgtNCA4LTEwVjVsLTgtMy04IDN2N2MwIDYgOCAxMCA4IDEweicvPjxwYXRoIGQ9J205IDEyIDIgMiA0LTQnLz48L3N2Zz4%3D&logoColor=white">
   <img alt="funciona: sem internet" src="https://img.shields.io/badge/funciona-sem%20internet-0891B2?style=flat">
-  <img alt="testes: 265 passando" src="https://img.shields.io/badge/testes-265%20passando-22C55E?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTkgMnY2TDQgMTlhMiAyIDAgMCAwIDEuOCAzaDEyLjRhMiAyIDAgMCAwIDEuOC0zTDE1IDhWMicvPjxwYXRoIGQ9J004IDJoOCcvPjxwYXRoIGQ9J003IDE1aDEwJy8%2BPC9zdmc%2B&logoColor=white">
+  <img alt="testes: 268 passando" src="https://img.shields.io/badge/testes-268%20passando-22C55E?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTkgMnY2TDQgMTlhMiAyIDAgMCAwIDEuOCAzaDEyLjRhMiAyIDAgMCAwIDEuOC0zTDE1IDhWMicvPjxwYXRoIGQ9J004IDJoOCcvPjxwYXRoIGQ9J003IDE1aDEwJy8%2BPC9zdmc%2B&logoColor=white">
   <img alt="licença: proprietária" src="https://img.shields.io/badge/licen%C3%A7a-propriet%C3%A1ria-6B7280?style=flat">
 </p>
 
@@ -181,10 +181,10 @@ Vendedor 3:
 197,00  PIX  [NAO ENCONTRADO]
 ```
 
-- Cada pedido começa com o **valor** no início da linha. Linhas que **terminam com `:`** (como `Vendedor 1:` ou `6 - VENDEDOR A:`) são títulos e ficam como estão, mesmo que comecem com número. As outras linhas que não começam com número também ficam como estão.
+- Cada pedido começa com o **valor** no início da linha, com ou sem ponto de milhar (`1.027,65` e `1027,65` são o mesmo valor). Linhas que **terminam com `:`** (como `Vendedor 1:` ou `6 - VENDEDOR A:`) são títulos e ficam como estão, mesmo que comecem com número. As outras linhas que não começam com número também ficam como estão.
 - Para **mais de uma forma de pagamento** no mesmo pedido, separe por `|` (ex.: `177,00 CREDITO | 23,00 PIX`). Cada valor recebe os seus códigos, e o resultado mantém o ` | ` entre eles (com a quebra de linha ligada, cada pagamento pode ocupar mais de uma linha; veja o formato abaixo).
 
-**Lista que já tem códigos (resultado anterior):** se você colar de volta uma lista já processada, o sistema **não refaz** as linhas. Ele só **confere no estoque atual**, na ordem da lista, se cada código ainda existe e se a quantidade usada cabe sem deixar o estoque negativo nem abaixo do estoque de parada (com a lista personalizada ligada e o estoque de parada configurado), somando o que as linhas anteriores já usaram. A linha que passar sai igual. Só é refeita a linha com código que não existe mais, que está sem estoque suficiente ou cuja soma ficou abaixo do valor. Se a linha tiver mais de um resultado, fica o primeiro que passar. No fim, a mensagem mostra quantos pedidos foram mantidos e quantos foram refeitos, com o motivo.
+**Lista que já tem códigos (resultado anterior):** se você colar de volta uma lista já processada, o sistema **não refaz** as linhas. Ele só **confere no estoque atual**, na ordem da lista, se cada código ainda existe e se a quantidade usada cabe sem deixar o estoque negativo nem abaixo do estoque de parada (com a lista personalizada ligada e o estoque de parada configurado), somando o que as linhas anteriores já usaram. A linha que passar sai igual. Só é refeita a linha com código que não existe mais, que está inativo, que está sem estoque suficiente ou cuja soma ficou abaixo do valor. Se a linha tiver mais de um resultado, fica o primeiro que passar. No fim, a mensagem mostra quantos pedidos foram mantidos e quantos foram refeitos, com o motivo.
 
 Para cada linha nova (ou refeita), o sistema:
 
@@ -248,10 +248,11 @@ Opções:
 - Códigos duplicados são removidos automaticamente.
 - Códigos digitados sem os zeros à esquerda (`703`) são reconhecidos como a forma completa do banco (`00703`).
 - A lista fica gravada no servidor (`lista-personalizada.json`) e aparece igual em todos os PCs.
-- **Alertas automáticos**, com as opções **Excluir** ou **Deixar para depois**, quando um código:
+- **Alertas automáticos**, com as opções **Excluir** ou **Deixar para depois**, listados nesta ordem, quando um código:
   - não existe mais no banco;
+  - está com estoque **negativado**;
   - está **inativo** no ERP;
-  - está com estoque **negativado** ou **zerado**;
+  - está com estoque **zerado**;
   - atingiu o **estoque de parada** configurado.
 
   O alerta de "não existe mais no banco" só aparece quando o servidor **confirmou** a consulta de todos os códigos. Uma falha de rede ou de banco nunca gera esse alerta.
@@ -307,7 +308,7 @@ A leitura é **gratuita e funciona sem internet**: roda no próprio navegador, c
 
 - **Somente leitura:** as consultas usam transações `READ UNCOMMITTED`, que são sempre desfeitas (rollback) no final, sem bloquear o ERP.
 - **Itens exibidos:** estoque **> 0** (arredondado em 3 casas), descrição preenchida, código único, sem proibidos e sem inativos.
-- **Inativos:** a coluna `ATIVO`/`ATIVADO`/`SITUACAO`/`STATUS` é comparada com `N`, `I`, `X` e `F`. Qualquer outro valor conta como ativo.
+- **Inativos:** a coluna `ATIVO`/`ATIVADO`/`SITUACAO`/`STATUS` é comparada com `N`, `I`, `X` e `F`. Nas colunas `ATIVO` e `ATIVADO`, o `1` também vale como inativo quando a coluna só tem vazio, `0` e `1` e os ativos (vazio ou `0`) são a maioria entre os produtos com estoque; o log informa os valores usados.
 - **Banco encontrado automaticamente:** se o banco configurado não abrir, o sistema procura automaticamente onde ele está e **atualiza a configuração**. **O nome do arquivo não importa:** qualquer arquivo `.fdb` serve, e o sistema só conecta num banco que abre **e** tem a tabela de produtos do ERP (os bancos do próprio Firebird são ignorados na busca pelo disco). Para fixar o servidor e impedir que a busca o troque, use `"fbHostFixo": true` (preencha também o caminho do banco).
   - **Onde procura, nesta ordem (sempre pela rede primeiro):**
     1. a configuração do próprio ERP: os arquivos `.ini`, `.cfg` e `.conf` que citam um arquivo `.fdb`, lidos neste computador, nas unidades de rede mapeadas, nos compartilhamentos dos servidores conhecidos e nas pastas dos atalhos que apontam para a rede (Área de Trabalho e Menu Iniciar). O `desktop.ini` do Windows não conta;
@@ -459,11 +460,11 @@ Uma única biblioteca no servidor (`node-firebird`); o resto é o próprio Node.
 | Banco | [node-firebird](https://www.npmjs.com/package/node-firebird) | mais recente (instalado pelo `.bat`) | Driver Firebird em JavaScript puro, em transações somente leitura |
 | Tela | HTML5, CSS e JavaScript sem framework | — | Leve, desenhada aos poucos para não congelar a tela com milhares de itens |
 | Tempo real | Server-Sent Events | — | Atualiza todas as abas abertas quando os dados mudam |
-| Motor de cálculo | `estoque-engine.js` | 1.15.0 | Agrupar, Combinar e Modo Automático (embutido no servidor) |
+| Motor de cálculo | `estoque-engine.js` | 1.16.0 | Agrupar, Combinar e Modo Automático (embutido no servidor) |
 | Leitura por foto | `ocr-digitos.js` + redes próprias | 1.3.1 | Separação dos números na foto e leitura dos dígitos no navegador, sem internet |
 | Treino das redes | [PyTorch](https://pytorch.org) + MNIST (conjunto público de dígitos manuscritos) | — | Scripts de `ferramentas/ocr/` (fora do uso diário) |
 | Inicializador | `consulta-estoque.bat` (Windows) | 5.33.0 | Instala, verifica, inicia, reinicia automaticamente e encerra sem perder dados |
-| Testes | `node:test` + `node:assert` | Node 18+ | 265 testes com Firebird simulado |
+| Testes | `node:test` + `node:assert` | Node 18+ | 268 testes com Firebird simulado |
 | Capturas da tela | Playwright | — | Geram as imagens deste README, com um Firebird simulado (scripts de `ferramentas/capturas/`) |
 
 ---
@@ -478,7 +479,7 @@ node validar-client.js             # sintaxe do JavaScript da interface
 node --test consulta-estoque_test.js
 ```
 
-- **265 testes**, sem banco real: motor de cálculo, servidor (configuração, lista personalizada, SQL gerado, processamento do estoque, carga com um **Firebird simulado** e o registro dos códigos digitados na leitura por foto) e leitor por foto (redes, decisão e conferência com o banco).
+- **268 testes**, sem banco real: motor de cálculo, servidor (configuração, lista personalizada, SQL gerado, processamento do estoque, carga com um **Firebird simulado** e o registro dos códigos digitados na leitura por foto) e leitor por foto (redes, decisão e conferência com o banco).
 - A suíte **não conecta no banco, não abre porta e não grava nada na pasta do sistema** (só cria pastas temporárias do computador e as apaga ao final), por isso o `.bat` pode executá-la a cada inicialização.
 
 ---

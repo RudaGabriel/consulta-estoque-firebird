@@ -2,9 +2,9 @@
  * firebird-simulado.js
  *
  * @author Ruda Gabriel
- * @version 1.0.0
+ * @version 1.0.1
  * @changelog
- *   1.0.0 - 2026-12-18 - Primeira versão: banco de exemplo para as capturas de tela do README.
+ *   1.0.1 - 2026-12-23 - Responde à contagem da coluna de inativos.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * Carregado com "node -r": troca o módulo node-firebird por um banco de exemplo, com
@@ -46,6 +46,7 @@ const firebirdFalso = {
                             if (sql.includes('RDB$RELATION_FIELDS')) {
                                 return cbQ(null, ['CODIGO', 'DESCRICAO', 'QTD_ATUAL', 'PRECO', 'CUSTOCOMPR', 'ATIVO'].map(c => ({ C: c })));
                             }
+                            if (sql.includes('GROUP BY')) return cbQ(null, [{ V: null, N: linhas.length }]);
                             if (sql.includes('SELECT FIRST')) {
                                 return cbQ(null, linhas.filter(l => l.ESTOQUE > 0));
                             }

@@ -5,16 +5,10 @@
  *
  * @author Ruda Gabriel
  *
- * @version 2.27.0
+ * @version 2.28.0
  * @changelog
- *   2.27.0 - 2026-12-17 - Testes da descoberta do banco sem preferência de nome
- *     (_ehArquivoFdb, _pareceCopia, _compararLocais, _copiasPorUltimo,
- *     _caminhosConhecidos, _buscarArquivosFdbLocais, _expandirPastas,
- *     _extrairCompartilhamentos, _extrairBancosDeIni, _hostValidoParaRede,
- *     _primeiraCombinacaoQueAbre, _textoCitaBanco, _lerInisDoErp,
- *     _ehFalhaDeAutenticacao, _extrairUncDeAtalho e _bancoAutoSuspeito), com
- *     nomes neutros. As pastas temporárias dos testes são apagadas ao final.
- *     265 testes.
+ *   2.28.0 - 2026-12-23 - Testes do valor com ponto de milhar e dos inativos
+ *     marcados com ATIVO = 1.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * EXECUÇÃO:
@@ -752,6 +746,15 @@ describe("Modo Automático — conferência de linhas já preenchidas", () => {
         ["Vendedor 1:", "CLIENTE A:", "6 - VENDEDOR A:", "  7 - VENDEDOR B:  "].forEach(l => assert.equal(eng._ehCabecalhoSecao(l), true, l));
         ["", "   ", "250,00 CREDITO", "6 - VENDEDOR A", "Entregar amanhã", null].forEach(l => assert.equal(eng._ehCabecalhoSecao(l), false, String(l)));
     });
+    test("_valorMonetario: ponto de milhar, vírgula decimal e ponto decimal", () => {
+        const casos = [["1.027,65", 1027.65], ["1027,65", 1027.65], ["1027.65", 1027.65], ["1.027", 1027],
+                       ["1.234.567,89", 1234567.89], ["13,71", 13.71], ["13.71", 13.71], ["0.500", 0.5],
+                       ["1,027.65", 1027.65], ["1.027.65", 1027.65], ["1,027,65", 1027.65],
+                       ["1.234.567", 1234567], ["1027,65.", 1027.65], ["1.027,65R", 1027.65], ["0,00", 0]];
+        for (const [texto, valor] of casos) assert.equal(engine._valorMonetario(texto), valor, texto);
+        for (const vazio of ["", "abc", null, undefined]) assert.equal(engine._valorMonetario(vazio), null);
+    });
+
     test("_ehLinhaPedido: começa com valor e não é cabeçalho", () => {
         ["250,00\tCREDITO", "  139,00  CREDITO  ", "23,00 PIX"].forEach(l => assert.equal(eng._ehLinhaPedido(l), true, l));
         ["6 - VENDEDOR A:", "Vendedor 1:", "10,00 PIX:", "CLIENTE A:", "+ 2994(R$34,62)", "", null].forEach(l => assert.equal(eng._ehLinhaPedido(l), false, String(l)));
@@ -1436,9 +1439,16 @@ const firebirdFalso = {
                             if (sql.includes("RDB$RELATION_FIELDS")) {
                                 return cbQ(null, ["CODIGO", "DESCRICAO", "QTD_ATUAL", "PRECO", "ATIVO"].map(c => ({ C: c })));
                             }
+                            if (sql.includes("GROUP BY")) {
+                                if (bancoFalso.falharContagem) return cbQ(new Error("falha simulada"));
+                                const porValor = new Map();
+                                bancoFalso.linhas.forEach(l => porValor.set(l.ATIVO, (porValor.get(l.ATIVO) || 0) + 1));
+                                return cbQ(null, [...porValor].map(([V, N]) => ({ V, N })));
+                            }
                             if (sql.includes("SELECT FIRST")) {
+                                const fora = (sql.match(/NOT IN \(([^)]*)\)/) || [, ""])[1].split(", ").map(v => v.slice(1, -1));
                                 return cbQ(null, bancoFalso.linhas.filter(l => l.ESTOQUE > 0)
-                                    .filter(l => !["N", "I", "X", "F"].includes(l.ATIVO)));
+                                    .filter(l => !fora.includes(l.ATIVO)));
                             }
                             if (sql.includes(" IN (")) {
                                 if (bancoFalso.falharLp) return cbQ(new Error("falha simulada"));
@@ -1968,6 +1978,20 @@ describe("servidor — helpers puros", () => {
         assert.equal(srv._valorColunaIndicaInativo("S"), false);
     });
 
+    test("_marcadoresInativos: o 1 só é inativo quando a coluna mostra isso", () => {
+        const c = (...pares) => pares.map(([V, N]) => ({ V, N }));
+        const com1 = srv._marcadoresInativos("ATIVO", c(["0", 90], ["1", 8], ["1.00", 2], [null, 5]));
+        assert.ok(com1.includes("1") && com1.includes("N"));
+        // 1 é a maioria (banco em que 1 = ativo), só 1, ou valores de outro tipo: lista padrão
+        for (const contagem of [c(["1", 10], ["0", 10]), c(["1", 90], ["0", 10]), c(["1", 5]), c(["0", 5]), c(["S", 9], ["1", 1], ["0", 20]), [], null]) {
+            assert.ok(!srv._marcadoresInativos("ATIVO", contagem).includes("1"), JSON.stringify(contagem));
+        }
+        assert.ok(!srv._marcadoresInativos("SITUACAO", c(["0", 90], ["1", 10])).includes("1"));
+        assert.equal(srv._valorColunaIndicaInativo("1.00", com1), true);
+        assert.equal(srv._valorColunaIndicaInativo("0", com1), false);
+        assert.equal(srv._valorColunaIndicaInativo("1"), false);
+    });
+
     test("_reconciliarListaPersonalizada casa pelas 3 formas e indexa pelo código digitado", () => {
         const mapa = srv._reconciliarListaPersonalizada(
             [{ codigo: "04567" }, { codigo: "703" }, { codigo: "ZZ" }],
@@ -2156,6 +2180,29 @@ describe("servidor — carregarItens() com driver falso", () => {
         assert.equal(st.lpEstoquesReais["4567"].estoque, 10);
         assert.equal(st.lpEstoquesReais["703"].estoque, 0);
         assert.equal(st.lpEstoquesReais["888"].ativo, false);
+    });
+
+    test("banco em que ATIVO = 1 é inativo: fora da lista principal e marcado na lista personalizada", async () => {
+        const anteriores = bancoFalso.linhas;
+        bancoFalso.linhas = [
+            linhaBanco("01175", "ITEM INATIVO", 28, 1, "1"),
+            linhaBanco("02000", "ITEM A", 10, 5, "0"),
+            linhaBanco("03000", "ITEM B", 3, 5, null)
+        ];
+        srv._definirListaPersonalizadaParaTestes([{ codigo: "1175" }, { codigo: "2000" }]);
+        assert.equal(await srv.carregarItens(), true);
+        const st = srv._estadoParaTestes();
+        assert.deepEqual(st.itens.map(i => i.codigo).sort(), ["02000", "03000"]);
+        assert.equal(st.lpEstoquesReais["1175"].ativo, false);
+        assert.equal(st.lpEstoquesReais["2000"].ativo, true);
+        // Falha na contagem numa recarga: vale a última regra detectada.
+        bancoFalso.falharContagem = true;
+        assert.equal(await srv.carregarItens(), true);
+        assert.equal(srv._estadoParaTestes().lpEstoquesReais["1175"].ativo, false);
+        bancoFalso.falharContagem = false;
+        bancoFalso.linhas = anteriores;
+        srv._definirListaPersonalizadaParaTestes([{ codigo: "4567" }, { codigo: "703" }, { codigo: "888" }]);
+        await srv.carregarItens();
     });
 
     test("falha na consulta da lista: mapa anterior preservado e lpConfiavel = false", async () => {
