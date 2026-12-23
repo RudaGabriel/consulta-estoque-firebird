@@ -1795,9 +1795,9 @@ _Redes neurais treinadas do leitor_
 
 ```text
 Ajuste fino com a caligrafia de mais folhas reais (cerca de 3.300 dígitos).
-Em folhas não vistas no treino (797 códigos): sem o estoque, de 764 para 772
-códigos lidos certo e de 40 para 31 leituras erradas; com o estoque simulado,
-de 784 para 785, com menos itens para conferir (41 para 35).
+Em folhas não vistas no treino (797 códigos): sem o estoque, de 762 para 770
+códigos lidos certo e de 42 para 33 leituras erradas; com o estoque simulado,
+de 782 para 783, com menos itens para conferir (43 para 36).
 ```
 
 ### 1.2.0 (2026-11-17)
