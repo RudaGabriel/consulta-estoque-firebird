@@ -5,13 +5,12 @@
  *
  * @author Ruda Gabriel
  *
- * @version 5.78.0
+ * @version 5.79.0
  * @changelog
- *   5.78.0 - 2026-12-23 - Modo Automático lê o valor com ponto de milhar
- *     ("1.027,65"). Produtos inativos ficam de fora também nos ERPs que marcam o
- *     inativo com ATIVO = 1 (detectado pelo próprio banco). Os alertas da lista
- *     personalizada vêm em ordem: não existem, negativados, inativos, zerados e
- *     no estoque de parada. Mensagens sem "(s)".
+ *   5.79.0 - 2026-12-23 - Leitura por foto: "confira: leitura incerta" (amarelo)
+ *     separado de "confira: lido, mas não está no estoque" (branco); nova ordem da
+ *     lista, com os digitados à mão primeiro; ao trocar de foto, a lista volta ao
+ *     começo.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * Servidor de relatório de estoque disponível (Firebird + Node.js).
@@ -2777,6 +2776,7 @@ td{padding:7px 12px;vertical-align:middle;overflow:hidden;text-overflow:ellipsis
 .ocr-it.ok{border-left-color:var(--grn)}
 .ocr-it.corrigido{border-left-color:var(--acc)}
 .ocr-it.duvida{border-left-color:var(--ylw)}
+.ocr-it.lido{border-left-color:#fff}
 .ocr-it.ilegivel{border-left-color:var(--red);background:rgba(239,83,80,.10)}
 .ocr-it.manual{border-left-color:#ab47bc}
 .ocr-bt{flex:none;padding:2px 7px;font-size:11px;line-height:1.4;background:var(--sur2);color:var(--txt);border:1px solid var(--brd);border-radius:5px;cursor:pointer;white-space:nowrap}
@@ -6133,7 +6133,20 @@ var OCR_STATUS_TXT = {
     ilegivel: 'não foi possível ler',
     manual: 'digitado por você'
 };
-var OCR_CORES = { ok: '#43a047', corrigido: '#1e88e5', duvida: '#f9a825', ilegivel: '#e53935', manual: '#ab47bc' };
+var OCR_CORES = { ok: '#43a047', corrigido: '#1e88e5', duvida: '#f9a825', lido: '#ffffff', ilegivel: '#e53935', manual: '#ab47bc' };
+// Categoria de um código na tela. "lido" é a leitura com boa confiança de um
+// código que não está no estoque; "duvida" é a leitura incerta.
+function _ocrCategoria(c) {
+    if (c.manual) return 'manual';
+    return c.status === 'duvida' && c.foraDoEstoque ? 'lido' : c.status;
+}
+// Ordem da lista: digitados à mão, não lidos, leitura incerta, lidos fora do
+// estoque, ajustados pelo estoque e lidos com segurança.
+var OCR_PESO = { manual: 0, ilegivel: 1, duvida: 2, lido: 3, corrigido: 4, ok: 5 };
+function _ocrPeso(c) {
+    var p = OCR_PESO[_ocrCategoria(c)];
+    return p == null ? OCR_PESO.duvida : p;
+}
 
 function _ocrPlural(n, sing, plur) { return n + ' ' + (n === 1 ? sing : plur); }
 function _ocrSemZeros(c) { return String(c == null ? '' : c).replace(/^0+(?=.)/, ''); }
@@ -6361,13 +6374,11 @@ function _ocrProximaDaFila() {
         });
     }).then(function(res) {
         if (!res || seq !== _ocr.seq) return;
-        // Ordem da revisão: primeiro o que precisa da pessoa (não lidos, depois
-        // "confira" e ajustados), por último os lidos com segurança; dentro de
-        // cada grupo, a ordem da folha. A numeração na foto segue esta ordem.
-        var PESO = { ilegivel: 0, duvida: 1, corrigido: 2, ok: 3 };
+        // Ordem da revisão: primeiro o que precisa da pessoa (ver OCR_PESO); dentro
+        // de cada grupo, a ordem da folha. A numeração na foto segue esta ordem.
         var lista = Array.isArray(res.codigos) ? res.codigos : [];
         var cods = lista.map(function(c, i) { c._ordemFolha = i; return c; }).sort(function(a, b) {
-            var d = (PESO[a.status] != null ? PESO[a.status] : 1) - (PESO[b.status] != null ? PESO[b.status] : 1);
+            var d = _ocrPeso(a) - _ocrPeso(b);
             return d || a._ordemFolha - b._ordemFolha;
         });
         cods.forEach(function(c) {
@@ -6432,6 +6443,9 @@ function _ocrIrParaFoto(i, sel) {
     var wrap = document.getElementById('ocrImgWrap');
     if (wrap) { wrap.scrollTop = 0; wrap.scrollLeft = 0; }
     _ocrMostrarFotoAtual();
+    // Trocou de foto: a lista volta ao começo (os itens que pedem atenção).
+    var lista = document.getElementById('ocrLista');
+    if (lista) lista.scrollTop = 0;
 }
 
 // ── Desenho da foto, zoom e arrastar ─────────────────────────────────────────
@@ -6458,7 +6472,7 @@ function _ocrDesenhar() {
         if (!b) return;                                   // código digitado sem marca na foto
         var x = b.x * esc, y = b.y * esc, w = b.w * esc, h = b.h * esc;
         var sel = i === _ocr.selecionado;
-        cx.strokeStyle = OCR_CORES[c.status] || '#999';
+        cx.strokeStyle = OCR_CORES[_ocrCategoria(c)] || '#999';
         cx.lineWidth = sel ? 4 : (c.status === 'ilegivel' ? 3 : 2);
         if (c.status === 'ilegivel') {
             // Circula o que não foi lido, para a pessoa achar fácil na foto.
@@ -6466,19 +6480,30 @@ function _ocrDesenhar() {
             cx.ellipse(x + w / 2, y + h / 2, w / 2 + 10, h / 2 + 10, 0, 0, Math.PI * 2);
             cx.stroke();
         } else {
+            // Branco some no papel: leva um contorno preto por baixo.
+            if (_ocrCategoria(c) === 'lido') {
+                var larg = cx.lineWidth;
+                cx.strokeStyle = '#000000';
+                cx.lineWidth = larg + 3;
+                cx.strokeRect(x - 2, y - 2, w + 4, h + 4);
+                cx.strokeStyle = OCR_CORES.lido;
+                cx.lineWidth = larg;
+            }
             cx.strokeRect(x - 2, y - 2, w + 4, h + 4);
         }
         // Etiqueta numerada (mesmo número da lista ao lado), para a pessoa se
-        // localizar na foto: fundo na cor do status, número branco.
+        // localizar na foto: fundo na cor do status, número branco
+        // (preto na etiqueta branca).
         var rotulo = String(i + 1);
         var fonte = Math.max(12, Math.min(22, Math.round(h * 0.55)));
         cx.font = 'bold ' + fonte + 'px sans-serif';
         var lw = cx.measureText(rotulo).width + 8, lh = fonte + 4;
         var ex = Math.max(0, x - 4), ey = Math.max(0, y - lh - 4);
-        cx.fillStyle = OCR_CORES[c.status] || '#999';
+        cx.fillStyle = OCR_CORES[_ocrCategoria(c)] || '#999';
         cx.fillRect(ex, ey, lw, lh);
-        if (sel) { cx.strokeStyle = '#ffffff'; cx.lineWidth = 2; cx.strokeRect(ex, ey, lw, lh); }
-        cx.fillStyle = '#ffffff';
+        var claro = _ocrCategoria(c) === 'lido';          // etiqueta branca: texto preto
+        if (sel || claro) { cx.strokeStyle = claro ? '#000000' : '#ffffff'; cx.lineWidth = sel && claro ? 4 : 2; cx.strokeRect(ex, ey, lw, lh); }
+        cx.fillStyle = claro ? '#000000' : '#ffffff';
         cx.textBaseline = 'top';
         cx.fillText(rotulo, ex + 4, ey + 2);
         cx.textBaseline = 'alphabetic';
@@ -6545,12 +6570,14 @@ function _ocrCodigoEm(f, p) {
 // ── Lista de códigos da foto atual ───────────────────────────────────────────
 function _ocrTextoStatus(c) {
     if (c.manual) return OCR_STATUS_TXT.manual + (c.caixa ? ' (marcado na foto)' : '');
-    if (c.foraDoEstoque) return 'confira: lido, mas não está no estoque';
+    var cat = _ocrCategoria(c);
+    if (cat === 'lido') return 'confira: lido, mas não está no estoque';
+    if (cat === 'duvida') return 'confira: leitura incerta';
     return OCR_STATUS_TXT[c.status] + (c.status === 'corrigido' && c.alternativas && c.alternativas[0] ? ' (lido ' + c.alternativas[0] + ')' : '');
 }
 function _ocrCriarLinha(c, i) {
     var linha = document.createElement('label');
-    linha.className = 'ocr-it ' + c.status;
+    linha.className = 'ocr-it ' + _ocrCategoria(c);
     linha.setAttribute('data-i', String(i));
     var chk = document.createElement('input');
     chk.type = 'checkbox'; chk.checked = !!c._marcado; chk.className = 'ocr-chk';
@@ -6592,15 +6619,18 @@ function _ocrMontarLista() {
     if (!lista) return;
     lista.innerHTML = '';
     if (!f || f.estado !== 'pronta') return;
-    f.codigos.forEach(function(c, i) {
-        var linha = _ocrCriarLinha(c, i);
+    // Os digitados à mão vêm antes; o número de cada linha continua o da foto.
+    f.codigos.map(function(c, i) { return i; }).sort(function(a, b) {
+        return (f.codigos[b].manual ? 1 : 0) - (f.codigos[a].manual ? 1 : 0) || a - b;
+    }).forEach(function(i) {
+        var linha = _ocrCriarLinha(f.codigos[i], i);
         if (i === _ocr.selecionado) linha.classList.add('sel');
         lista.appendChild(linha);
     });
 }
 function _ocrContar(f) {
-    var cont = { ok: 0, corrigido: 0, duvida: 0, ilegivel: 0, manual: 0 };
-    f.codigos.forEach(function(c) { cont[c.status] = (cont[c.status] || 0) + 1; });
+    var cont = { ok: 0, corrigido: 0, duvida: 0, lido: 0, ilegivel: 0, manual: 0 };
+    f.codigos.forEach(function(c) { var cat = _ocrCategoria(c); cont[cat] = (cont[cat] || 0) + 1; });
     return cont;
 }
 function _ocrMarcadosNoLote() {
@@ -6621,11 +6651,12 @@ function _ocrAtualizarResumo() {
     if (f.estado === 'fila') { el.textContent = frase('esta foto está na fila para a leitura.'); return; }
     if (f.estado === 'lendo') { el.textContent = frase('lendo a foto...'); return; }
     if (f.estado === 'erro') { el.textContent = frase('não foi possível ler esta foto. ') + f.dica; return; }
-    var cont = _ocrContar(f), det = cont.ok + cont.corrigido + cont.duvida + cont.ilegivel;
+    var cont = _ocrContar(f), det = cont.ok + cont.corrigido + cont.duvida + cont.lido + cont.ilegivel;
     el.innerHTML = pre + '<b>' + det + '</b> código' + (det === 1 ? '' : 's') + ' encontrado' + (det === 1 ? '' : 's') + ': ' +
         '<span style="color:var(--grn)">' + cont.ok + ' lido' + (cont.ok === 1 ? '' : 's') + ' com segurança</span>, ' +
         '<span style="color:var(--acc)">' + cont.corrigido + ' ajustado' + (cont.corrigido === 1 ? '' : 's') + ' pelo estoque</span>, ' +
-        '<span style="color:var(--ylw)">' + cont.duvida + ' para conferir</span> e ' +
+        '<span style="color:var(--ylw)">' + cont.duvida + ' com leitura incerta</span>, ' +
+        '<span style="color:' + OCR_CORES.lido + '">' + cont.lido + ' lido' + (cont.lido === 1 ? '' : 's') + ' fora do estoque</span> e ' +
         '<span style="color:var(--red)">' + cont.ilegivel + ' não lido' + (cont.ilegivel === 1 ? '' : 's') + '</span>.' +
         (cont.manual ? ' Mais <span style="color:' + OCR_CORES.manual + '">' + cont.manual + ' digitado' + (cont.manual === 1 ? '' : 's') + ' por você</span>.' : '') +
         (cont.ilegivel ? ' Os não lidos estão <b>circulados em vermelho</b> na foto: digite-os na lista ao lado.' : '') +
@@ -6657,14 +6688,17 @@ function _ocrDescricaoFoto(f) {
     if (f.estado === 'fila') return 'na fila';
     if (f.estado === 'lendo') return 'lendo...';
     if (f.estado === 'erro') return 'não foi possível ler';
-    var det = 0, conf = 0;
+    var det = 0, conf = 0, fora = 0;
     f.codigos.forEach(function(c) {
         if (c.manual) return;
         det++;
-        if (c.status === 'duvida' || c.status === 'ilegivel') conf++;
+        var cat = _ocrCategoria(c);
+        if (cat === 'duvida' || cat === 'ilegivel') conf++;
+        else if (cat === 'lido') fora++;
     });
     var man = f.codigos.length - det;
     return _ocrPlural(det, 'código', 'códigos') + (conf ? ', ' + conf + ' para conferir' : '') +
+        (fora ? ', ' + fora + ' fora do estoque' : '') +
         (man ? ', ' + man + ' digitado' + (man === 1 ? '' : 's') : '');
 }
 function _ocrAtualizarCabecalho() {
@@ -6781,7 +6815,7 @@ function _ocrAdicionarManual() {
     var i = f.codigos.length - 1;
     _ocrMontarLista();
     _ocrAtualizarTudo();
-    var lista = document.getElementById('ocrLista'), el = lista && lista.children[i];
+    var lista = document.getElementById('ocrLista'), el = lista && lista.querySelector('[data-i="' + i + '"]');
     if (el) {
         try { el.scrollIntoView({ block: 'nearest' }); } catch (e) {}
         var inp = el.querySelector('.ocr-inp');
@@ -6854,7 +6888,9 @@ function _ocrColetar() {
 function _ocrAdicionar() {
     if (_ocrEmLeitura()) { toast('Aguarde: ainda há fotos sendo lidas.', 3000); return; }
     var desmarcados = [], primeiro = null, varias = _ocr.fotos.length > 1;
-    _ocrColetar().forEach(function(it) {
+    _ocrColetar().sort(function(a, b) {                  // mesma ordem da tela: digitados à mão primeiro
+        return (a.fi - b.fi) || ((a.c.manual ? 0 : 1) - (b.c.manual ? 0 : 1)) || (a.ci - b.ci);
+    }).forEach(function(it) {
         if (it.c._marcado) return;
         if (it.c.manual && !it.cod) return;               // linha digitada e deixada em branco: ignora
         if (!primeiro) primeiro = it;
@@ -7049,7 +7085,7 @@ document.addEventListener('DOMContentLoaded', function() {
         var i = _ocrCodigoEm(f, p);
         if (i < 0) return;
         _ocrSelecionar(i, false);
-        var lista = document.getElementById('ocrLista'), el = lista && lista.children[i];
+        var lista = document.getElementById('ocrLista'), el = lista && lista.querySelector('[data-i="' + i + '"]');
         if (el) { try { el.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
     });
 });
