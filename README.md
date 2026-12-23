@@ -12,12 +12,12 @@
 </p>
 
 <p align="center">
-  <img alt="sistema: v5.80.0" src="https://img.shields.io/badge/sistema-v5.80.0-2563EB?style=flat">
+  <img alt="sistema: v5.81.0" src="https://img.shields.io/badge/sistema-v5.81.0-2563EB?style=flat">
   <img alt="Node.js: 18+" src="https://img.shields.io/badge/Node.js-18%2B-339933?style=flat&logo=nodedotjs&logoColor=white">
   <img alt="plataforma: Windows (inicializador) e qualquer navegador" src="https://img.shields.io/badge/plataforma-Windows%20%28inicializador%29%20%C2%B7%20qualquer%20navegador-0078D4?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nd2hpdGUnPjxyZWN0IHg9JzMnIHk9JzMnIHdpZHRoPSc4JyBoZWlnaHQ9JzgnLz48cmVjdCB4PScxMycgeT0nMycgd2lkdGg9JzgnIGhlaWdodD0nOCcvPjxyZWN0IHg9JzMnIHk9JzEzJyB3aWR0aD0nOCcgaGVpZ2h0PSc4Jy8%2BPHJlY3QgeD0nMTMnIHk9JzEzJyB3aWR0aD0nOCcgaGVpZ2h0PSc4Jy8%2BPC9zdmc%2B&logoColor=white">
   <img alt="banco: somente leitura" src="https://img.shields.io/badge/banco-somente%20leitura-DC2626?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTEyIDIyczgtNCA4LTEwVjVsLTgtMy04IDN2N2MwIDYgOCAxMCA4IDEweicvPjxwYXRoIGQ9J205IDEyIDIgMiA0LTQnLz48L3N2Zz4%3D&logoColor=white">
   <img alt="funciona: sem internet" src="https://img.shields.io/badge/funciona-sem%20internet-0891B2?style=flat">
-  <img alt="testes: 270 passando" src="https://img.shields.io/badge/testes-270%20passando-22C55E?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTkgMnY2TDQgMTlhMiAyIDAgMCAwIDEuOCAzaDEyLjRhMiAyIDAgMCAwIDEuOC0zTDE1IDhWMicvPjxwYXRoIGQ9J004IDJoOCcvPjxwYXRoIGQ9J003IDE1aDEwJy8%2BPC9zdmc%2B&logoColor=white">
+  <img alt="testes: 271 passando" src="https://img.shields.io/badge/testes-271%20passando-22C55E?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTkgMnY2TDQgMTlhMiAyIDAgMCAwIDEuOCAzaDEyLjRhMiAyIDAgMCAwIDEuOC0zTDE1IDhWMicvPjxwYXRoIGQ9J004IDJoOCcvPjxwYXRoIGQ9J003IDE1aDEwJy8%2BPC9zdmc%2B&logoColor=white">
   <img alt="licença: proprietária" src="https://img.shields.io/badge/licen%C3%A7a-propriet%C3%A1ria-6B7280?style=flat">
 </p>
 
@@ -270,7 +270,7 @@ Em vez de digitar, você pode **fotografar uma folha com os códigos escritos à
    - **Verde:** lido com segurança e confirmado no estoque.
    - **Azul:** um dígito estava em dúvida e foi ajustado pelo código que existe no estoque.
    - **Amarelo:** confira, a leitura é incerta (dígito duvidoso, código cortado pela borda ou perto de um risco ou hachura, onde um dígito pode ter se perdido).
-   - **Branco:** confira, o código foi lido com boa confiança, mas não está no estoque (zerado, inativo ou excluído). Como o estoque não confirma a leitura, vale olhar a foto.
+   - **Branco:** confira, o código foi lido com boa confiança, mas não está no estoque (zerado, inativo ou excluído). Como o estoque não confirma a leitura, vale olhar a foto. O resumo acima da foto informa com quantos códigos do estoque ela foi conferida: um número muito pequeno indica que o estoque não carregou por inteiro.
    - **Círculo vermelho:** não foi possível ler. Digite o código no campo ao lado, olhando o círculo na foto.
 
    Essas são as cores padrão (os códigos digitados à mão ficam em roxo). No botão **Cores**, acima da foto, você escolhe a cor de cada situação numa paleta completa (ou no seletor **Outra cor**); o sistema avisa quando duas cores ficam parecidas ou quando uma quase não aparece no fundo escuro. **Restaurar cores padrão** volta às cores originais. A escolha fica salva no navegador usado.
@@ -430,7 +430,7 @@ A gravação do `config.json`, do `usados-estoque.json` e do `lista-personalizad
 | Método | Rota | Descrição |
 |---|---|---|
 | GET | `/` e `/index.html` | Interface web. |
-| GET | `/api/codigos` | Todos os códigos conhecidos do banco (usado para conferir a leitura por foto). |
+| GET | `/api/codigos` | Todos os códigos conhecidos do banco (usado para conferir a leitura por foto). Vem vazia enquanto o estoque não foi carregado. |
 | GET | `/ocr/ocr-digitos.js` e `/ocr/ocr-digitos-modelos.js` | Leitor de códigos por foto e as redes treinadas (baixados só quando o recurso é usado). |
 | GET | `/favicon.ico` | Ícone da aba: o arquivo `favicon.*` da pasta do sistema (404 quando não existe). |
 | GET | `/api/itens` | Itens, situação da carga e estoque real dos códigos da lista personalizada. |
@@ -467,7 +467,7 @@ Uma única biblioteca no servidor (`node-firebird`); o resto é o próprio Node.
 | Leitura por foto | `ocr-digitos.js` + redes próprias | 1.3.2 | Separação dos números na foto e leitura dos dígitos no navegador, sem internet |
 | Treino das redes | [PyTorch](https://pytorch.org) + MNIST (conjunto público de dígitos manuscritos) | — | Scripts de `ferramentas/ocr/` (fora do uso diário) |
 | Inicializador | `consulta-estoque.bat` (Windows) | 5.33.0 | Instala, verifica, inicia, reinicia automaticamente e encerra sem perder dados |
-| Testes | `node:test` + `node:assert` | Node 18+ | 270 testes com Firebird simulado |
+| Testes | `node:test` + `node:assert` | Node 18+ | 271 testes com Firebird simulado |
 | Capturas da tela | Playwright | — | Geram as imagens deste README, com um Firebird simulado (scripts de `ferramentas/capturas/`) |
 
 ---
@@ -482,7 +482,7 @@ node validar-client.js             # sintaxe do JavaScript da interface
 node --test consulta-estoque_test.js
 ```
 
-- **270 testes**, sem banco real: motor de cálculo, servidor (configuração, lista personalizada, SQL gerado, processamento do estoque, carga com um **Firebird simulado** e o registro dos códigos digitados na leitura por foto) e leitor por foto (redes, decisão e conferência com o banco).
+- **271 testes**, sem banco real: motor de cálculo, servidor (configuração, lista personalizada, SQL gerado, processamento do estoque, carga com um **Firebird simulado** e o registro dos códigos digitados na leitura por foto) e leitor por foto (redes, decisão e conferência com o banco).
 - A suíte **não conecta no banco, não abre porta e não grava nada na pasta do sistema** (só cria pastas temporárias do computador e as apaga ao final), por isso o `.bat` pode executá-la a cada inicialização.
 
 ---
