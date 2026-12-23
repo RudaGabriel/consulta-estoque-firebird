@@ -14,7 +14,7 @@ Versões anteriores às listadas não estão no histórico deste repositório.
 - [`consulta-estoque.bat`](#consulta-estoquebat): Inicializador para Windows. Versão atual **5.33.0**.
 - [`consulta-estoque_test.js`](#consulta-estoque_testjs): Suíte de testes. Versão atual **2.31.0**.
 - [`ocr-digitos.js`](#ocr-digitosjs): Leitor de códigos escritos à mão numa foto. Versão atual **1.3.2**.
-- [`ocr-digitos-modelos.js`](#ocr-digitos-modelosjs): Redes neurais treinadas do leitor. Versão atual **1.2.0**.
+- [`ocr-digitos-modelos.js`](#ocr-digitos-modelosjs): Redes neurais treinadas do leitor. Versão atual **1.3.0**.
 - [`ferramentas/ocr/`](#ferramentasocr): Scripts de treino do leitor. Versão atual **1.2.0**.
 - [`ferramentas/capturas/`](#ferramentascapturas): Scripts das capturas de tela e do banner do README. Versão atual **1.0.1**.
 - [`validar-client.js`](#validar-clientjs): Validador do JavaScript da interface. Versão atual **1.0.1**.
@@ -1790,6 +1790,15 @@ erro entre os marcados como "ok".
 ## ocr-digitos-modelos.js
 
 _Redes neurais treinadas do leitor_
+
+### 1.3.0 (2026-12-23)
+
+```text
+Ajuste fino com a caligrafia de mais folhas reais (cerca de 3.300 dígitos).
+Em folhas não vistas no treino (797 códigos): sem o estoque, de 764 para 772
+códigos lidos certo e de 40 para 31 leituras erradas; com o estoque simulado,
+de 784 para 785, com menos itens para conferir (41 para 35).
+```
 
 ### 1.2.0 (2026-11-17)
 
