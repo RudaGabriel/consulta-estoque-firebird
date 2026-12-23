@@ -5,10 +5,9 @@
  *
  * @author Ruda Gabriel
  *
- * @version 2.28.0
+ * @version 2.29.0
  * @changelog
- *   2.28.0 - 2026-12-23 - Testes do valor com ponto de milhar e dos inativos
- *     marcados com ATIVO = 1.
+ *   2.29.0 - 2026-12-23 - Teste das categorias e da ordem da leitura por foto.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * EXECUÇÃO:
@@ -1834,6 +1833,21 @@ describe("registro dos códigos digitados na leitura por foto (ocr-manual.log)",
         ctx.montar = (it, cod) => { const r = ctx._ocrMontarEvento(it, cod); return r === null ? null : JSON.parse(JSON.stringify(r)); };
         return ctx;
     };
+    test("tela: categorias e ordem da lista da leitura por foto", () => {
+        const vm = require("node:vm");
+        const src = fsT.readFileSync(require("path").join(__dirname, "consulta-estoque.js"), "utf8");
+        const i = src.indexOf("function _ocrCategoria("), f = src.indexOf("function _ocrPlural(", i);
+        assert.ok(i > 0 && f > i);
+        const ctx = {};
+        vm.createContext(ctx);
+        vm.runInContext(src.slice(i, f), ctx);
+        const itens = [
+            { status: "ok" }, { status: "corrigido" }, { status: "duvida", foraDoEstoque: true },
+            { status: "duvida" }, { status: "ilegivel" }, { status: "ilegivel", manual: true },
+        ];
+        const ordem = itens.sort((x, y) => ctx._ocrPeso(x) - ctx._ocrPeso(y)).map((c) => ctx._ocrCategoria(c));
+        assert.deepEqual(ordem, ["manual", "ilegivel", "duvida", "lido", "corrigido", "ok"]);
+    });
     test("tela: o registro monta só os campos permitidos, sem imagem, e corta textos longos", () => {
         const ctx = montarEventoDaTela();
         const longo = "9".repeat(60);

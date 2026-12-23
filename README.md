@@ -12,12 +12,12 @@
 </p>
 
 <p align="center">
-  <img alt="sistema: v5.78.0" src="https://img.shields.io/badge/sistema-v5.78.0-2563EB?style=flat">
+  <img alt="sistema: v5.79.0" src="https://img.shields.io/badge/sistema-v5.79.0-2563EB?style=flat">
   <img alt="Node.js: 18+" src="https://img.shields.io/badge/Node.js-18%2B-339933?style=flat&logo=nodedotjs&logoColor=white">
   <img alt="plataforma: Windows (inicializador) e qualquer navegador" src="https://img.shields.io/badge/plataforma-Windows%20%28inicializador%29%20%C2%B7%20qualquer%20navegador-0078D4?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nd2hpdGUnPjxyZWN0IHg9JzMnIHk9JzMnIHdpZHRoPSc4JyBoZWlnaHQ9JzgnLz48cmVjdCB4PScxMycgeT0nMycgd2lkdGg9JzgnIGhlaWdodD0nOCcvPjxyZWN0IHg9JzMnIHk9JzEzJyB3aWR0aD0nOCcgaGVpZ2h0PSc4Jy8%2BPHJlY3QgeD0nMTMnIHk9JzEzJyB3aWR0aD0nOCcgaGVpZ2h0PSc4Jy8%2BPC9zdmc%2B&logoColor=white">
   <img alt="banco: somente leitura" src="https://img.shields.io/badge/banco-somente%20leitura-DC2626?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTEyIDIyczgtNCA4LTEwVjVsLTgtMy04IDN2N2MwIDYgOCAxMCA4IDEweicvPjxwYXRoIGQ9J205IDEyIDIgMiA0LTQnLz48L3N2Zz4%3D&logoColor=white">
   <img alt="funciona: sem internet" src="https://img.shields.io/badge/funciona-sem%20internet-0891B2?style=flat">
-  <img alt="testes: 268 passando" src="https://img.shields.io/badge/testes-268%20passando-22C55E?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTkgMnY2TDQgMTlhMiAyIDAgMCAwIDEuOCAzaDEyLjRhMiAyIDAgMCAwIDEuOC0zTDE1IDhWMicvPjxwYXRoIGQ9J004IDJoOCcvPjxwYXRoIGQ9J003IDE1aDEwJy8%2BPC9zdmc%2B&logoColor=white">
+  <img alt="testes: 269 passando" src="https://img.shields.io/badge/testes-269%20passando-22C55E?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTkgMnY2TDQgMTlhMiAyIDAgMCAwIDEuOCAzaDEyLjRhMiAyIDAgMCAwIDEuOC0zTDE1IDhWMicvPjxwYXRoIGQ9J004IDJoOCcvPjxwYXRoIGQ9J003IDE1aDEwJy8%2BPC9zdmc%2B&logoColor=white">
   <img alt="licença: proprietária" src="https://img.shields.io/badge/licen%C3%A7a-propriet%C3%A1ria-6B7280?style=flat">
 </p>
 
@@ -61,7 +61,7 @@ Todas as imagens usam dados de exemplo (produtos e vendedores fictícios) e uma 
 |---|---|
 | ![Janela Lista Personalizada com um código por linha e o botão Ler códigos por foto](docs/screenshots/lista-personalizada.png) | ![Janela de Configurações com o banco de dados, o servidor HTTP e o acréscimo sobre o custo](docs/screenshots/configuracoes.png) |
 
-**Leitura por foto:** fotografe uma ou várias folhas com códigos escritos à mão. Cada código aparece numerado na foto, com a situação da leitura (lido com segurança, ajustado pelo estoque, para conferir ou não lido). É possível ampliar a foto, corrigir qualquer código e digitar à mão o que o leitor não encontrou.
+**Leitura por foto:** fotografe uma ou várias folhas com códigos escritos à mão. Cada código aparece numerado na foto, com a situação da leitura (lido com segurança, ajustado pelo estoque, leitura incerta, lido fora do estoque ou não lido). É possível ampliar a foto, corrigir qualquer código e digitar à mão o que o leitor não encontrou.
 
 | Revisão dos códigos lidos | Duas fotos, zoom de 200% e código manual |
 |---|---|
@@ -266,17 +266,18 @@ Opções:
 Em vez de digitar, você pode **fotografar uma folha com os códigos escritos à mão** (em colunas, como numa lista de papel) e o sistema preenche a lista automaticamente.
 
 1. No painel da lista personalizada, clique em **Ler códigos por foto** e escolha **uma ou várias fotos de uma vez** (ou cole as imagens com **Ctrl+V**, ou arraste os arquivos para o painel).
-2. Em poucos segundos abre a revisão: a foto com cada código marcado e **numerado**, e ao lado a lista com os mesmos números. A lista vem na ordem do que precisa de você: **primeiro os não lidos, depois os para conferir, depois os ajustados pelo estoque e por último os lidos com segurança**.
+2. Em poucos segundos abre a revisão: a foto com cada código marcado e **numerado**, e ao lado a lista com os mesmos números. A lista vem na ordem do que precisa de você: **os digitados à mão (quando houver), os não lidos, os de leitura incerta, os lidos fora do estoque, os ajustados pelo estoque e, por último, os lidos com segurança**.
    - **Verde:** lido com segurança e confirmado no estoque.
    - **Azul:** um dígito estava em dúvida e foi ajustado pelo código que existe no estoque.
-   - **Amarelo:** confira (leitura incerta, código fora do estoque ou perto de um risco/hachura, onde um dígito pode ter se perdido).
+   - **Amarelo:** confira, a leitura é incerta (dígito duvidoso, código cortado pela borda ou perto de um risco ou hachura, onde um dígito pode ter se perdido).
+   - **Branco:** confira, o código foi lido com boa confiança, mas não está no estoque (zerado, inativo ou excluído). Como o estoque não confirma a leitura, vale olhar a foto.
    - **Círculo vermelho:** não foi possível ler. Digite o código no campo ao lado, olhando o círculo na foto.
 3. Clique num código da lista (ou no campo dele, ou no quadro dele na foto) e a foto **destaca esse código por 3 segundos**: o resto escurece e um anel pulsa em volta, para você achar na hora. Clicar em outro código durante o destaque passa para o novo. Corrija o que for preciso e clique em **Adicionar à lista**. Só entram os códigos com a caixa marcada; se alguma caixa estiver desmarcada, o sistema avisa quais são e pergunta se você quer **prosseguir mesmo assim** (ou **voltar e conferir**, o que leva direto ao primeiro deles na foto). Códigos que já estão na lista não são repetidos. Depois, clique em **Salvar lista**.
 
 ### Várias fotos de uma vez
 
 - Escolha até **20 fotos** por vez. Elas são lidas **uma de cada vez**, em fila, e a barra de situação mostra o andamento ("Lendo a foto 2 de 5"). Você já pode conferir a primeira enquanto as outras são lidas.
-- Com mais de uma foto aparecem os botões **‹ Anterior** e **Próxima ›** e uma lista para escolher a foto, com a situação de cada uma (na fila, lendo, quantos códigos, quantos para conferir). **O que você corrigiu numa foto não se perde ao trocar de foto.**
+- Com mais de uma foto aparecem os botões **‹ Anterior** e **Próxima ›** e uma lista para escolher a foto, com a situação de cada uma (na fila, lendo, quantos códigos, quantos para conferir e quantos fora do estoque). Ao trocar de foto, a lista volta ao começo. **O que você corrigiu numa foto não se perde ao trocar de foto.**
 - **+ Fotos** acrescenta mais fotos à leitura em andamento. Também é possível colar (**Ctrl+V**) ou arrastar as fotos com a janela aberta, inclusive soltando-as sobre o fundo escuro ao redor dela.
 - O que não entra é avisado: arquivo que não é imagem (ou está vazio), foto acima de 30 MB, foto repetida e fotos além do limite de 20. Uma foto que não pôde ser lida (por exemplo, um arquivo corrompido ou no formato HEIC do iPhone) mostra o motivo na revisão e, ao adicionar, o aviso final diz quantas ficaram de fora.
 - **Cancelar** e o **×** encerram a leitura que estiver em andamento; nada fica preso para a próxima vez.
@@ -296,9 +297,9 @@ Em vez de digitar, você pode **fotografar uma folha com os códigos escritos à
 
 ### Sobre a leitura
 
-A leitura é **gratuita e funciona sem internet**: roda no próprio navegador, com redes neurais de dígitos treinadas para este sistema (inclusive com o "1" escrito em forma de "J"). Nenhuma foto sai do computador. Para obter o melhor resultado, fotografe de frente, com boa luz e a folha inteira. Só números são lidos: letras e palavras (como um título escrito na folha, mesmo de lado), números riscados, pontos e as linhas das colunas são ignorados. Um código lido com segurança que não está no estoque carregado (por exemplo, com estoque zero) aparece em amarelo com o rótulo **"confira: lido, mas não está no estoque"**, para você decidir. Se a lista de códigos do banco ainda não tiver carregado (por exemplo, logo ao abrir o sistema), a leitura continua, mas nenhum código fica verde: os lidos aparecem em amarelo, para você conferir. Formatos aceitos: JPG e PNG (fotos HEIC do iPhone precisam ser convertidas).
+A leitura é **gratuita e funciona sem internet**: roda no próprio navegador, com redes neurais de dígitos treinadas para este sistema (inclusive com o "1" escrito em forma de "J"). Nenhuma foto sai do computador. Para obter o melhor resultado, fotografe de frente, com boa luz e a folha inteira. Só números são lidos: letras e palavras (como um título escrito na folha, mesmo de lado), números riscados, pontos e as linhas das colunas são ignorados. Um código lido com segurança que não está no estoque carregado (por exemplo, com estoque zero) aparece em branco com o rótulo **"confira: lido, mas não está no estoque"**, para você decidir. Se a lista de códigos do banco ainda não tiver carregado (por exemplo, logo ao abrir o sistema), a leitura continua, mas nenhum código fica verde: os lidos aparecem em amarelo, para você conferir. Formatos aceitos: JPG e PNG (fotos HEIC do iPhone precisam ser convertidas).
 
-**Precisão medida** em 10 fotos de listas escritas à mão (837 códigos): **99,3% dos códigos foram lidos sem ajuda**, e **nenhum código marcado em verde estava errado**. O restante aparece em amarelo ou circulado, para você conferir. O resultado depende da caligrafia, da foto e da lista do banco; confira sempre a lista antes de adicionar. Cada código da folha recebe um número; nada é pulado sem aviso. Dígitos encostados (como um "00" escrito sem tirar a caneta) são separados, e um código escrito rente à borda da foto é lido inteiro, mas aparece em amarelo para conferir.
+**Precisão medida** em 10 fotos de listas escritas à mão (837 códigos): **99,3% dos códigos foram lidos sem ajuda**, e **nenhum código marcado em verde estava errado**. O restante aparece em outra cor ou circulado, para você conferir. O resultado depende da caligrafia, da foto e da lista do banco; confira sempre a lista antes de adicionar. Cada código da folha recebe um número; nada é pulado sem aviso. Dígitos encostados (como um "00" escrito sem tirar a caneta) são separados, e um código escrito rente à borda da foto é lido inteiro, mas aparece em amarelo para conferir.
 
 ---
 
@@ -461,10 +462,10 @@ Uma única biblioteca no servidor (`node-firebird`); o resto é o próprio Node.
 | Tela | HTML5, CSS e JavaScript sem framework | — | Leve, desenhada aos poucos para não congelar a tela com milhares de itens |
 | Tempo real | Server-Sent Events | — | Atualiza todas as abas abertas quando os dados mudam |
 | Motor de cálculo | `estoque-engine.js` | 1.16.0 | Agrupar, Combinar e Modo Automático (embutido no servidor) |
-| Leitura por foto | `ocr-digitos.js` + redes próprias | 1.3.1 | Separação dos números na foto e leitura dos dígitos no navegador, sem internet |
+| Leitura por foto | `ocr-digitos.js` + redes próprias | 1.3.2 | Separação dos números na foto e leitura dos dígitos no navegador, sem internet |
 | Treino das redes | [PyTorch](https://pytorch.org) + MNIST (conjunto público de dígitos manuscritos) | — | Scripts de `ferramentas/ocr/` (fora do uso diário) |
 | Inicializador | `consulta-estoque.bat` (Windows) | 5.33.0 | Instala, verifica, inicia, reinicia automaticamente e encerra sem perder dados |
-| Testes | `node:test` + `node:assert` | Node 18+ | 268 testes com Firebird simulado |
+| Testes | `node:test` + `node:assert` | Node 18+ | 269 testes com Firebird simulado |
 | Capturas da tela | Playwright | — | Geram as imagens deste README, com um Firebird simulado (scripts de `ferramentas/capturas/`) |
 
 ---
@@ -479,7 +480,7 @@ node validar-client.js             # sintaxe do JavaScript da interface
 node --test consulta-estoque_test.js
 ```
 
-- **268 testes**, sem banco real: motor de cálculo, servidor (configuração, lista personalizada, SQL gerado, processamento do estoque, carga com um **Firebird simulado** e o registro dos códigos digitados na leitura por foto) e leitor por foto (redes, decisão e conferência com o banco).
+- **269 testes**, sem banco real: motor de cálculo, servidor (configuração, lista personalizada, SQL gerado, processamento do estoque, carga com um **Firebird simulado** e o registro dos códigos digitados na leitura por foto) e leitor por foto (redes, decisão e conferência com o banco).
 - A suíte **não conecta no banco, não abre porta e não grava nada na pasta do sistema** (só cria pastas temporárias do computador e as apaga ao final), por isso o `.bat` pode executá-la a cada inicialização.
 
 ---

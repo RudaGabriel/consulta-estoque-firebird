@@ -9,11 +9,11 @@ Versões anteriores às listadas não estão no histórico deste repositório.
 
 ## Arquivos
 
-- [`consulta-estoque.js`](#consulta-estoquejs): Servidor e interface web. Versão atual **5.78.0**.
+- [`consulta-estoque.js`](#consulta-estoquejs): Servidor e interface web. Versão atual **5.79.0**.
 - [`estoque-engine.js`](#estoque-enginejs): Motor de cálculo (Agrupar, Combinar, Modo Automático). Versão atual **1.16.0**.
 - [`consulta-estoque.bat`](#consulta-estoquebat): Inicializador para Windows. Versão atual **5.33.0**.
-- [`consulta-estoque_test.js`](#consulta-estoque_testjs): Suíte de testes. Versão atual **2.28.0**.
-- [`ocr-digitos.js`](#ocr-digitosjs): Leitor de códigos escritos à mão numa foto. Versão atual **1.3.1**.
+- [`consulta-estoque_test.js`](#consulta-estoque_testjs): Suíte de testes. Versão atual **2.29.0**.
+- [`ocr-digitos.js`](#ocr-digitosjs): Leitor de códigos escritos à mão numa foto. Versão atual **1.3.2**.
 - [`ocr-digitos-modelos.js`](#ocr-digitos-modelosjs): Redes neurais treinadas do leitor. Versão atual **1.2.0**.
 - [`ferramentas/ocr/`](#ferramentasocr): Scripts de treino do leitor. Versão atual **1.2.0**.
 - [`ferramentas/capturas/`](#ferramentascapturas): Scripts das capturas de tela e do banner do README. Versão atual **1.0.1**.
@@ -33,6 +33,15 @@ Versões anteriores às listadas não estão no histórico deste repositório.
 ## consulta-estoque.js
 
 _Servidor e interface web_
+
+### 5.79.0 (2026-12-23)
+
+```text
+Leitura por foto: duas situações separadas, "confira: leitura incerta" (amarelo)
+e "confira: lido, mas não está no estoque" (branco). Nova ordem da lista:
+digitados à mão, não lidos, leitura incerta, lidos fora do estoque, ajustados
+pelo estoque e lidos com segurança. Ao trocar de foto, a lista volta ao começo.
+```
 
 ### 5.78.0 (2026-12-23)
 
@@ -1368,6 +1377,12 @@ Passa a rodar as verificacoes de integridade
 
 _Suíte de testes_
 
+### 2.29.0 (2026-12-23)
+
+```text
+Teste das categorias e da ordem da lista da leitura por foto.
+```
+
 ### 2.28.0 (2026-12-23)
 
 ```text
@@ -1667,6 +1682,13 @@ Testes de regressão para o bug "Agrupar não
 ## ocr-digitos.js
 
 _Leitor de códigos escritos à mão numa foto_
+
+### 1.3.2 (2026-12-23)
+
+```text
+Leitura cortada, suspeita ou ilegível não é mais marcada como lida fora do
+estoque: fica como leitura incerta.
+```
 
 ### 1.3.1 (2026-11-30)
 

@@ -3,10 +3,10 @@
  *
  * @author Ruda Gabriel
  *
- * @version 1.3.1
+ * @version 1.3.2
  * @changelog
- *   1.3.1 - 2026-11-30 - Sem a lista de códigos do banco, nenhuma leitura sai
- *     como "ok" (no máximo "duvida"). Com a lista, a leitura não muda.
+ *   1.3.2 - 2026-12-23 - Leitura cortada, suspeita ou ilegível não é mais marcada
+ *     como lida fora do estoque (fica como leitura incerta).
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * USO (navegador ou Node):
@@ -805,7 +805,10 @@
                             if (((p.naBorda && !p.cortado) || p.tamColuna < 3) && dec.status !== "ok" && dec.status !== "corrigido") continue;
                             codigos.push({
                                 texto: dec.texto, confianca: Math.round(dec.confianca * 1000) / 1000,
-                                status: dec.status, alternativas: dec.alternativas, foraDoEstoque: !!dec.foraDoEstoque,
+                                status: dec.status, alternativas: dec.alternativas,
+                                // Só vale se a leitura continuou como estava: rebaixada (cortada,
+                                // suspeita ou ilegível), é leitura incerta e não "lida".
+                                foraDoEstoque: !!dec.foraDoEstoque && dec.status === "duvida" && !p.suspeito && !p.cortado,
                                 caixa: { x: Math.round(p.x * inv), y: Math.round(p.y * inv), w: Math.round(p.w * inv), h: Math.round(p.h * inv) }
                             });
                         }
