@@ -3,11 +3,10 @@
  *
  * @author Ruda Gabriel
  *
- * @version 1.0.0
+ * @version 1.0.1
  * @changelog
- *   1.0.0 - 2026-08-08 - Primeira versão. Valida a sintaxe do JavaScript
- *     client-side embutido no HTML de consulta-estoque.js, que `node -c` e
- *     `node --test` não alcançam por estar dentro de um template literal.
+ *   1.0.1 - 2026-12-23 - Mensagens com o plural certo.
+ * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * PROBLEMA QUE ESTA FERRAMENTA RESOLVE:
  * `node -c consulta-estoque.js` valida apenas o código do SERVIDOR. Todo o
@@ -106,10 +105,10 @@ function main() {
 
     console.log("");
     if (falhas) {
-        console.error("RESULTADO: " + falhas + " bloco(s) com erro de sintaxe no client-side.");
+        console.error("RESULTADO: " + falhas + (falhas === 1 ? " bloco" : " blocos") + " com erro de sintaxe no client-side.");
         process.exit(1);
     }
-    console.log("RESULTADO: sintaxe do client-side OK (" + blocos.length + " bloco(s)).");
+    console.log("RESULTADO: sintaxe do client-side OK (" + blocos.length + (blocos.length === 1 ? " bloco" : " blocos") + ").");
     process.exit(0);
 }
 

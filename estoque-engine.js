@@ -3,12 +3,10 @@
  *
  * @author Ruda Gabriel
  *
- * @version 1.15.0
+ * @version 1.16.0
  * @changelog
- *   1.15.0 - 2026-12-17 - Novo _paradaParaConferencia: o estoque de parada da
- *     lista personalizada indexado pelo código do item como a conferência o
- *     enxerga (zeros à esquerda diferentes do digitado na lista). Comentário do
- *     exemplo com "Vendedor 1:".
+ *   1.16.0 - 2026-12-23 - _valorMonetario lê o ponto de milhar ("1.027,65" é
+ *     1027,65, antes podia valer 1,027) e é usada também pelo Modo Automático.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * ARQUITETURA:
@@ -601,9 +599,35 @@
     var _RE_TOKEN_CODIGO = /^(?:(\d+)\*)?(\d+)(?:\(R\$ ?([0-9][0-9.]*(?:,[0-9]{1,2})?)\))?$/;
     var _MARCADOR_NAO_ENCONTRADO = "[NAO ENCONTRADO]";
 
+    // Lê um valor em dinheiro escrito à mão: "1.027,65", "1027,65", "1027.65" e
+    // "1.027" valem mil e tanto. Com os dois sinais, o último é o decimal; só com
+    // pontos, grupos de 3 algarismos são milhares. O que vier depois do número é
+    // ignorado. Retorna null quando não há número.
     function _valorMonetario(txt) {
-        var t = String(txt || "");
-        if (t.indexOf(",") !== -1) t = t.split(".").join("").replace(",", ".");
+        var t = String(txt == null ? "" : txt).trim();
+        var m = /^\d[\d.,]*/.exec(t);
+        if (m) t = m[0].replace(/[.,]+$/, "");
+        // Erro de digitação com o mesmo sinal repetido ("1.027.65", "1,027,65"):
+        // um último grupo de 1 ou 2 algarismos é o decimal.
+        var repetido = /^\d+(?:([.,])\d+)(?:\1\d+)+$/.exec(t);
+        if (repetido) {
+            var partes = t.split(repetido[1]);
+            var fim = partes[partes.length - 1];
+            if (fim.length <= 2) t = partes.slice(0, -1).join("") + "." + fim;
+            else t = partes.join("");
+            var n = parseFloat(t);
+            return Number.isFinite(n) ? n : null;
+        }
+        var virgula = t.lastIndexOf(",");
+        var ponto = t.lastIndexOf(".");
+        if (virgula !== -1 && ponto !== -1) {
+            if (virgula > ponto) t = t.split(".").join("").replace(",", ".");
+            else t = t.split(",").join("");
+        } else if (virgula !== -1) {
+            t = t.replace(",", ".");
+        } else if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(t)) {
+            t = t.split(".").join("");
+        }
         var v = parseFloat(t);
         return Number.isFinite(v) ? v : null;
     }
@@ -1483,6 +1507,7 @@
         _itemBateAlgumTermo                : _itemBateAlgumTermo,
         _termosSemMatch                    : _termosSemMatch,
         _normalizarListaProibidos          : _normalizarListaProibidos,
+        _valorMonetario                    : _valorMonetario,
         _lerTokenCodigo                    : _lerTokenCodigo,
         _lerGrupoCodigos                   : _lerGrupoCodigos,
         _dividirPedidosDaLinha             : _dividirPedidosDaLinha,
