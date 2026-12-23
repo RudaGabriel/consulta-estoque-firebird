@@ -5,9 +5,9 @@
  *
  * @author Ruda Gabriel
  *
- * @version 2.29.0
+ * @version 2.30.0
  * @changelog
- *   2.29.0 - 2026-12-23 - Teste das categorias e da ordem da leitura por foto.
+ *   2.30.0 - 2026-12-23 - Testes das cores escolhidas na leitura por foto.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * EXECUÇÃO:
@@ -1847,6 +1847,33 @@ describe("registro dos códigos digitados na leitura por foto (ocr-manual.log)",
         ];
         const ordem = itens.sort((x, y) => ctx._ocrPeso(x) - ctx._ocrPeso(y)).map((c) => ctx._ocrCategoria(c));
         assert.deepEqual(ordem, ["manual", "ilegivel", "duvida", "lido", "corrigido", "ok"]);
+    });
+    test("tela: cores da leitura por foto (salvas, inválidas e avisos)", () => {
+        const vm = require("node:vm");
+        const src = fsT.readFileSync(require("path").join(__dirname, "consulta-estoque.js"), "utf8");
+        const i = src.indexOf("var OCR_CORES_PADRAO = "), f = src.indexOf("var OCR_CORES = (function", i);
+        assert.ok(i > 0 && f > i);
+        const ctx = {};
+        vm.createContext(ctx);
+        vm.runInContext(src.slice(i, f), ctx);
+        const ler = (t) => JSON.parse(JSON.stringify(ctx._ocrLerCores(t)));
+        const padrao = ler(null);
+        for (const ruim of ["{", "[1]", "null", '"x"', '{"ok":"red","lido":"#12","outra":"#000000"}', '{"ok":"#fff\"><img>"}']) {
+            assert.deepEqual(ler(ruim), padrao, ruim);
+        }
+        assert.equal(ler('{"lido":"#00BCD4"}').lido, "#00bcd4");
+        const avisos = (troca) => ctx._ocrAvisosCores(Object.assign({}, padrao, troca)).join(" ");
+        assert.equal(avisos({}), "");
+        assert.match(avisos({ lido: "#00bcd4" }), /Lido fora do estoque.*Ajustado pelo estoque.*parecidas/);
+        assert.match(avisos({ lido: "#ff4fa3" }), /Não lido.*Lido fora do estoque.*parecidas/);
+        assert.match(avisos({ lido: "#000000" }), /fundo escuro/);
+        for (const c of ["#ffffff", "#ffd740", "#2bee2b", "#71f471"]) assert.ok(ctx._ocrCorClara(c), c);
+        for (const c of ["#000000", "#4caf50", "#4ea8de", "#ef5350", "#ab47bc"]) assert.ok(!ctx._ocrCorClara(c), c);
+        const paleta = ctx._ocrPaleta();
+        assert.equal(paleta.length, 72);
+        assert.ok(paleta.every((c) => ctx._ocrCorValida(c)));
+        assert.equal(paleta[0], "#ffffff");
+        assert.equal(paleta[11], "#000000");
     });
     test("tela: o registro monta só os campos permitidos, sem imagem, e corta textos longos", () => {
         const ctx = montarEventoDaTela();

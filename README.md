@@ -12,12 +12,12 @@
 </p>
 
 <p align="center">
-  <img alt="sistema: v5.79.0" src="https://img.shields.io/badge/sistema-v5.79.0-2563EB?style=flat">
+  <img alt="sistema: v5.80.0" src="https://img.shields.io/badge/sistema-v5.80.0-2563EB?style=flat">
   <img alt="Node.js: 18+" src="https://img.shields.io/badge/Node.js-18%2B-339933?style=flat&logo=nodedotjs&logoColor=white">
   <img alt="plataforma: Windows (inicializador) e qualquer navegador" src="https://img.shields.io/badge/plataforma-Windows%20%28inicializador%29%20%C2%B7%20qualquer%20navegador-0078D4?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nd2hpdGUnPjxyZWN0IHg9JzMnIHk9JzMnIHdpZHRoPSc4JyBoZWlnaHQ9JzgnLz48cmVjdCB4PScxMycgeT0nMycgd2lkdGg9JzgnIGhlaWdodD0nOCcvPjxyZWN0IHg9JzMnIHk9JzEzJyB3aWR0aD0nOCcgaGVpZ2h0PSc4Jy8%2BPHJlY3QgeD0nMTMnIHk9JzEzJyB3aWR0aD0nOCcgaGVpZ2h0PSc4Jy8%2BPC9zdmc%2B&logoColor=white">
   <img alt="banco: somente leitura" src="https://img.shields.io/badge/banco-somente%20leitura-DC2626?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTEyIDIyczgtNCA4LTEwVjVsLTgtMy04IDN2N2MwIDYgOCAxMCA4IDEweicvPjxwYXRoIGQ9J205IDEyIDIgMiA0LTQnLz48L3N2Zz4%3D&logoColor=white">
   <img alt="funciona: sem internet" src="https://img.shields.io/badge/funciona-sem%20internet-0891B2?style=flat">
-  <img alt="testes: 269 passando" src="https://img.shields.io/badge/testes-269%20passando-22C55E?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTkgMnY2TDQgMTlhMiAyIDAgMCAwIDEuOCAzaDEyLjRhMiAyIDAgMCAwIDEuOC0zTDE1IDhWMicvPjxwYXRoIGQ9J004IDJoOCcvPjxwYXRoIGQ9J003IDE1aDEwJy8%2BPC9zdmc%2B&logoColor=white">
+  <img alt="testes: 270 passando" src="https://img.shields.io/badge/testes-270%20passando-22C55E?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTkgMnY2TDQgMTlhMiAyIDAgMCAwIDEuOCAzaDEyLjRhMiAyIDAgMCAwIDEuOC0zTDE1IDhWMicvPjxwYXRoIGQ9J004IDJoOCcvPjxwYXRoIGQ9J003IDE1aDEwJy8%2BPC9zdmc%2B&logoColor=white">
   <img alt="licença: proprietária" src="https://img.shields.io/badge/licen%C3%A7a-propriet%C3%A1ria-6B7280?style=flat">
 </p>
 
@@ -272,6 +272,8 @@ Em vez de digitar, você pode **fotografar uma folha com os códigos escritos à
    - **Amarelo:** confira, a leitura é incerta (dígito duvidoso, código cortado pela borda ou perto de um risco ou hachura, onde um dígito pode ter se perdido).
    - **Branco:** confira, o código foi lido com boa confiança, mas não está no estoque (zerado, inativo ou excluído). Como o estoque não confirma a leitura, vale olhar a foto.
    - **Círculo vermelho:** não foi possível ler. Digite o código no campo ao lado, olhando o círculo na foto.
+
+   Essas são as cores padrão (os códigos digitados à mão ficam em roxo). No botão **Cores**, acima da foto, você escolhe a cor de cada situação numa paleta completa (ou no seletor **Outra cor**); o sistema avisa quando duas cores ficam parecidas ou quando uma quase não aparece no fundo escuro. **Restaurar cores padrão** volta às cores originais. A escolha fica salva no navegador usado.
 3. Clique num código da lista (ou no campo dele, ou no quadro dele na foto) e a foto **destaca esse código por 3 segundos**: o resto escurece e um anel pulsa em volta, para você achar na hora. Clicar em outro código durante o destaque passa para o novo. Corrija o que for preciso e clique em **Adicionar à lista**. Só entram os códigos com a caixa marcada; se alguma caixa estiver desmarcada, o sistema avisa quais são e pergunta se você quer **prosseguir mesmo assim** (ou **voltar e conferir**, o que leva direto ao primeiro deles na foto). Códigos que já estão na lista não são repetidos. Depois, clique em **Salvar lista**.
 
 ### Várias fotos de uma vez
@@ -291,7 +293,7 @@ Em vez de digitar, você pode **fotografar uma folha com os códigos escritos à
 
 ### Código digitado à mão
 
-- **+ Código manual** acrescenta uma linha (em roxo) para você **digitar um código que o leitor nem encontrou**. Se quiser, clique em **Marcar** e depois no lugar da foto onde o código está: o quadro aparece na foto e a posição fica registrada. O **×** remove a linha. Linhas deixadas em branco são ignoradas.
+- **+ Código manual** acrescenta uma linha (roxa, por padrão) para você **digitar um código que o leitor nem encontrou**. Se quiser, clique em **Marcar** e depois no lugar da foto onde o código está: o quadro aparece na foto e a posição fica registrada. O **×** remove a linha. Linhas deixadas em branco são ignoradas.
 - Ao clicar em **Adicionar à lista**, o sistema registra no arquivo **`ocr-manual.log`** (na pasta do sistema) uma linha para cada código que você **corrigiu**, digitou no lugar de um **não lido** ou **acrescentou**: data e hora (no horário universal, UTC), o que o leitor tinha lido (e as alternativas), o que você digitou, a situação e a confiança do leitor, se o código existe no estoque, a posição na foto (e se veio do leitor ou do seu clique), o nome do arquivo da foto (até 80 caracteres), o tamanho e as dimensões do arquivo, qual é a foto (por exemplo, 2 de 5), quantos códigos o leitor encontrou nela e as versões do leitor. Isso vale também quando o código corrigido já estava na lista (ele não é repetido na lista, mas o erro do leitor fica registrado). Serve para a manutenção entender, com dados, **por que aquele código precisou ser digitado**.
 - **Nenhuma imagem é gravada ou enviada**, e o **endereço da máquina também não é gravado**: o registro leva só esses dados. Ele nunca atrapalha o uso (se não puder ser gravado, a lista é preenchida do mesmo jeito) e o arquivo é trocado por `ocr-manual.anterior.log` ao passar de 1 MB. Você pode apagá-lo quando quiser; ele não vai para o repositório.
 
@@ -465,7 +467,7 @@ Uma única biblioteca no servidor (`node-firebird`); o resto é o próprio Node.
 | Leitura por foto | `ocr-digitos.js` + redes próprias | 1.3.2 | Separação dos números na foto e leitura dos dígitos no navegador, sem internet |
 | Treino das redes | [PyTorch](https://pytorch.org) + MNIST (conjunto público de dígitos manuscritos) | — | Scripts de `ferramentas/ocr/` (fora do uso diário) |
 | Inicializador | `consulta-estoque.bat` (Windows) | 5.33.0 | Instala, verifica, inicia, reinicia automaticamente e encerra sem perder dados |
-| Testes | `node:test` + `node:assert` | Node 18+ | 269 testes com Firebird simulado |
+| Testes | `node:test` + `node:assert` | Node 18+ | 270 testes com Firebird simulado |
 | Capturas da tela | Playwright | — | Geram as imagens deste README, com um Firebird simulado (scripts de `ferramentas/capturas/`) |
 
 ---
@@ -480,7 +482,7 @@ node validar-client.js             # sintaxe do JavaScript da interface
 node --test consulta-estoque_test.js
 ```
 
-- **269 testes**, sem banco real: motor de cálculo, servidor (configuração, lista personalizada, SQL gerado, processamento do estoque, carga com um **Firebird simulado** e o registro dos códigos digitados na leitura por foto) e leitor por foto (redes, decisão e conferência com o banco).
+- **270 testes**, sem banco real: motor de cálculo, servidor (configuração, lista personalizada, SQL gerado, processamento do estoque, carga com um **Firebird simulado** e o registro dos códigos digitados na leitura por foto) e leitor por foto (redes, decisão e conferência com o banco).
 - A suíte **não conecta no banco, não abre porta e não grava nada na pasta do sistema** (só cria pastas temporárias do computador e as apaga ao final), por isso o `.bat` pode executá-la a cada inicialização.
 
 ---

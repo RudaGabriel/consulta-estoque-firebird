@@ -5,12 +5,11 @@
  *
  * @author Ruda Gabriel
  *
- * @version 5.79.0
+ * @version 5.80.0
  * @changelog
- *   5.79.0 - 2026-12-23 - Leitura por foto: "confira: leitura incerta" (amarelo)
- *     separado de "confira: lido, mas não está no estoque" (branco); nova ordem da
- *     lista, com os digitados à mão primeiro; ao trocar de foto, a lista volta ao
- *     começo.
+ *   5.80.0 - 2026-12-23 - Leitura por foto: o botão "Cores" permite escolher a
+ *     cor de cada situação numa paleta completa, com o botão "Restaurar cores
+ *     padrão".
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * Servidor de relatório de estoque disponível (Firebird + Node.js).
@@ -2773,12 +2772,26 @@ td{padding:7px 12px;vertical-align:middle;overflow:hidden;text-overflow:ellipsis
 .ocr-lista{flex:1 1 260px;max-width:360px;max-height:62vh;overflow-y:auto;display:flex;flex-direction:column;gap:3px}
 .ocr-it{display:flex;align-items:center;gap:6px;padding:3px 6px;border-radius:5px;border-left:4px solid var(--brd);background:var(--bg2);cursor:pointer;font-size:12px}
 .ocr-it.sel{outline:1px solid var(--acc)}
-.ocr-it.ok{border-left-color:var(--grn)}
-.ocr-it.corrigido{border-left-color:var(--acc)}
-.ocr-it.duvida{border-left-color:var(--ylw)}
-.ocr-it.lido{border-left-color:#fff}
-.ocr-it.ilegivel{border-left-color:var(--red);background:rgba(239,83,80,.10)}
-.ocr-it.manual{border-left-color:#ab47bc}
+.ocr-it.ok{border-left-color:var(--ocr-ok,#4caf50)}
+.ocr-it.corrigido{border-left-color:var(--ocr-corrigido,#4ea8de)}
+.ocr-it.duvida{border-left-color:var(--ocr-duvida,#ffd740)}
+.ocr-it.lido{border-left-color:var(--ocr-lido,#fff)}
+.ocr-it.ilegivel{border-left-color:var(--ocr-ilegivel,#ef5350);background:var(--ocr-fundo-ilegivel,rgba(239,83,80,.10))}
+.ocr-it.manual{border-left-color:var(--ocr-manual,#ab47bc)}
+.ocr-cores{border:1px solid var(--brd);border-radius:6px;padding:8px;margin-bottom:6px;background:var(--bg2)}
+.ocr-cores[hidden]{display:none}
+.ocr-cores-sit{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.ocr-sit{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%;padding:4px 8px;font-size:11px;background:var(--bg);color:var(--txt);border:1px solid var(--brd);border-radius:6px;cursor:pointer}
+.ocr-sit span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ocr-sit i{flex:none;width:12px;height:12px;border-radius:3px;border:1px solid var(--txt3)}
+.ocr-sit.on{border-color:var(--acc);outline:1px solid var(--acc)}
+.ocr-cores-pal{display:grid;grid-template-columns:repeat(12,minmax(0,26px));gap:3px}
+.ocr-am{height:20px;padding:0;border:1px solid var(--brd);border-radius:4px;cursor:pointer}
+.ocr-am.on{outline:2px solid var(--txt);outline-offset:1px}
+.ocr-cores-ac{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:11px;color:var(--txt2)}
+.ocr-cores-ac input{width:44px;height:24px;padding:0;background:none;border:1px solid var(--brd);border-radius:4px;cursor:pointer;vertical-align:middle}
+.ocr-cores-aviso{font-size:11px;color:var(--ylw);margin-top:6px}
+.ocr-cores-aviso:empty{display:none}
 .ocr-bt{flex:none;padding:2px 7px;font-size:11px;line-height:1.4;background:var(--sur2);color:var(--txt);border:1px solid var(--brd);border-radius:5px;cursor:pointer;white-space:nowrap}
 .ocr-bt:hover{border-color:var(--acc)}
 .ocr-bt.on{background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -3327,12 +3340,22 @@ html.perf-baixa .spin-svg{animation:sp 1.6s linear infinite!important}
     <div class="ocr-ferr">
       <button class="btn btn-s btn-sm" type="button" id="ocrMaisBtn" onclick="_ocrEscolherFoto()" title="+ Fotos: acrescenta mais fotos a esta leitura (tamb&eacute;m &eacute; poss&iacute;vel colar ou arrastar)"><span class="btn-txt">+ Fotos</span></button>
       <button class="btn btn-s btn-sm" type="button" id="ocrManualBtn" onclick="_ocrAdicionarManual()" disabled title="+ C&oacute;digo manual: acrescenta uma linha para digitar um c&oacute;digo que o leitor n&atilde;o encontrou. O que for digitado fica registrado em ocr-manual.log, para melhorar a leitura no futuro."><span class="btn-txt">+ C&oacute;digo manual</span></button>
+      <button class="btn btn-s btn-sm" type="button" id="ocrCoresBtn" onclick="_ocrMostrarCores(document.getElementById('ocrCores').hidden)" aria-expanded="false" title="Cores: escolher a cor de cada situa&ccedil;&atilde;o da leitura"><span class="btn-txt">Cores</span></button>
       <span class="ocr-zoom">
         <button class="btn btn-s btn-sm" type="button" id="ocrZoomMenos" onclick="_ocrZoomPasso(-1)" disabled title="Diminuir o zoom (tamb&eacute;m Ctrl + roda do mouse)" aria-label="Diminuir o zoom">&minus;</button>
         <span class="ocr-zoom-txt" id="ocrZoomTxt">100%</span>
         <button class="btn btn-s btn-sm" type="button" id="ocrZoomMais" onclick="_ocrZoomPasso(1)" disabled title="Aumentar o zoom (tamb&eacute;m Ctrl + roda do mouse). Com zoom, arraste a foto para mov&ecirc;-la." aria-label="Aumentar o zoom">+</button>
         <button class="btn btn-s btn-sm" type="button" id="ocrZoomAjustar" onclick="_ocrZoomPara(1)" disabled title="Ajustar: volta ao tamanho que cabe na janela"><span class="btn-txt">Ajustar</span></button>
       </span>
+    </div>
+    <div class="ocr-cores" id="ocrCores" hidden>
+      <div class="ocr-cores-sit" id="ocrCoresSit" role="group" aria-label="Situa&ccedil;&atilde;o que ter&aacute; a cor alterada" onclick="_ocrCliqueCores(event)"></div>
+      <div class="ocr-cores-pal" id="ocrCoresPal" role="group" aria-label="Paleta de cores" onclick="_ocrCliqueCores(event)"></div>
+      <div class="ocr-cores-ac">
+        <label>Outra cor: <input type="color" id="ocrCorOutra" oninput="_ocrEscolherCor(this.value, false)" onchange="_ocrEscolherCor(this.value, true)" title="Outra cor: abre o seletor completo do computador"></label>
+        <button class="btn btn-s btn-sm" type="button" onclick="_ocrCoresPadrao()" title="Restaurar cores padr&atilde;o: volta &agrave;s cores originais de todas as situa&ccedil;&otilde;es">Restaurar cores padr&atilde;o</button>
+      </div>
+      <div class="ocr-cores-aviso" id="ocrCoresAviso" role="status"></div>
     </div>
     <div class="ocr-corpo">
       <div class="ocr-img-wrap" id="ocrImgWrap"><canvas id="ocrCanvas" width="10" height="10"></canvas></div>
@@ -6133,7 +6156,154 @@ var OCR_STATUS_TXT = {
     ilegivel: 'não foi possível ler',
     manual: 'digitado por você'
 };
-var OCR_CORES = { ok: '#43a047', corrigido: '#1e88e5', duvida: '#f9a825', lido: '#ffffff', ilegivel: '#e53935', manual: '#ab47bc' };
+// Cores de cada situação da leitura. O usuário pode trocá-las no botão "Cores"
+// do painel das fotos; a escolha fica salva no navegador.
+var OCR_CORES_PADRAO = { ok: '#4caf50', corrigido: '#4ea8de', duvida: '#ffd740', lido: '#ffffff', ilegivel: '#ef5350', manual: '#ab47bc' };
+var OCR_NOMES_SITUACAO = { manual: 'Digitado por você', ilegivel: 'Não lido', duvida: 'Leitura incerta', lido: 'Lido fora do estoque', corrigido: 'Ajustado pelo estoque', ok: 'Lido com segurança' };
+var CHAVE_OCR_CORES = 'est-ocr-cores';
+var OCR_FUNDO_LISTA = '#1a2236';
+// Só aceita cor no formato #rrggbb: o valor vai para o HTML da tela.
+function _ocrCorValida(v) { return typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v); }
+// Lê as cores salvas. Texto corrompido, chave estranha ou cor inválida ficam
+// com o padrão.
+function _ocrLerCores(texto) {
+    var salvo = null, cores = {};
+    try { salvo = JSON.parse(texto); } catch (_) {}
+    Object.keys(OCR_CORES_PADRAO).forEach(function(k) {
+        cores[k] = salvo && _ocrCorValida(salvo[k]) ? salvo[k].toLowerCase() : OCR_CORES_PADRAO[k];
+    });
+    return cores;
+}
+function _ocrRgb(hex) {
+    return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+}
+// Cor clara pede contorno preto na foto e número preto na etiqueta.
+function _ocrCorClara(hex) {
+    var c = _ocrRgb(hex);
+    return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2] > 150;
+}
+// Distância aproximada entre duas cores, como o olho as percebe.
+function _ocrDistancia(a, b) {
+    var x = _ocrRgb(a), y = _ocrRgb(b), r = (x[0] + y[0]) / 2;
+    var dr = x[0] - y[0], dg = x[1] - y[1], db = x[2] - y[2];
+    return Math.sqrt((2 + r / 256) * dr * dr + 4 * dg * dg + (2 + (255 - r) / 256) * db * db);
+}
+// Avisos para cores que se confundem entre si ou somem no fundo escuro.
+function _ocrAvisosCores(cores) {
+    var chaves = Object.keys(OCR_NOMES_SITUACAO), avisos = [];
+    chaves.forEach(function(a, i) {
+        if (_ocrDistancia(cores[a], OCR_FUNDO_LISTA) < 150) {
+            avisos.push('A cor de "' + OCR_NOMES_SITUACAO[a] + '" quase não aparece no fundo escuro.');
+        }
+        chaves.slice(i + 1).forEach(function(b) {
+            if (_ocrDistancia(cores[a], cores[b]) < 185) {
+                avisos.push('As cores de "' + OCR_NOMES_SITUACAO[a] + '" e "' + OCR_NOMES_SITUACAO[b] + '" são parecidas.');
+            }
+        });
+    });
+    return avisos;
+}
+function _ocrHslParaHex(h, s, l) {
+    function canal(n) {
+        var k = (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+        var v = Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+        return (v < 16 ? '0' : '') + v.toString(16);
+    }
+    return '#' + canal(0) + canal(8) + canal(4);
+}
+// Paleta: uma linha de cinzas (do branco ao preto) e 12 matizes em 5 tons.
+function _ocrPaleta() {
+    var lista = [], i;
+    for (i = 0; i < 12; i++) lista.push(_ocrHslParaHex(0, 0, (11 - i) / 11));
+    [0.82, 0.70, 0.55, 0.42, 0.30].forEach(function(l) {
+        for (var h = 0; h < 360; h += 30) lista.push(_ocrHslParaHex(h, 0.85, l));
+    });
+    return lista;
+}
+var OCR_CORES = (function() {
+    var texto = null;
+    try { texto = localStorage.getItem(CHAVE_OCR_CORES); } catch (_) {}
+    return _ocrLerCores(texto);
+})();
+var _ocrCorSit = 'ok', _ocrCorRaf = 0;
+function _ocrAplicarCores() {
+    var bx = document.getElementById('ocrBx');
+    if (!bx) return;
+    Object.keys(OCR_CORES).forEach(function(k) { bx.style.setProperty('--ocr-' + k, OCR_CORES[k]); });
+    bx.style.setProperty('--ocr-fundo-ilegivel', OCR_CORES.ilegivel + '1a');
+}
+function _ocrSalvarCores() {
+    try { localStorage.setItem(CHAVE_OCR_CORES, JSON.stringify(OCR_CORES)); return true; } catch (_) { return false; }
+}
+function _ocrPintarPainelCores(avisoExtra) {
+    var sit = document.getElementById('ocrCoresSit'), pal = document.getElementById('ocrCoresPal');
+    var outra = document.getElementById('ocrCorOutra'), av = document.getElementById('ocrCoresAviso');
+    if (!sit || !pal || !outra || !av) return;
+    if (!sit.firstChild) {
+        sit.innerHTML = Object.keys(OCR_NOMES_SITUACAO).map(function(k) {
+            return '<button type="button" class="ocr-sit" data-sit="' + k + '" title="' + OCR_NOMES_SITUACAO[k] + '"><i></i><span>' + OCR_NOMES_SITUACAO[k] + '</span></button>';
+        }).join('');
+        pal.innerHTML = _ocrPaleta().map(function(c) {
+            return '<button type="button" class="ocr-am" data-cor="' + c + '" style="background:' + c + '" title="' + c + '" aria-label="Cor ' + c + '"></button>';
+        }).join('');
+    }
+    Array.prototype.forEach.call(sit.children, function(el) {
+        var k = el.getAttribute('data-sit');
+        el.classList.toggle('on', k === _ocrCorSit);
+        el.setAttribute('aria-pressed', k === _ocrCorSit ? 'true' : 'false');
+        el.firstChild.style.background = OCR_CORES[k];
+    });
+    Array.prototype.forEach.call(pal.children, function(el) {
+        el.classList.toggle('on', el.getAttribute('data-cor') === OCR_CORES[_ocrCorSit]);
+    });
+    if (outra.value !== OCR_CORES[_ocrCorSit]) outra.value = OCR_CORES[_ocrCorSit];
+    var avisos = _ocrAvisosCores(OCR_CORES);
+    if (avisoExtra) avisos.unshift(avisoExtra);
+    av.textContent = avisos.join(' ');
+}
+function _ocrRepintar() {
+    _ocrAplicarCores();
+    _ocrAtualizarResumo();
+    _ocrParaAnimacao();
+    _ocrDesenhar();
+}
+// Troca a cor da situação escolhida. Enquanto o seletor é arrastado, redesenha
+// no máximo uma vez por quadro e só salva no fim.
+function _ocrEscolherCor(cor, salvar) {
+    if (!_ocrCorValida(cor)) return;
+    OCR_CORES[_ocrCorSit] = cor.toLowerCase();
+    if (!_ocrCorRaf) _ocrCorRaf = requestAnimationFrame(function() { _ocrCorRaf = 0; _ocrRepintar(); });
+    var falhou = salvar && !_ocrSalvarCores();
+    _ocrPintarPainelCores(falhou ? 'Não foi possível salvar neste navegador: a cor vale até fechar a página.' : '');
+}
+function _ocrCoresPadrao() {
+    OCR_CORES = _ocrLerCores(null);
+    var falhou = false;
+    try { localStorage.removeItem(CHAVE_OCR_CORES); } catch (_) { falhou = true; }
+    _ocrRepintar();
+    _ocrPintarPainelCores(falhou ? 'Não foi possível salvar neste navegador.' : '');
+}
+function _ocrMostrarCores(abrir) {
+    var p = document.getElementById('ocrCores'), b = document.getElementById('ocrCoresBtn');
+    if (!p || !b) return;
+    // O foco que estava na paleta volta ao botão, para o Ctrl+V continuar colando fotos.
+    var devolver = !abrir && p.contains(document.activeElement);
+    p.hidden = !abrir;
+    if (devolver) { try { b.focus(); } catch (_) {} }
+    b.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+    if (abrir) _ocrPintarPainelCores('');
+}
+function _ocrCliqueCores(ev) {
+    var el = ev.target.closest('button[data-sit], button[data-cor]');
+    if (!el) return;
+    if (el.hasAttribute('data-sit')) { _ocrCorSit = el.getAttribute('data-sit'); _ocrPintarPainelCores(''); return; }
+    _ocrEscolherCor(el.getAttribute('data-cor'), true);
+}
+// Com a paleta aberta, Esc fecha só a paleta.
+document.addEventListener('keydown', function(e) {
+    var p = document.getElementById('ocrCores');
+    if (e.key === 'Escape' && p && !p.hidden) { _ocrMostrarCores(false); e.stopPropagation(); }
+}, true);
 // Categoria de um código na tela. "lido" é a leitura com boa confiança de um
 // código que não está no estoque; "duvida" é a leitura incerta.
 function _ocrCategoria(c) {
@@ -6234,6 +6404,7 @@ function _ocrModalAberto() {
 function _ocrAbrirModal() {
     var ov = document.getElementById('ocrOv');
     if (ov) ov.classList.add('on');
+    _ocrAplicarCores();
     var bx = document.getElementById('ocrBx');
     // Foco na janela: assim Ctrl+V cola mais fotos direto nela.
     try { if (bx && !(document.activeElement && bx.contains(document.activeElement))) bx.focus(); } catch (e) {}
@@ -6260,6 +6431,7 @@ function _ocrReiniciarLote() {
 function _ocrFechar() {
     var ov = document.getElementById('ocrOv');
     if (ov) ov.classList.remove('on');
+    _ocrMostrarCores(false);
     _ocrReiniciarLote();
     var lista = document.getElementById('ocrLista');
     if (lista) lista.innerHTML = '';
@@ -6478,22 +6650,30 @@ function _ocrDesenhar() {
             // Circula o que não foi lido, para a pessoa achar fácil na foto.
             cx.beginPath();
             cx.ellipse(x + w / 2, y + h / 2, w / 2 + 10, h / 2 + 10, 0, 0, Math.PI * 2);
+            if (_ocrCorClara(OCR_CORES.ilegivel)) {       // cor clara some no papel
+                cx.strokeStyle = '#000000';
+                cx.lineWidth += 3;
+                cx.stroke();
+                cx.strokeStyle = OCR_CORES.ilegivel;
+                cx.lineWidth -= 3;
+            }
             cx.stroke();
         } else {
-            // Branco some no papel: leva um contorno preto por baixo.
-            if (_ocrCategoria(c) === 'lido') {
+            // Cor clara some no papel: leva um contorno preto por baixo.
+            var corSit = OCR_CORES[_ocrCategoria(c)];
+            if (corSit && _ocrCorClara(corSit)) {
                 var larg = cx.lineWidth;
                 cx.strokeStyle = '#000000';
                 cx.lineWidth = larg + 3;
                 cx.strokeRect(x - 2, y - 2, w + 4, h + 4);
-                cx.strokeStyle = OCR_CORES.lido;
+                cx.strokeStyle = corSit;
                 cx.lineWidth = larg;
             }
             cx.strokeRect(x - 2, y - 2, w + 4, h + 4);
         }
         // Etiqueta numerada (mesmo número da lista ao lado), para a pessoa se
         // localizar na foto: fundo na cor do status, número branco
-        // (preto na etiqueta branca).
+        // (preto quando a cor é clara).
         var rotulo = String(i + 1);
         var fonte = Math.max(12, Math.min(22, Math.round(h * 0.55)));
         cx.font = 'bold ' + fonte + 'px sans-serif';
@@ -6501,7 +6681,7 @@ function _ocrDesenhar() {
         var ex = Math.max(0, x - 4), ey = Math.max(0, y - lh - 4);
         cx.fillStyle = OCR_CORES[_ocrCategoria(c)] || '#999';
         cx.fillRect(ex, ey, lw, lh);
-        var claro = _ocrCategoria(c) === 'lido';          // etiqueta branca: texto preto
+        var claro = _ocrCorClara(OCR_CORES[_ocrCategoria(c)] || '#999999');
         if (sel || claro) { cx.strokeStyle = claro ? '#000000' : '#ffffff'; cx.lineWidth = sel && claro ? 4 : 2; cx.strokeRect(ex, ey, lw, lh); }
         cx.fillStyle = claro ? '#000000' : '#ffffff';
         cx.textBaseline = 'top';
@@ -6653,13 +6833,13 @@ function _ocrAtualizarResumo() {
     if (f.estado === 'erro') { el.textContent = frase('não foi possível ler esta foto. ') + f.dica; return; }
     var cont = _ocrContar(f), det = cont.ok + cont.corrigido + cont.duvida + cont.lido + cont.ilegivel;
     el.innerHTML = pre + '<b>' + det + '</b> código' + (det === 1 ? '' : 's') + ' encontrado' + (det === 1 ? '' : 's') + ': ' +
-        '<span style="color:var(--grn)">' + cont.ok + ' lido' + (cont.ok === 1 ? '' : 's') + ' com segurança</span>, ' +
-        '<span style="color:var(--acc)">' + cont.corrigido + ' ajustado' + (cont.corrigido === 1 ? '' : 's') + ' pelo estoque</span>, ' +
-        '<span style="color:var(--ylw)">' + cont.duvida + ' com leitura incerta</span>, ' +
+        '<span style="color:' + OCR_CORES.ok + '">' + cont.ok + ' lido' + (cont.ok === 1 ? '' : 's') + ' com segurança</span>, ' +
+        '<span style="color:' + OCR_CORES.corrigido + '">' + cont.corrigido + ' ajustado' + (cont.corrigido === 1 ? '' : 's') + ' pelo estoque</span>, ' +
+        '<span style="color:' + OCR_CORES.duvida + '">' + cont.duvida + ' com leitura incerta</span>, ' +
         '<span style="color:' + OCR_CORES.lido + '">' + cont.lido + ' lido' + (cont.lido === 1 ? '' : 's') + ' fora do estoque</span> e ' +
-        '<span style="color:var(--red)">' + cont.ilegivel + ' não lido' + (cont.ilegivel === 1 ? '' : 's') + '</span>.' +
+        '<span style="color:' + OCR_CORES.ilegivel + '">' + cont.ilegivel + ' não lido' + (cont.ilegivel === 1 ? '' : 's') + '</span>.' +
         (cont.manual ? ' Mais <span style="color:' + OCR_CORES.manual + '">' + cont.manual + ' digitado' + (cont.manual === 1 ? '' : 's') + ' por você</span>.' : '') +
-        (cont.ilegivel ? ' Os não lidos estão <b>circulados em vermelho</b> na foto: digite-os na lista ao lado.' : '') +
+        (cont.ilegivel ? ' Os não lidos estão <b>circulados</b> na foto: digite-os na lista ao lado.' : '') +
         ' Clique num código para vê-lo na foto.' +
         (n > 1 ? ' Marcados para adicionar em todas as fotos: <b>' + _ocrMarcadosNoLote() + '</b>.' : '');
 }
