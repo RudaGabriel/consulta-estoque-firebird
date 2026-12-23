@@ -5,11 +5,11 @@
  *
  * @author Ruda Gabriel
  *
- * @version 5.80.0
+ * @version 5.81.0
  * @changelog
- *   5.80.0 - 2026-12-23 - Leitura por foto: o botão "Cores" permite escolher a
- *     cor de cada situação numa paleta completa, com o botão "Restaurar cores
- *     padrão".
+ *   5.81.0 - 2026-12-23 - Leitura por foto: o resumo informa com quantos códigos
+ *     do estoque a foto foi conferida; sem o estoque carregado, nada é marcado
+ *     como "fora do estoque".
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * Servidor de relatório de estoque disponível (Firebird + Node.js).
@@ -6841,6 +6841,8 @@ function _ocrAtualizarResumo() {
         (cont.manual ? ' Mais <span style="color:' + OCR_CORES.manual + '">' + cont.manual + ' digitado' + (cont.manual === 1 ? '' : 's') + ' por você</span>.' : '') +
         (cont.ilegivel ? ' Os não lidos estão <b>circulados</b> na foto: digite-os na lista ao lado.' : '') +
         ' Clique num código para vê-lo na foto.' +
+        (_ocr.banco ? ' Conferido com ' + _ocrPlural(_ocr.banco.length, 'código', 'códigos') + ' do estoque.'
+                    : ' Sem a lista de códigos do banco: nada foi conferido com o estoque.') +
         (n > 1 ? ' Marcados para adicionar em todas as fotos: <b>' + _ocrMarcadosNoLote() + '</b>.' : '');
 }
 function _ocrDefinirStatus(txt, erro) {
@@ -9384,6 +9386,9 @@ async function handlePostOcrLog(req, res, json, erro) {
 // Todos os códigos conhecidos do banco (catálogo completo + lista
 // personalizada), para a leitura por foto conferir o que leu.
 async function handleGetCodigos(req, res, json) {
+    // Sem o estoque carregado, só a lista personalizada seria enviada, e a leitura
+    // por foto marcaria quase tudo como "fora do estoque": melhor não enviar nada.
+    if (!_catalogoCompleto || !_catalogoCompleto.length) { json({ codigos: [] }); return; }
     const vistos = new Set();
     (_catalogoCompleto || []).forEach(it => { if (it && it.codigo != null) vistos.add(String(it.codigo)); });
     Object.keys(_lpEstoquesReais || {}).forEach(c => vistos.add(String(c)));

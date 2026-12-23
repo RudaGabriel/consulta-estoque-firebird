@@ -5,9 +5,9 @@
  *
  * @author Ruda Gabriel
  *
- * @version 2.30.0
+ * @version 2.31.0
  * @changelog
- *   2.30.0 - 2026-12-23 - Testes das cores escolhidas na leitura por foto.
+ *   2.31.0 - 2026-12-23 - Teste dos códigos enviados à leitura por foto.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * EXECUÇÃO:
@@ -1874,6 +1874,19 @@ describe("registro dos códigos digitados na leitura por foto (ocr-manual.log)",
         assert.ok(paleta.every((c) => ctx._ocrCorValida(c)));
         assert.equal(paleta[0], "#ffffff");
         assert.equal(paleta[11], "#000000");
+    });
+    test("servidor: sem o estoque carregado, a leitura por foto não recebe lista parcial", async () => {
+        const vm = require("node:vm");
+        const src = fsT.readFileSync(require("path").join(__dirname, "consulta-estoque.js"), "utf8");
+        const i = src.indexOf("async function handleGetCodigos("), f = src.indexOf("async function handleGetFavicon(", i);
+        assert.ok(i > 0 && f > i);
+        const ctx = { _catalogoCompleto: [], _lpEstoquesReais: { "08395": {} } };
+        vm.createContext(ctx);
+        vm.runInContext(src.slice(i, f), ctx);
+        const pedir = async () => { let r; await ctx.handleGetCodigos(null, null, (x) => { r = JSON.parse(JSON.stringify(x)); }); return r; };
+        assert.deepEqual(await pedir(), { codigos: [] });
+        ctx._catalogoCompleto = [{ codigo: "1175" }];
+        assert.deepEqual(await pedir(), { codigos: ["1175", "08395"] });
     });
     test("tela: o registro monta só os campos permitidos, sem imagem, e corta textos longos", () => {
         const ctx = montarEventoDaTela();
