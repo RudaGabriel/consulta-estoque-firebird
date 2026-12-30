@@ -12,12 +12,12 @@
 </p>
 
 <p align="center">
-  <img alt="sistema: v5.81.0" src="https://img.shields.io/badge/sistema-v5.81.0-2563EB?style=flat">
+  <img alt="sistema: v5.82.0" src="https://img.shields.io/badge/sistema-v5.82.0-2563EB?style=flat">
   <img alt="Node.js: 18+" src="https://img.shields.io/badge/Node.js-18%2B-339933?style=flat&logo=nodedotjs&logoColor=white">
   <img alt="plataforma: Windows (inicializador) e qualquer navegador" src="https://img.shields.io/badge/plataforma-Windows%20%28inicializador%29%20%C2%B7%20qualquer%20navegador-0078D4?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nd2hpdGUnPjxyZWN0IHg9JzMnIHk9JzMnIHdpZHRoPSc4JyBoZWlnaHQ9JzgnLz48cmVjdCB4PScxMycgeT0nMycgd2lkdGg9JzgnIGhlaWdodD0nOCcvPjxyZWN0IHg9JzMnIHk9JzEzJyB3aWR0aD0nOCcgaGVpZ2h0PSc4Jy8%2BPHJlY3QgeD0nMTMnIHk9JzEzJyB3aWR0aD0nOCcgaGVpZ2h0PSc4Jy8%2BPC9zdmc%2B&logoColor=white">
   <img alt="banco: somente leitura" src="https://img.shields.io/badge/banco-somente%20leitura-DC2626?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTEyIDIyczgtNCA4LTEwVjVsLTgtMy04IDN2N2MwIDYgOCAxMCA4IDEweicvPjxwYXRoIGQ9J205IDEyIDIgMiA0LTQnLz48L3N2Zz4%3D&logoColor=white">
   <img alt="funciona: sem internet" src="https://img.shields.io/badge/funciona-sem%20internet-0891B2?style=flat">
-  <img alt="testes: 271 passando" src="https://img.shields.io/badge/testes-271%20passando-22C55E?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTkgMnY2TDQgMTlhMiAyIDAgMCAwIDEuOCAzaDEyLjRhMiAyIDAgMCAwIDEuOC0zTDE1IDhWMicvPjxwYXRoIGQ9J004IDJoOCcvPjxwYXRoIGQ9J003IDE1aDEwJy8%2BPC9zdmc%2B&logoColor=white">
+  <img alt="testes: 274 passando" src="https://img.shields.io/badge/testes-274%20passando-22C55E?style=flat&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCc%2BPHBhdGggZD0nTTkgMnY2TDQgMTlhMiAyIDAgMCAwIDEuOCAzaDEyLjRhMiAyIDAgMCAwIDEuOC0zTDE1IDhWMicvPjxwYXRoIGQ9J004IDJoOCcvPjxwYXRoIGQ9J003IDE1aDEwJy8%2BPC9zdmc%2B&logoColor=white">
   <img alt="licença: proprietária" src="https://img.shields.io/badge/licen%C3%A7a-propriet%C3%A1ria-6B7280?style=flat">
 </p>
 
@@ -144,7 +144,7 @@ Para trocar o ícone que aparece na aba do navegador, coloque um arquivo chamado
 | Marcar um item como usado | Clique em **Usar** na linha. O código é copiado e o item vai para o fim da fila. |
 | Processar uma lista de pedidos | Clique em **Modo automático**, cole a lista e clique em **Iniciar**. Depois, clique em **Copiar resultado**. |
 | Cadastrar códigos por foto | No **Modo automático**, abra **Configurar lista** e clique em **Ler códigos por foto** (ou cole ou arraste as fotos). |
-| Mudar o banco, a porta ou o acréscimo sobre o custo | Clique no botão **Configurações** (ícone de ajustes, no canto superior direito) e depois em **Salvar**. |
+| Mudar o banco, a porta ou o acréscimo sobre o custo | Clique no botão **Configurações** (ícone de ajustes, no canto superior direito) e depois em **Salvar**. O acréscimo também pode ser mudado pela engrenagem ao lado de **Custo de compra**, no Modo Automático. |
 | Começar a fila de novo | Clique em **Limpar itens usados**. |
 
 ### Recursos da tela
@@ -219,7 +219,7 @@ Para cada linha nova (ou refeita), o sistema:
 | Opção | O que soma para chegar ao valor pedido |
 |---|---|
 | **Normal** (padrão) | O **preço de venda** de cada produto. |
-| **Custo de compra** | O **custo de compra + acréscimo** de cada produto (10% por padrão; altere em **Configurações > Acréscimo sobre o custo (%)**). Junta vários produtos (e repete o mesmo, se o estoque permitir) até chegar ao **valor exato ou acima** — nunca abaixo. Até **R$ 3,00 acima** é aceito automaticamente; mais que isso, o sistema **pergunta** se quer usar a combinação ou deixar a linha como não encontrada. Cada código sai com o valor usado: `268,00 DEBITO 10014(R$149,05) 10011(R$99,00) 10002(R$20,02)`. Produtos sem custo de compra no banco ficam de fora. |
+| **Custo de compra** | O **custo de compra + acréscimo** de cada produto (10% por padrão; altere pela **engrenagem** ao lado de **Custo de compra** ou em **Configurações > Acréscimo sobre o custo (%)**). Junta vários produtos (e repete o mesmo, se o estoque permitir) até chegar ao **valor exato ou acima** — nunca abaixo. Até **R$ 3,00 acima** é aceito automaticamente; mais que isso, o sistema **pergunta** se quer usar a combinação ou deixar a linha como não encontrada. Cada código sai com o valor usado: `268,00 DEBITO 10014(R$149,05) 10011(R$99,00) 10002(R$20,02)`. Produtos sem custo de compra no banco ficam de fora. |
 
 **Custo de compra superior ao preço de venda:** no modo custo, se um produto escolhido tem o custo de compra maior que o preço de venda, aparece um aviso com o custo, o valor usado (com o acréscimo), o preço atual, a diferença e a margem. Você decide:
 
@@ -359,7 +359,7 @@ O arquivo `config.json`, na pasta do sistema, é **opcional**: sem ele, o sistem
 | `portaEstoque` | `7888` | Porta HTTP da interface, de 1024 a 65535 (mudar exige reiniciar). |
 | `portaConsulta` | — | Nome antigo de `portaEstoque`, ainda aceito quando `portaEstoque` não existe. |
 | `estoqueMinimo` | `5` | De 0 a 9999. Itens abaixo desse valor só entram para completar a lista. Nas sugestões (Agrupar, Combinar e Modo Automático), um item só é usado se, depois do uso, o estoque continuar maior ou igual a esse valor. |
-| `margemCusto` | `10` | Acréscimo, em %, somado ao custo de compra no Modo Automático com o valor de referência **Custo de compra**. De 0 a 100, com até 2 casas decimais (na tela, a vírgula também vale). Vale para todos os computadores e é aplicado na hora, inclusive nas telas que já estavam abertas. |
+| `margemCusto` | `10` | Acréscimo, em %, somado ao custo de compra no Modo Automático com o valor de referência **Custo de compra**. De 0 a 100, com até 2 casas decimais (na tela, a vírgula também vale). Vale para todos os computadores e é aplicado na hora, inclusive nas telas que já estavam abertas. Também pode ser alterado pela engrenagem ao lado de **Custo de compra**, no Modo Automático. |
 | `maxItens` | `2000` | Itens enviados à interface, de 100 a 20.000. |
 | `proibidos` | `[]` | Termos a excluir das sugestões (a lista de fábrica é vazia). |
 
@@ -412,7 +412,7 @@ Ficam na mesma pasta do servidor:
 | `usados-estoque.json` | Códigos marcados como usados. |
 | `lista-personalizada.json` | A lista personalizada do Modo Automático. |
 | `ocr-manual.log` e `ocr-manual.anterior.log` | Registro dos códigos digitados na leitura por foto (uma linha por código, sem imagens). O arquivo é trocado ao passar de 1 MB. |
-| `*.corrompido-<número>` | Cópia de segurança, criada só se o `config.json`, o `usados-estoque.json` ou o `lista-personalizada.json` estiver corrompido ao iniciar. |
+| `*.corrompido-<número>` | Cópia de segurança, criada só se o `config.json`, o `usados-estoque.json` ou o `lista-personalizada.json` estiver corrompido (ao iniciar ou ao salvar). |
 
 Todos eles estão no `.gitignore` e nunca vão para o repositório (o `config.json` contém a senha do Firebird).
 
@@ -443,6 +443,7 @@ A gravação do `config.json`, do `usados-estoque.json` e do `lista-personalizad
 | POST | `/api/resetar-usados` | Limpa os usados. |
 | POST | `/api/atualizar` | Recarrega o estoque do banco. |
 | GET / POST | `/api/config` | Lê ou grava as configurações (a senha nunca é devolvida). |
+| POST | `/api/margem-custo` | Grava somente o acréscimo sobre o custo de compra (`margemCusto`). |
 | POST | `/api/encerrar` | Encerra o servidor gravando os dados pendentes. **Só aceita pedidos desta própria máquina.** |
 
 Todo `POST` exige o cabeçalho `X-Requested-With: XMLHttpRequest`, uma proteção contra sites externos que tentem enviar comandos pelo navegador.
@@ -467,7 +468,7 @@ Uma única biblioteca no servidor (`node-firebird`); o resto é o próprio Node.
 | Leitura por foto | `ocr-digitos.js` + redes próprias | 1.3.2 | Separação dos números na foto e leitura dos dígitos no navegador, sem internet |
 | Treino das redes | [PyTorch](https://pytorch.org) + MNIST (conjunto público de dígitos manuscritos) | — | Scripts de `ferramentas/ocr/` (fora do uso diário) |
 | Inicializador | `consulta-estoque.bat` (Windows) | 5.33.0 | Instala, verifica, inicia, reinicia automaticamente e encerra sem perder dados |
-| Testes | `node:test` + `node:assert` | Node 18+ | 271 testes com Firebird simulado |
+| Testes | `node:test` + `node:assert` | Node 18+ | 274 testes com Firebird simulado |
 | Capturas da tela | Playwright | — | Geram as imagens deste README, com um Firebird simulado (scripts de `ferramentas/capturas/`) |
 
 ---
@@ -482,7 +483,7 @@ node validar-client.js             # sintaxe do JavaScript da interface
 node --test consulta-estoque_test.js
 ```
 
-- **271 testes**, sem banco real: motor de cálculo, servidor (configuração, lista personalizada, SQL gerado, processamento do estoque, carga com um **Firebird simulado** e o registro dos códigos digitados na leitura por foto) e leitor por foto (redes, decisão e conferência com o banco).
+- **274 testes**, sem banco real: motor de cálculo, servidor (configuração, lista personalizada, SQL gerado, processamento do estoque, carga com um **Firebird simulado** e o registro dos códigos digitados na leitura por foto) e leitor por foto (redes, decisão e conferência com o banco).
 - A suíte **não conecta no banco, não abre porta e não grava nada na pasta do sistema** (só cria pastas temporárias do computador e as apaga ao final), por isso o `.bat` pode executá-la a cada inicialização.
 
 ---

@@ -5,11 +5,10 @@
  *
  * @author Ruda Gabriel
  *
- * @version 5.81.0
+ * @version 5.82.0
  * @changelog
- *   5.81.0 - 2026-12-23 - Leitura por foto: o resumo informa com quantos códigos
- *     do estoque a foto foi conferida; sem o estoque carregado, nada é marcado
- *     como "fora do estoque".
+ *   5.82.0 - 2026-12-30 - Engrenagem ao lado de "Custo de compra" para mudar a
+ *     porcentagem sem sair do Modo Automático.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * Servidor de relatório de estoque disponível (Firebird + Node.js).
@@ -2656,6 +2655,12 @@ td{padding:7px 12px;vertical-align:middle;overflow:hidden;text-overflow:ellipsis
 .auto-base-op small{color:var(--txt3);font-size:11px}
 .auto-base-op input{accent-color:var(--acc);margin:0}
 .auto-base-op:has(input:checked){border-color:var(--acc)}
+.margem-eng{padding:6px 8px}
+.margem-box{display:flex;flex-basis:100%;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;color:var(--txt2)}
+.margem-box[hidden]{display:none}
+.margem-box .cfg-inp{width:90px}
+.margem-aviso{font-size:11px;color:var(--txt3)}
+.margem-aviso.er{color:#ef5350}
 .auto-ttl{font-size:15px;font-weight:700;color:var(--acc);display:flex;align-items:center;justify-content:space-between}
 .auto-close{background:none;border:none;color:var(--txt2);font-size:18px;cursor:pointer;padding:2px 6px;border-radius:4px;line-height:1}
 .auto-close:hover{color:var(--txt);background:var(--bg3)}
@@ -3189,6 +3194,14 @@ html.perf-baixa .spin-svg{animation:sp 1.6s linear infinite!important}
         <input type="radio" name="autoBase" id="autoBaseCusto" value="custo" onchange="_salvarPrefBaseAuto()">
         <span>Custo de compra <small>(+<span id="autoMargemTxt">10</span>%)</small></span>
       </label>
+      <button class="btn btn-s btn-sm margem-eng" type="button" id="autoMargemBtn" onclick="_alternarMargemRapida()" title="Mudar a porcentagem sobre o custo de compra" aria-label="Mudar a porcentagem sobre o custo de compra" aria-expanded="false" aria-controls="autoMargemBox"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 7.5 19.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0-1.1-2.7H3.5a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 7.2l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 2.7-1.1V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.3.9z"/></svg></button>
+      <div class="margem-box" id="autoMargemBox" hidden>
+        <label for="autoMargemInp">Acr&eacute;scimo sobre o custo (%)</label>
+        <input class="cfg-inp" id="autoMargemInp" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="10" onkeydown="_teclaMargemRapida(event)">
+        <button class="btn btn-p btn-sm" type="button" id="autoMargemSalvar" onclick="_salvarMargemRapida()">Salvar</button>
+        <button class="btn btn-s btn-sm" type="button" onclick="_mostrarMargemRapida(false)">Cancelar</button>
+        <span class="margem-aviso" id="autoMargemAviso" role="status">De 0 a 100 (vazio: 10). Vale para todos os computadores.</span>
+      </div>
     </div>
     <div id="autoDecisoesCusto" class="cst-guardadas" style="display:none">
       <span id="autoDecisoesTxt"></span>
@@ -5195,6 +5208,7 @@ function _desarmarSentinela() {
 function abrirModoAuto() {
     var ov = document.getElementById('autoOv');
     if (!ov) return;
+    _mostrarMargemRapida(false);
     document.getElementById('autoInput').value  = '';
     document.getElementById('autoOutput').value = '';
     document.getElementById('autoResultWrap').style.display = 'none';
@@ -5603,6 +5617,101 @@ function _aplicarMargemNaTela() {
     var l = document.getElementById('autoBaseCustoLbl');
     if (l) l.title = 'Usa o custo de compra de cada produto acrescido de ' + _margemCustoTxt() + '% para chegar ao valor pedido';
 }
+// Lê o texto digitado como porcentagem: vazio vale o padrão (10); aceita vírgula
+// ou ponto; devolve null se não for um número de 0 a 100.
+function _lerMargemDigitada(texto) {
+    var t = texto == null ? '' : String(texto).trim();
+    if (t === '') return 10;
+    if (!/^[0-9]{1,3}([.,][0-9]{0,6})?$/.test(t)) return null;
+    var n = Number(t.replace(',', '.'));
+    if (!isFinite(n) || n < 0 || n > 100) return null;
+    return Math.round(n * 100) / 100;
+}
+// ── Engrenagem ao lado de "Custo de compra": muda a porcentagem sem sair do Modo Automático.
+var PRAZO_MARGEM_MS = 8000;
+var _margemEnviando = false;
+function _avisoMargem(texto, erro) {
+    var a = document.getElementById('autoMargemAviso');
+    if (!a) return;
+    a.textContent = texto;
+    a.className = 'margem-aviso' + (erro ? ' er' : '');
+}
+function _mostrarMargemRapida(abrir) {
+    var box = document.getElementById('autoMargemBox');
+    var btn = document.getElementById('autoMargemBtn');
+    if (!box || !btn) return;
+    box.hidden = !abrir;
+    btn.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+    if (!abrir) return;
+    var inp = document.getElementById('autoMargemInp');
+    inp.value = _margemCustoTxt();
+    _avisoMargem(_margemEnviando ? 'Salvando...' : 'De 0 a 100 (vazio: 10). Vale para todos os computadores.', false);
+    inp.focus();
+    inp.select();
+}
+// Durante o processamento o botão Iniciar fica desativado: a engrenagem deste computador
+// não muda a porcentagem no meio do cálculo.
+function _processandoAuto() {
+    var b = document.getElementById('autoIniciarBtn');
+    return !!(b && b.disabled);
+}
+function _alternarMargemRapida() {
+    var box = document.getElementById('autoMargemBox');
+    if (!box) return;
+    if (box.hidden && _processandoAuto()) { toast('Aguarde o processamento terminar para mudar a porcentagem.', 3000); return; }
+    _mostrarMargemRapida(box.hidden);
+}
+function _teclaMargemRapida(e) {
+    if (e.key === 'Enter') { e.preventDefault(); _salvarMargemRapida(); }
+}
+function _salvarMargemRapida() {
+    if (_margemEnviando) return;
+    if (_processandoAuto()) { _avisoMargem('Aguarde o processamento terminar.', true); return; }
+    var inp = document.getElementById('autoMargemInp');
+    var valor = _lerMargemDigitada(inp ? inp.value : '');
+    if (valor === null) { _avisoMargem('Valor inválido: informe um número de 0 a 100.', true); return; }
+    var botao = document.getElementById('autoMargemSalvar');
+    var corte = typeof AbortController === 'function' ? new AbortController() : null;
+    var prazo = null;
+    _margemEnviando = true;
+    if (botao) botao.disabled = true;
+    _avisoMargem('Salvando...', false);
+    function fim(r) {
+        if (!_margemEnviando) return;
+        _margemEnviando = false;
+        clearTimeout(prazo);
+        if (botao) botao.disabled = false;
+        if (!r || !r.ok) {
+            var msg = r && r.erro ? r.erro : 'Não foi possível salvar. Confira se o servidor está ligado e tente novamente.';
+            _avisoMargem(msg, true);
+            var box = document.getElementById('autoMargemBox');
+            if (box && box.hidden) toast(msg, 4000);
+            return;
+        }
+        _S.margemCusto = Number(r.margemCusto);
+        _aplicarMargemNaTela();
+        _mostrarMargemRapida(false);
+        toast('✓ Acréscimo sobre o custo: ' + _margemCustoTxt() + '%', 2500);
+    }
+    prazo = setTimeout(function() { if (corte) corte.abort(); fim(null); }, PRAZO_MARGEM_MS);
+    // Sem apiFetch: ele descarta o motivo do erro que o servidor envia com 400 ou 500.
+    fetch('/api/margem-custo', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        body:    JSON.stringify({ margemCusto: valor }),
+        signal:  corte ? corte.signal : undefined
+    }).then(function(r) { return r.json(); }).then(fim, function() { fim(null); });
+}
+// Com o campo aberto, Esc fecha só ele e devolve o foco à engrenagem.
+document.addEventListener('keydown', function(e) {
+    var box = document.getElementById('autoMargemBox');
+    if (e.key === 'Escape' && box && !box.hidden) {
+        _mostrarMargemRapida(false);
+        var btn = document.getElementById('autoMargemBtn');
+        if (btn) btn.focus();
+        e.stopPropagation();
+    }
+}, true);
 function _baseAutoCusto() {
     var r = document.getElementById('autoBaseCusto');
     return !!(r && r.checked);
@@ -7473,6 +7582,7 @@ function _parseListaPersonalizadaDetalhada(raw) {
 }
 
 function fecharModoAuto() {
+    _mostrarMargemRapida(false);
     var ov = document.getElementById('autoOv');
     if (ov) ov.classList.remove('on');
 }
@@ -7629,6 +7739,7 @@ function _rolarAteCopiarAuto() {
 }
 
 function iniciarModoAuto(faixaExtraOverride, tentativaExtensaoOverride) {
+    _mostrarMargemRapida(false);
     var inputEl  = document.getElementById('autoInput');
     var statusEl = document.getElementById('autoStatus');
     var btn      = document.getElementById('autoIniciarBtn');
@@ -7687,11 +7798,13 @@ function _iniciarModoAutoAposSync(faixaExtraOverride, tentativaExtensaoOverride)
     if (!raw) {
         statusEl.textContent = 'Cole a lista antes de iniciar.';
         statusEl.className   = 'auto-status er';
+        if (btn) btn.disabled = false;
         return;
     }
     if (!_itens || !_itens.length) {
         statusEl.textContent = 'Banco ainda n\u00e3o carregado. Aguarde e tente novamente.';
         statusEl.className   = 'auto-status er';
+        if (btn) btn.disabled = false;
         return;
     }
 
@@ -8943,10 +9056,7 @@ function salvarConfigs() {
     var httpPortVal = parseInt(_cfgGetVal('cfgPorta')  || '7888', 10);
     var estMinRaw   = _cfgGetVal('cfgEstMin');
     var estMinVal   = estMinRaw !== '' && estMinRaw != null ? parseFloat(estMinRaw) : 5;
-    var margemRaw   = _cfgGetVal('cfgMargem');
-    var margemTxt   = margemRaw == null ? '' : String(margemRaw).trim();
-    // Só números com vírgula ou ponto (letras como em "1e1" ou "0x10" são recusadas).
-    var margemVal   = margemTxt === '' ? 10 : (/[a-z]/i.test(margemTxt) ? NaN : Number(margemTxt.replace(',', '.')));
+    var margemVal   = _lerMargemDigitada(_cfgGetVal('cfgMargem'));
     var maxItensRaw = _cfgGetVal('cfgMaxItens');
     var maxItensVal = maxItensRaw !== '' && maxItensRaw != null ? parseInt(maxItensRaw, 10) : 2000;
 
@@ -8967,12 +9077,11 @@ function salvarConfigs() {
         if (btn) btn.disabled = false;
         return;
     }
-    if (!isFinite(margemVal) || margemVal < 0 || margemVal > 100) {
+    if (margemVal === null) {
         if (st) { st.textContent = 'Acr\u00e9scimo sobre o custo inv\u00e1lido (0\u2013100).'; st.className = 'cfg-status er'; }
         if (btn) btn.disabled = false;
         return;
     }
-    margemVal = Math.round(margemVal * 100) / 100;
     if (isNaN(maxItensVal) || maxItensVal < 100 || maxItensVal > 20000) {
         if (st) { st.textContent = 'M\u00e1x. itens inv\u00e1lido (100\u201320000).'; st.className = 'cfg-status er'; }
         if (btn) btn.disabled = false;
@@ -9878,6 +9987,45 @@ async function handlePostConfig(req, res, json, erro) {
     json({ ok: true, reiniciarNecessario, mensagem: msgs.join(" ") || "Configurações salvas com sucesso." });
 }
 
+// Grava só o acréscimo sobre o custo no config.json, mantendo as demais chaves
+// (inclusive a marca de detecção automática do servidor do banco). Se o arquivo
+// existe mas não pode ser lido, nada é gravado: escrever por cima apagaria a
+// conexão com o banco.
+function _gravarMargemCusto(caminho, margem) {
+    let atual = {};
+    if (fs.existsSync(caminho)) {
+        atual = _lerJsonPersistido(caminho, "config.json");
+        if (!atual || typeof atual !== "object" || Array.isArray(atual)) {
+            throw new Error("o config.json está ilegível; corrija-o antes de salvar");
+        }
+    }
+    atual.margemCusto = margem;
+    _gravarJsonAtomicoSync(caminho, atual);
+}
+
+// Muda somente o acréscimo sobre o custo (engrenagem do Modo Automático). A rota
+// /api/config exige o formulário completo e não serve para alterar um único valor.
+async function handlePostMargemCusto(req, res, json, erro) {
+    let corpo;
+    try { corpo = JSON.parse(await lerBody(req, 1024)); } catch (_) { erro("Conteúdo JSON inválido.", 400); return; }
+    const margem = _normalizarMargemCusto(corpo && corpo.margemCusto);
+    if (margem === null) { erro("Acr\u00e9scimo sobre o custo inv\u00e1lido (0\u2013" + MARGEM_CUSTO_MAXIMA + ").", 400); return; }
+    try {
+        _gravarMargemCusto(CONFIG_PATH, margem);
+    } catch (e) {
+        logErro("ERRO ao salvar o acr\u00e9scimo sobre o custo: " + e.message);
+        erro("Falha ao salvar o config.json: " + e.message, 500);
+        return;
+    }
+    if (margem !== _cfgVivo.margemCusto) {
+        _cfgVivo.margemCusto = margem;
+        _htmlCache = null;
+        logTs("Acr\u00e9scimo sobre o custo alterado para " + String(margem).replace(".", ",") + "%.");
+        emitirEventoSse("dados", { carregando: _carregando, total: _itensBrutos.length });
+    }
+    json({ ok: true, margemCusto: margem });
+}
+
 // ── Tabela de despacho ────────────────────────────────────────────────────────
 // Chave: "MÉTODO caminho". Adicionar uma rota nova = adicionar uma linha aqui
 // + a função handler correspondente acima — não toca em nenhuma rota existente.
@@ -9900,6 +10048,7 @@ const ROTAS = {
     "GET /api/status":                    handleGetStatus,
     "GET /api/config":                    handleGetConfig,
     "POST /api/config":                   handlePostConfig,
+    "POST /api/margem-custo":             handlePostMargemCusto,
     "POST /api/encerrar":                 handlePostEncerrar
 };
 
@@ -10055,6 +10204,9 @@ module.exports = {
     _parseJsonTolerante,
     _escolherFavicon,
     _sanitizarListaPersonalizada,
+    _gravarMargemCusto,
+    handlePostMargemCusto,
+    ROTAS,
     _normalizarCodigoNumerico,
     _codigoPadrao5Digitos,
     _valorColunaIndicaInativo,
