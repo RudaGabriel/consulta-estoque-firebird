@@ -5,9 +5,9 @@
  *
  * @author Ruda Gabriel
  *
- * @version 2.31.0
+ * @version 2.32.0
  * @changelog
- *   2.31.0 - 2026-12-23 - Teste dos códigos enviados à leitura por foto.
+ *   2.32.0 - 2026-12-30 - Testes da engrenagem da porcentagem sobre o custo.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * EXECUÇÃO:
@@ -2207,6 +2207,52 @@ describe("servidor — helpers puros", () => {
         assert.equal((await chamar(JSON.stringify({ margemCusto: 100 }))).novo.margemCusto, 100);
         const ausente = (await chamar(JSON.stringify({}))).novo.margemCusto;              // sem a chave: fica o valor atual
         assert.ok(Number.isFinite(ausente) && ausente >= 0 && ausente <= 100);
+    });
+
+    test("engrenagem: gravar o acréscimo preserva as demais chaves e não sobrescreve config ilegível", () => {
+        const pasta = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "margem-"));
+        const cfg = path.join(pasta, "config.json");
+        try {
+            srv._gravarMargemCusto(cfg, 12.5);                              // sem arquivo: cria só com o valor
+            assert.deepEqual(JSON.parse(fs.readFileSync(cfg, "utf8")), { margemCusto: 12.5 });
+            const base = { fbHost: "SERVIDOR", fbHostAuto: true, fbPort: 3051, proibidos: ["A"], margemCusto: 10 };
+            fs.writeFileSync(cfg, JSON.stringify(base));
+            srv._gravarMargemCusto(cfg, 7);
+            assert.deepEqual(JSON.parse(fs.readFileSync(cfg, "utf8")), { ...base, margemCusto: 7 });
+            for (const ruim of ["{ quebrado", "[]", "null"]) {
+                fs.writeFileSync(cfg, ruim);
+                assert.throws(() => srv._gravarMargemCusto(cfg, 7), /ilegível/, ruim);
+                assert.equal(fs.readFileSync(cfg, "utf8"), ruim);
+            }
+        } finally {
+            fs.rmSync(pasta, { recursive: true, force: true });
+        }
+    });
+
+    test("POST /api/margem-custo: rota registrada; valor inválido responde 400 sem gravar", async () => {
+        const { Readable } = require("node:stream");
+        assert.equal(srv.ROTAS["POST /api/margem-custo"], srv.handlePostMargemCusto);
+        for (const ruim of ["{", "{}", "null", '{"margemCusto":101}', '{"margemCusto":"abc"}']) {
+            let resposta = null, codigo = 0;
+            await srv.handlePostMargemCusto(Readable.from([Buffer.from(ruim)]), null,
+                (d) => { resposta = d; }, (m, c) => { codigo = c; });
+            assert.equal(codigo, 400, ruim);
+            assert.equal(resposta, null, ruim);
+        }
+    });
+
+    test("tela: a porcentagem digitada aceita vírgula, vazio vale 10 e o inválido é recusado", () => {
+        const src = fs.readFileSync(path.join(__dirname, "consulta-estoque.js"), "utf8");
+        const a = src.indexOf("function _lerMargemDigitada("), b = src.indexOf("\n}", a);
+        const vm = require("node:vm");
+        assert.ok(a > 0 && b > a);
+        const ctx = {};
+        vm.createContext(ctx);
+        vm.runInContext(src.slice(a, b + 2), ctx);
+        [["", 10], [null, 10], ["0", 0], ["100", 100], ["12,5", 12.5], ["12.555", 12.56], [" 8 ", 8], ["12,", 12]]
+            .forEach(([t, v]) => assert.equal(ctx._lerMargemDigitada(t), v, String(t)));
+        ["101", "-1", "abc", "1e1", "0x10", "10%", "1 0", ",5"]
+            .forEach(t => assert.equal(ctx._lerMargemDigitada(t), null, t));
     });
 
     test("cópia embutida do engine (_ENGINE_SRC) é idêntica a estoque-engine.js", () => {
