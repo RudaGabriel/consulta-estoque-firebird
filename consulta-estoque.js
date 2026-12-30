@@ -5,10 +5,10 @@
  *
  * @author Ruda Gabriel
  *
- * @version 5.82.0
+ * @version 5.83.0
  * @changelog
- *   5.82.0 - 2026-12-30 - Engrenagem ao lado de "Custo de compra" para mudar a
- *     porcentagem sem sair do Modo Automático.
+ *   5.83.0 - 2026-12-30 - Leitura por foto: a folha deitada ou de cabeça para
+ *     baixo aparece e é lida em pé.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * Servidor de relatório de estoque disponível (Firebird + Node.js).
@@ -6559,7 +6559,9 @@ function _ocrEmLeitura() {
 }
 
 // ── Abrir a imagem e ler (uma foto por vez, cedendo a vez à tela) ────────────
-function _ocrDecodificar(arquivo) {
+// "rotacao" (0, 90, 180 ou 270 graus, sentido horário) põe em pé a folha que o
+// leitor encontrou deitada ou de cabeça para baixo.
+function _ocrDecodificar(arquivo, rotacao) {
     return new Promise(function(resolve, reject) {
         var url, im = new Image();
         try { url = URL.createObjectURL(arquivo); } catch (e) { reject(e); return; }
@@ -6570,11 +6572,18 @@ function _ocrDecodificar(arquivo) {
                 if (!iw || !ih) { var v = new Error('A imagem está vazia.'); v.decodificacao = true; reject(v); return; }
                 var esc = Math.min(1, OCR_LADO_ANALISE / Math.max(iw, ih));
                 var w = Math.max(1, Math.round(iw * esc)), h = Math.max(1, Math.round(ih * esc));
-                var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+                var deLado = rotacao === 90 || rotacao === 270;
+                var cv = document.createElement('canvas'); cv.width = deLado ? h : w; cv.height = deLado ? w : h;
                 var cx = cv.getContext('2d');
                 if (!cx) { var v2 = new Error('O navegador não conseguiu preparar a imagem.'); v2.decodificacao = true; reject(v2); return; }
-                cx.drawImage(im, 0, 0, w, h);
-                cv.origW = iw; cv.origH = ih;
+                if (rotacao) {
+                    cx.translate(cv.width / 2, cv.height / 2);
+                    cx.rotate(rotacao * Math.PI / 180);
+                    cx.drawImage(im, -w / 2, -h / 2, w, h);
+                } else {
+                    cx.drawImage(im, 0, 0, w, h);
+                }
+                cv.origW = deLado ? ih : iw; cv.origH = deLado ? iw : ih;
                 resolve(cv);
             } catch (e) { e.decodificacao = true; reject(e); }
         };
@@ -6591,7 +6600,10 @@ function _ocrDecodificar(arquivo) {
 function _ocrObterImagem(foto) {
     if (_ocr.imagemFoto === foto && _ocr.imagem) return Promise.resolve(_ocr.imagem);
     if (!foto.promessaImagem) {
-        foto.promessaImagem = _ocrDecodificar(foto.arquivo).then(function(cv) {
+        var giro = foto.rotacao || 0;
+        foto.promessaImagem = _ocrDecodificar(foto.arquivo, giro).then(function(cv) {
+            // A leitura girou a folha enquanto a imagem era preparada: prepara de novo.
+            if ((foto.rotacao || 0) !== giro) return _ocrObterImagem(foto);
             foto.promessaImagem = null;
             foto.largura = cv.origW; foto.altura = cv.origH;
             foto.largAnalise = cv.width; foto.altAnalise = cv.height;
@@ -6672,6 +6684,12 @@ function _ocrProximaDaFila() {
             c._marcado = c.status !== 'ilegivel';
         });
         foto.codigos = cods; foto.detectados = cods.length; foto.estado = 'pronta';
+        // Folha lida girada: a imagem é preparada de novo na mesma posição das marcas.
+        if (res.rotacao) {
+            foto.rotacao = ((foto.rotacao || 0) + res.rotacao) % 360;
+            foto.promessaImagem = null;
+            if (_ocr.imagemFoto === foto) { _ocr.imagem = null; _ocr.imagemFoto = null; _ocr.zoom = 1; }
+        }
     }).catch(function(e) {
         if (seq !== _ocr.seq) return;
         foto.estado = 'erro';
@@ -7221,7 +7239,7 @@ function _ocrMontarEvento(it, cod) {
         origemPosicao: b ? (c.manual ? 'clique' : 'leitor') : 'sem',
         noEstoque: _ocr.bancoSet ? !!_ocr.bancoSet[_ocrSemZeros(cod)] : null,
         foto: { nome: String(f.nome || '').slice(0, 80), tamanho: f.tamanho, largura: f.largAnalise, altura: f.altAnalise,
-                larguraOriginal: f.largura, alturaOriginal: f.altura,
+                larguraOriginal: f.largura, alturaOriginal: f.altura, rotacao: f.rotacao || 0,
                 indice: it.fi + 1, total: _ocr.fotos.length, detectados: f.detectados }
     };
 }
@@ -9414,7 +9432,7 @@ function _higienizarEventosOcr(bruto) {
                 largura: _ocrInteiro(f.largura, 1, 100000),
                 altura: _ocrInteiro(f.altura, 1, 100000),
                 larguraOriginal: _ocrInteiro(f.larguraOriginal, 1, 100000),
-                alturaOriginal: _ocrInteiro(f.alturaOriginal, 1, 100000),
+                alturaOriginal: _ocrInteiro(f.alturaOriginal, 1, 100000), rotacao: _ocrInteiro(f.rotacao, 0, 270),
                 indice: _ocrInteiro(f.indice, 1, 999),
                 total: _ocrInteiro(f.total, 1, 999),
                 detectados: _ocrInteiro(f.detectados, 0, 100000)

@@ -5,9 +5,9 @@
  *
  * @author Ruda Gabriel
  *
- * @version 2.32.0
+ * @version 2.33.0
  * @changelog
- *   2.32.0 - 2026-12-30 - Testes da engrenagem da porcentagem sobre o custo.
+ *   2.33.0 - 2026-12-30 - Testes do giro da folha na leitura por foto.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * EXECUÇÃO:
@@ -1596,6 +1596,21 @@ describe("leitura de códigos por foto (ocr-digitos.js)", () => {
         assert.match(corpo, /caixas desmarcadas/);
         assert.match(corpo, /Prosseguir/);
     });
+    test("_girar: 90, 180 e 270 graus no sentido horário", () => {
+        // imagem 3x2: pontos 1 2 3 na primeira linha e 4 5 6 na segunda
+        const data = new Uint8ClampedArray(24);
+        [1, 2, 3, 4, 5, 6].forEach((v, i) => { data[i * 4] = v; });
+        const ver = g => { const r = OCR._girar({ width: 3, height: 2, data }, g); return [r.width, r.height, Array.from(r.data).filter((_, i) => i % 4 === 0)]; };
+        assert.deepEqual(ver(90), [2, 3, [4, 1, 5, 2, 6, 3]]);
+        assert.deepEqual(ver(180), [3, 2, [6, 5, 4, 3, 2, 1]]);
+        assert.deepEqual(ver(270), [2, 3, [3, 6, 2, 5, 1, 4]]);
+    });
+    test("_qualidade: ilegível e leitura curta contam como zero", () => {
+        const c = (texto, status, confianca) => ({ texto, status, confianca });
+        assert.equal(OCR._qualidade([]), 0);
+        assert.equal(OCR._qualidade([c("1234", "ok", 1), c("11", "duvida", 1), c("1234", "ilegivel", 1), c("567", "duvida", 0.5)]), 0.375);
+    });
+
     test("lerImagem: folha em branco não tem códigos; imagem inválida é recusada", async () => {
         const W = 200, H = 150, d = new Uint8ClampedArray(W * H * 4).fill(235);
         const r = await OCR.lerImagem({ width: W, height: H, data: d }, {});
@@ -1635,7 +1650,7 @@ describe("registro dos códigos digitados na leitura por foto (ocr-manual.log)",
         assert.deepEqual(Object.keys(h.eventos[0]).sort(),
             ["alternativas", "codigo", "confianca", "foto", "lido", "noEstoque", "origemPosicao", "posicao", "status", "tipo"]);
         assert.deepEqual(Object.keys(h.eventos[0].foto).sort(),
-            ["altura", "alturaOriginal", "detectados", "indice", "largura", "larguraOriginal", "nome", "tamanho", "total"]);
+            ["altura", "alturaOriginal", "detectados", "indice", "largura", "larguraOriginal", "nome", "rotacao", "tamanho", "total"]);
     });
     test("_higienizarEventosOcr: tipo desconhecido, item inválido e código sem dígitos são descartados e contados", () => {
         const h = srv._higienizarEventosOcr([
@@ -1910,7 +1925,7 @@ describe("registro dos códigos digitados na leitura por foto (ocr-manual.log)",
         assert.deepEqual(e.posicao, { x: 10, y: 21, w: 30, h: 40 });
         assert.equal(e.origemPosicao, "leitor");
         assert.deepEqual(Object.keys(e.foto).sort(),
-            ["altura", "alturaOriginal", "detectados", "indice", "largura", "larguraOriginal", "nome", "tamanho", "total"]);
+            ["altura", "alturaOriginal", "detectados", "indice", "largura", "larguraOriginal", "nome", "rotacao", "tamanho", "total"]);
         // o servidor aceita exatamente o que a tela monta
         const h = srv._higienizarEventosOcr([e]);
         assert.equal(h.eventos.length, 1);
