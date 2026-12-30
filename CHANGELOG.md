@@ -12,8 +12,8 @@ Versões anteriores às listadas não estão no histórico deste repositório.
 - [`consulta-estoque.js`](#consulta-estoquejs): Servidor e interface web. Versão atual **5.83.0**.
 - [`estoque-engine.js`](#estoque-enginejs): Motor de cálculo (Agrupar, Combinar, Modo Automático). Versão atual **1.16.0**.
 - [`consulta-estoque.bat`](#consulta-estoquebat): Inicializador para Windows. Versão atual **5.33.0**.
-- [`consulta-estoque_test.js`](#consulta-estoque_testjs): Suíte de testes. Versão atual **2.33.0**.
-- [`ocr-digitos.js`](#ocr-digitosjs): Leitor de códigos escritos à mão numa foto. Versão atual **1.4.0**.
+- [`consulta-estoque_test.js`](#consulta-estoque_testjs): Suíte de testes. Versão atual **2.34.0**.
+- [`ocr-digitos.js`](#ocr-digitosjs): Leitor de códigos escritos à mão numa foto. Versão atual **1.5.0**.
 - [`ocr-digitos-modelos.js`](#ocr-digitos-modelosjs): Redes neurais treinadas do leitor. Versão atual **1.3.0**.
 - [`ferramentas/ocr/`](#ferramentasocr): Scripts de treino do leitor. Versão atual **1.2.0**.
 - [`ferramentas/capturas/`](#ferramentascapturas): Scripts das capturas de tela e do banner do README. Versão atual **1.0.1**.
@@ -1409,6 +1409,12 @@ Passa a rodar as verificacoes de integridade
 
 _Suíte de testes_
 
+### 2.34.0 (2026-12-30)
+
+```text
+Testes do aviso de código não lido na leitura por foto.
+```
+
 ### 2.33.0 (2026-12-30)
 
 ```text
@@ -1738,6 +1744,13 @@ Testes de regressão para o bug "Agrupar não
 ## ocr-digitos.js
 
 _Leitor de códigos escritos à mão numa foto_
+
+### 1.5.0 (2026-12-30)
+
+```text
+Um trecho de uma coluna que ficou sem leitura, mas tem tamanho de número, passa a
+aparecer circulado como "não lido", em vez de sumir.
+```
 
 ### 1.4.0 (2026-12-30)
 
