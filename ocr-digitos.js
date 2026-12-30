@@ -3,10 +3,10 @@
  *
  * @author Ruda Gabriel
  *
- * @version 1.4.0
+ * @version 1.5.0
  * @changelog
- *   1.4.0 - 2026-12-30 - Folha deitada ou de cabeça para baixo é reconhecida
- *     e lida na posição certa.
+ *   1.5.0 - 2026-12-30 - Tinta de uma coluna que ficou sem leitura, mas tem
+ *     tamanho de número, passa a ser apontada como "não lido".
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * USO (navegador ou Node):
@@ -19,6 +19,8 @@
  *     status: "ok" (lido com segurança e conferido no banco), "corrigido"
  *             (ajustado pelo banco), "duvida" (lido, mas com baixa
  *             confiança), "ilegivel".
+ *     perdido: true no item "ilegivel" sem texto que marca tinta de uma coluna
+ *             que ficou sem leitura (só a caixa).
  *     caixa:  { x, y, w, h } nas coordenadas da imagem lida.
  *   resultado.rotacao  → 0, 90, 180 ou 270: giro no sentido horário aplicado
  *             à imagem antes da leitura (as caixas já consideram o giro).
@@ -720,6 +722,65 @@
     // Compatível com a versão anterior: uma hipótese só.
     function _decidirCodigo(probs, existe) { return _decidirHipoteses([{ probs: probs, pen: 0 }], existe); }
 
+    // ── Código de uma coluna que ficou sem leitura ───────────────────────────
+    // Recebe os pedaços de tinta descartados e os códigos emitidos (caixas
+    // {x, y, w, h}; os pedaços com "naBorda") e a altura do dígito. Devolve as
+    // caixas que merecem o aviso de "não lido", com "indice": a posição, na
+    // lista de emitidos (ordem da folha), onde cada uma deve entrar.
+    function _avisosPerdidos(pedacos, emitidos, Hd) {
+        var colunas = [];
+        emitidos.forEach(function (e, i) {
+            var cx = e.x + e.w / 2, col = null;
+            for (var c = 0; c < colunas.length; c++) if (Math.abs(colunas[c].cx - cx) < Hd * 2.2) { col = colunas[c]; break; }
+            if (!col) { col = { cx: cx, itens: [] }; colunas.push(col); }
+            col.itens.push({ e: e, i: i });
+            col.cx = col.itens.reduce(function (s, q) { return s + q.e.x + q.e.w / 2; }, 0) / col.itens.length;
+        });
+        colunas = colunas.filter(function (c) { return c.itens.length >= 3; });
+        colunas.forEach(function (c) {
+            var x0 = c.itens.map(function (q) { return q.e.x; }).sort(function (a, b) { return a - b; });
+            var x1 = c.itens.map(function (q) { return q.e.x + q.e.w; }).sort(function (a, b) { return a - b; });
+            c.x0 = x0[x0.length >> 1]; c.x1 = x1[x1.length >> 1];
+        });
+        function mesmaLinha(a, b) {
+            return Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) >= Math.min(a.h, b.h) * 0.5;
+        }
+        function vao(a, b) { return Math.max(b.x - (a.x + a.w), a.x - (b.x + b.w)); }
+        function unir(a, b) {
+            var x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
+            return { x: x, y: y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y };
+        }
+        var avisos = [];
+        colunas.forEach(function (col) {
+            var grupos = [];
+            pedacos.filter(function (p) {
+                var cx = p.x + p.w / 2;
+                return !p.naBorda && p.h >= Hd * 0.6 && p.h <= Hd * 2.2 && cx >= col.x0 - Hd * 1.5 && cx <= col.x1 + Hd * 1.5;
+            }).sort(function (a, b) { return a.x - b.x; }).forEach(function (p) {
+                for (var g = 0; g < grupos.length; g++) {
+                    if (mesmaLinha(grupos[g], p) && vao(grupos[g], p) < Hd * 2) { grupos[g] = unir(grupos[g], p); return; }
+                }
+                grupos.push({ x: p.x, y: p.y, w: p.w, h: p.h });
+            });
+            // De cima para baixo, para os avisos saírem na ordem da folha.
+            grupos.sort(function (a, b) { return a.y - b.y; }).forEach(function (g) {
+                if (g.w < Hd * 1.5 || g.w > Hd * 7) return;              // sujeira ou mancha larga
+                // Já há um código nesta linha (o pedaço é parte dele): não avisa.
+                // Na própria coluna a folga é maior; um código de outra coluna só
+                // conta se estiver encostado (senão esconderia o perdido ao lado).
+                function junto(o, folga) { return mesmaLinha(o, g) && vao(o, g) < folga; }
+                if (col.itens.some(function (q) { return junto(q.e, Hd * 2); }) ||
+                    emitidos.some(function (e) { return junto(e, Hd * 0.5); }) ||
+                    avisos.some(function (a) { return junto(a, Hd * 0.5); })) return;
+                var indice = col.itens[col.itens.length - 1].i + 1;
+                for (var k = 0; k < col.itens.length; k++) if (col.itens[k].e.y > g.y) { indice = col.itens[k].i; break; }
+                g.indice = indice;
+                avisos.push(g);
+            });
+        });
+        return avisos;
+    }
+
     // ── API ──────────────────────────────────────────────────────────────────
     // Lê a imagem na posição em que ela está. Com opcoes.amostra, lê só essa
     // quantidade de palavras, espalhadas pela folha (para comparar posições).
@@ -785,6 +846,8 @@
                 function _confirmada(l) { return l.dec.status === "ok" || l.dec.status === "corrigido"; }
 
                 var codigos = [], idx = 0, inv = 1 / red.escala;
+                var emitidos = [], pedacos = [];              // para o aviso de código não lido
+                function _caixa(p) { return { x: Math.round(p.x * inv), y: Math.round(p.y * inv), w: Math.round(p.w * inv), h: Math.round(p.h * inv) }; }
                 function passo() {
                     try {
                         var fim = Math.min(ordem.length, idx + 8);
@@ -801,29 +864,51 @@
                             if ((p.suspeito || p.cortado) && dec.status !== "ilegivel") dec.status = "duvida";
                             // Sobra solta fora das colunas (borda da foto, objeto ao
                             // lado do papel) ou pedaço de 1–2 "dígitos" ilegível:
-                            // não é código, então não vira círculo vermelho.
-                            if (dec.status === "ilegivel" && (p.tamColuna < 3 || probs.length <= 2)) continue;
+                            // não é código. Vai para "pedacos", e só é circulado se, junto
+                            // com o que estiver ao lado, tiver o tamanho de um número.
+                            if (dec.status === "ilegivel" && (p.tamColuna < 3 || probs.length <= 2)) { pedacos.push(p); continue; }
                             // Código de 1–2 dígitos é raro: nunca "certo". Vindo de um glifo
                             // só (letra, traço), nem é código.
                             if (dec.texto.length <= 2) {
-                                if (p.glifos.length < 2) continue;
+                                if (p.glifos.length < 2) { pedacos.push(p); continue; }
                                 if (dec.status === "ok" || dec.status === "corrigido") dec.status = "duvida";
                             }
                             // Na borda da foto, ou sozinho numa "coluna" de 1–2 itens (texto
                             // solto, letras escritas de lado): só fica se o estoque confirmou.
                             // (O código com dígito cortado pela borda fica: ele está numa coluna.)
-                            if (((p.naBorda && !p.cortado) || p.tamColuna < 3) && dec.status !== "ok" && dec.status !== "corrigido") continue;
+                            if (((p.naBorda && !p.cortado) || p.tamColuna < 3) && dec.status !== "ok" && dec.status !== "corrigido") { pedacos.push(p); continue; }
+                            emitidos.push(p);
                             codigos.push({
                                 texto: dec.texto, confianca: Math.round(dec.confianca * 1000) / 1000,
                                 status: dec.status, alternativas: dec.alternativas,
                                 // Só vale se a leitura continuou como estava: rebaixada (cortada,
                                 // suspeita ou ilegível), é leitura incerta e não "lida".
                                 foraDoEstoque: !!dec.foraDoEstoque && dec.status === "duvida" && !p.suspeito && !p.cortado,
-                                caixa: { x: Math.round(p.x * inv), y: Math.round(p.y * inv), w: Math.round(p.w * inv), h: Math.round(p.h * inv) }
+                                caixa: _caixa(p)
                             });
                         }
                         aoProgredir(0.25 + 0.75 * (idx / Math.max(1, ordem.length)), "Lendo os números (" + idx + " de " + ordem.length + ")...");
                         if (idx < ordem.length) { setTimeout(passo, 0); return; }
+                        // Na leitura por amostra (comparação de posições) não há aviso.
+                        if (!(opcoes.amostra > 0)) {
+                            // Mancha escura não é número: fica de fora.
+                            var soltas = seg.palavrasDescartadas.filter(function (p) {
+                                var tintaG = 0, caixaG = 0;
+                                p.glifos.forEach(function (g) { tintaG += g.area || 0; caixaG += g.w * g.h; });
+                                return !caixaG || tintaG / caixaG < 0.55;
+                            });
+                            // Do fim para o começo, para as posições continuarem valendo.
+                            // Invertida antes de ordenar: avisos com a mesma posição
+                            // (fim de uma coluna e começo da outra) mantêm a ordem.
+                            _avisosPerdidos(pedacos.concat(soltas), emitidos, seg.Hd)
+                                .reverse().sort(function (a, b) { return b.indice - a.indice; })
+                                .forEach(function (a) {
+                                    codigos.splice(a.indice, 0, {
+                                        texto: "", confianca: 0, status: "ilegivel", alternativas: [],
+                                        foraDoEstoque: false, perdido: true, caixa: _caixa(a)
+                                    });
+                                });
+                        }
                         resolve({ codigos: codigos, alturaDigito: Math.round(seg.Hd * inv) });
                     } catch (e) { reject(e); }
                 }
@@ -853,6 +938,8 @@
     // Quanto a leitura parece de números de verdade (0 a 1): confiança média,
     // contando como zero o que ficou ilegível ou curto demais.
     function _qualidade(codigos) {
+        // Os avisos de "não lido" acrescentados depois não entram na média.
+        codigos = codigos.filter(function (c) { return !c.perdido; });
         if (!codigos.length) return 0;
         var soma = 0;
         codigos.forEach(function (c) {
@@ -914,7 +1001,7 @@
 
     var api = {
         lerImagem: lerImagem,
-        _girar: _girar, _qualidade: _qualidade,
+        _girar: _girar, _qualidade: _qualidade, _avisosPerdidos: _avisosPerdidos,
         MODELOS: [],
         // expostos para testes
         _segmentar: _segmentar, _reduzir: _reduzir, _mapaTinta: _mapaTinta,

@@ -5,9 +5,9 @@
  *
  * @author Ruda Gabriel
  *
- * @version 2.33.0
+ * @version 2.34.0
  * @changelog
- *   2.33.0 - 2026-12-30 - Testes do giro da folha na leitura por foto.
+ *   2.34.0 - 2026-12-30 - Testes do aviso de código não lido na leitura por foto.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * EXECUÇÃO:
@@ -1596,6 +1596,46 @@ describe("leitura de códigos por foto (ocr-digitos.js)", () => {
         assert.match(corpo, /caixas desmarcadas/);
         assert.match(corpo, /Prosseguir/);
     });
+    // Coluna de três códigos lidos; a altura do dígito usada é 36.
+    const cx = (x, y, w, h) => ({ x, y, w, h });
+    const colunaLida = x => [cx(x, 90, 100, 45), cx(x, 330, 100, 45), cx(x, 420, 100, 45)];
+
+    test("_avisosPerdidos: número partido em dois vira um único aviso, na ordem da folha", () => {
+        const r = OCR._avisosPerdidos([cx(247, 226, 49, 47), cx(355, 229, 72, 39)], colunaLida(270), 36);
+        assert.deepEqual(r, [{ x: 247, y: 226, w: 180, h: 47, indice: 1 }]);
+    });
+
+    test("_avisosPerdidos: pedaço largo descartado é avisado, inclusive no fim da coluna", () => {
+        const r = OCR._avisosPerdidos([cx(285, 719, 109, 49)], colunaLida(280), 36);
+        assert.deepEqual(r, [{ x: 285, y: 719, w: 109, h: 49, indice: 3 }]);
+    });
+
+    test("_avisosPerdidos: sujeira, borda, mancha larga e coluna curta não geram aviso", () => {
+        const col = colunaLida(280);
+        assert.equal(OCR._avisosPerdidos([cx(298, 227, 20, 20)], col, 36).length, 0);
+        assert.equal(OCR._avisosPerdidos([cx(300, 227, 40, 40)], col, 36).length, 0);
+        assert.equal(OCR._avisosPerdidos([Object.assign(cx(285, 227, 90, 45), { naBorda: true })], col, 36).length, 0);
+        assert.equal(OCR._avisosPerdidos([cx(150, 227, 400, 45)], col, 36).length, 0);
+        assert.equal(OCR._avisosPerdidos([cx(285, 227, 90, 45)], col.slice(0, 2), 36).length, 0);
+        assert.equal(OCR._avisosPerdidos([cx(700, 227, 90, 45)], col, 36).length, 0);
+    });
+
+    test("_avisosPerdidos: pedaço ao lado de um código já lido não gera aviso", () => {
+        assert.equal(OCR._avisosPerdidos([cx(385, 332, 60, 40)], colunaLida(280), 36).length, 0);
+    });
+
+    test("_avisosPerdidos: coluna vizinha não esconde o aviso, e a ordem é a da folha", () => {
+        // Colunas apertadas: 280..380 e 440..540 (vão de 60, menor que o dobro de 36).
+        const duas = colunaLida(280).concat([cx(440, 90, 100, 45), cx(440, 227, 100, 45), cx(440, 420, 100, 45)]);
+        assert.deepEqual(OCR._avisosPerdidos([cx(285, 227, 90, 45)], duas, 36), [{ x: 285, y: 227, w: 90, h: 45, indice: 1 }]);
+        const r = OCR._avisosPerdidos([cx(285, 560, 90, 45), cx(285, 500, 90, 45)], colunaLida(280), 36);
+        assert.deepEqual(r.map(a => [a.y, a.indice]), [[500, 3], [560, 3]]);
+    });
+
+    test("_qualidade: o aviso de não lido não baixa a média", () => {
+        assert.equal(OCR._qualidade([{ texto: "1234", status: "ok", confianca: 1 }, { texto: "", status: "ilegivel", confianca: 0, perdido: true }]), 1);
+    });
+
     test("_girar: 90, 180 e 270 graus no sentido horário", () => {
         // imagem 3x2: pontos 1 2 3 na primeira linha e 4 5 6 na segunda
         const data = new Uint8ClampedArray(24);
