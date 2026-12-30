@@ -9,11 +9,11 @@ Versões anteriores às listadas não estão no histórico deste repositório.
 
 ## Arquivos
 
-- [`consulta-estoque.js`](#consulta-estoquejs): Servidor e interface web. Versão atual **5.82.0**.
+- [`consulta-estoque.js`](#consulta-estoquejs): Servidor e interface web. Versão atual **5.83.0**.
 - [`estoque-engine.js`](#estoque-enginejs): Motor de cálculo (Agrupar, Combinar, Modo Automático). Versão atual **1.16.0**.
 - [`consulta-estoque.bat`](#consulta-estoquebat): Inicializador para Windows. Versão atual **5.33.0**.
-- [`consulta-estoque_test.js`](#consulta-estoque_testjs): Suíte de testes. Versão atual **2.32.0**.
-- [`ocr-digitos.js`](#ocr-digitosjs): Leitor de códigos escritos à mão numa foto. Versão atual **1.3.2**.
+- [`consulta-estoque_test.js`](#consulta-estoque_testjs): Suíte de testes. Versão atual **2.33.0**.
+- [`ocr-digitos.js`](#ocr-digitosjs): Leitor de códigos escritos à mão numa foto. Versão atual **1.4.0**.
 - [`ocr-digitos-modelos.js`](#ocr-digitos-modelosjs): Redes neurais treinadas do leitor. Versão atual **1.3.0**.
 - [`ferramentas/ocr/`](#ferramentasocr): Scripts de treino do leitor. Versão atual **1.2.0**.
 - [`ferramentas/capturas/`](#ferramentascapturas): Scripts das capturas de tela e do banner do README. Versão atual **1.0.1**.
@@ -33,6 +33,13 @@ Versões anteriores às listadas não estão no histórico deste repositório.
 ## consulta-estoque.js
 
 _Servidor e interface web_
+
+### 5.83.0 (2026-12-30)
+
+```text
+Leitura por foto: a folha deitada ou de cabeça para baixo aparece e é lida em pé.
+O ocr-manual.log passa a registrar o giro aplicado.
+```
 
 ### 5.82.0 (2026-12-30)
 
@@ -1402,6 +1409,12 @@ Passa a rodar as verificacoes de integridade
 
 _Suíte de testes_
 
+### 2.33.0 (2026-12-30)
+
+```text
+Testes do giro da folha na leitura por foto.
+```
+
 ### 2.32.0 (2026-12-30)
 
 ```text
@@ -1725,6 +1738,14 @@ Testes de regressão para o bug "Agrupar não
 ## ocr-digitos.js
 
 _Leitor de códigos escritos à mão numa foto_
+
+### 1.4.0 (2026-12-30)
+
+```text
+Folha deitada ou de cabeça para baixo é reconhecida pela leitura ruim na posição
+original; o leitor compara as outras três posições numa amostra e lê a melhor.
+As folhas já em pé são lidas como antes.
+```
 
 ### 1.3.2 (2026-12-23)
 

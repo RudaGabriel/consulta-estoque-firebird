@@ -3,10 +3,10 @@
  *
  * @author Ruda Gabriel
  *
- * @version 1.3.2
+ * @version 1.4.0
  * @changelog
- *   1.3.2 - 2026-12-23 - Leitura cortada, suspeita ou ilegível não é mais marcada
- *     como lida fora do estoque (fica como leitura incerta).
+ *   1.4.0 - 2026-12-30 - Folha deitada ou de cabeça para baixo é reconhecida
+ *     e lida na posição certa.
  * Histórico completo das versões: CHANGELOG.md no repositório.
  *
  * USO (navegador ou Node):
@@ -19,7 +19,9 @@
  *     status: "ok" (lido com segurança e conferido no banco), "corrigido"
  *             (ajustado pelo banco), "duvida" (lido, mas com baixa
  *             confiança), "ilegivel".
- *     caixa:  { x, y, w, h } nas coordenadas da imagem original.
+ *     caixa:  { x, y, w, h } nas coordenadas da imagem lida.
+ *   resultado.rotacao  → 0, 90, 180 ou 270: giro no sentido horário aplicado
+ *             à imagem antes da leitura (as caixas já consideram o giro).
  *
  * Não depende de nenhuma biblioteca e não acessa a internet.
  */
@@ -359,7 +361,7 @@
             // os traços ligados, como "955" escrito sem tirar a caneta).
             if (p.glifos.length < 2 && p.w < p.h * 1.0) return false;
             // Encostado na borda da foto: pode ser objeto fora do papel. Fica,
-            // mas só é aceito se a leitura for confirmada no estoque (ver lerImagem).
+            // mas só é aceito se a leitura for confirmada no estoque (ver _lerNaPosicao).
             p.naBorda = p.x <= 2 || p.y <= 2 || p.x + p.w >= W - 2 || p.y + p.h >= H - 2;
             if (p.h > Hd * 2.2) return false;
             // Mancha escura (sombra, objeto fora do papel) não é código.
@@ -719,7 +721,9 @@
     function _decidirCodigo(probs, existe) { return _decidirHipoteses([{ probs: probs, pen: 0 }], existe); }
 
     // ── API ──────────────────────────────────────────────────────────────────
-    function lerImagem(img, opcoes) {
+    // Lê a imagem na posição em que ela está. Com opcoes.amostra, lê só essa
+    // quantidade de palavras, espalhadas pela folha (para comparar posições).
+    function _lerNaPosicao(img, opcoes) {
         opcoes = opcoes || {};
         var aoProgredir = typeof opcoes.aoProgredir === "function" ? opcoes.aoProgredir : function () {};
         var conjunto = null;
@@ -754,6 +758,12 @@
                     c.itens.forEach(function (p) { p.tamColuna = c.itens.length; });
                     ordem = ordem.concat(c.itens);
                 });
+
+                if (opcoes.amostra > 0 && ordem.length > opcoes.amostra) {
+                    var salto = ordem.length / opcoes.amostra, escolhidas = [];
+                    for (var a = 0; a < opcoes.amostra; a++) escolhidas.push(ordem[Math.floor(a * salto)]);
+                    ordem = escolhidas;
+                }
 
                 // Lê uma palavra: hipóteses de divisão → decisão. Restos que a rede
                 // reconhece como "não é dígito" (traço solto, pedaço de hachura)
@@ -822,8 +832,89 @@
         });
     }
 
+    // ── Folha deitada ou de cabeça para baixo ────────────────────────────────
+    // Gira a imagem no sentido horário (90, 180 ou 270 graus).
+    function _girar(img, graus) {
+        var w = img.width, h = img.height, d = img.data;
+        var W = graus === 180 ? w : h, H = graus === 180 ? h : w;
+        var o = new Uint8ClampedArray(W * H * 4);
+        for (var y = 0; y < h; y++) {
+            for (var x = 0; x < w; x++) {
+                var X, Y;
+                if (graus === 90) { X = h - 1 - y; Y = x; }
+                else if (graus === 180) { X = w - 1 - x; Y = h - 1 - y; }
+                else { X = y; Y = w - 1 - x; }
+                var de = (y * w + x) * 4, para = (Y * W + X) * 4;
+                o[para] = d[de]; o[para + 1] = d[de + 1]; o[para + 2] = d[de + 2]; o[para + 3] = d[de + 3];
+            }
+        }
+        return { width: W, height: H, data: o };
+    }
+    // Quanto a leitura parece de números de verdade (0 a 1): confiança média,
+    // contando como zero o que ficou ilegível ou curto demais.
+    function _qualidade(codigos) {
+        if (!codigos.length) return 0;
+        var soma = 0;
+        codigos.forEach(function (c) {
+            if (c.status !== "ilegivel" && c.texto.length >= 3) soma += c.confianca;
+        });
+        return soma / codigos.length;
+    }
+    // Quantos códigos saíram legíveis e a soma das confianças deles.
+    function _legiveis(codigos) {
+        var n = 0, soma = 0;
+        codigos.forEach(function (c) {
+            if (c.status !== "ilegivel" && c.texto.length >= 3) { n++; soma += c.confianca; }
+        });
+        return { n: n, soma: soma };
+    }
+    var MINIMO_NA_AMOSTRA = 4;    // menos códigos que isto não bastam para decidir o giro
+    var QUALIDADE_BOA = 0.7;      // na posição certa, a média fica acima disto
+    var AMOSTRA_POSICAO = 16;     // palavras lidas para comparar as posições
+
+    // Lê a foto. Se a leitura sair ruim, testa a folha nas outras três posições
+    // e, havendo uma claramente melhor, lê a folha girada: o resultado traz
+    // "rotacao" (graus no sentido horário) e as caixas na imagem girada.
+    function lerImagem(img, opcoes) {
+        opcoes = opcoes || {};
+        var aoProgredir = typeof opcoes.aoProgredir === "function" ? opcoes.aoProgredir : function () {};
+        var base = { codigosExistentes: opcoes.codigosExistentes };
+        function ler(imagem, amostra, progresso) {
+            return _lerNaPosicao(imagem, {
+                codigosExistentes: base.codigosExistentes, amostra: amostra, aoProgredir: progresso
+            });
+        }
+        return ler(img, 0, aoProgredir).then(function (direto) {
+            direto.rotacao = 0;
+            var q0 = _qualidade(direto.codigos);
+            if (q0 >= QUALIDADE_BOA) return direto;
+            var melhor = 0, qMelhor = 0, posicoes = [90, 270, 180], i = 0;
+            function proxima() {
+                if (i >= posicoes.length || qMelhor >= QUALIDADE_BOA) return Promise.resolve();
+                var graus = posicoes[i++];
+                function avisar() { aoProgredir(i / 4, "Conferindo a posição da folha..."); }
+                avisar();
+                return ler(_girar(img, graus), AMOSTRA_POSICAO, avisar).then(function (r) {
+                    var q = _qualidade(r.codigos);
+                    if (_legiveis(r.codigos).n >= MINIMO_NA_AMOSTRA && q > qMelhor) { qMelhor = q; melhor = graus; }
+                    return proxima();
+                });
+            }
+            return proxima().then(function () {
+                if (qMelhor < QUALIDADE_BOA || qMelhor < q0 + 0.2) return direto;
+                return ler(_girar(img, melhor), 0, aoProgredir).then(function (girado) {
+                    // A folha girada só vale se render mais que a leitura direta.
+                    if (_legiveis(girado.codigos).soma <= _legiveis(direto.codigos).soma) return direto;
+                    girado.rotacao = melhor;
+                    return girado;
+                });
+            });
+        });
+    }
+
     var api = {
         lerImagem: lerImagem,
+        _girar: _girar, _qualidade: _qualidade,
         MODELOS: [],
         // expostos para testes
         _segmentar: _segmentar, _reduzir: _reduzir, _mapaTinta: _mapaTinta,
